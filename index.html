@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zbritja — lojë horror në shfletues</title>
+<meta name="description" content="Lifti i fundit po zbret nga kati 20. Në çdo kat dikush pret. Lojë horror 3D në shqip, luhet falas në shfletues.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zbritja">
+<meta property="og:description" content="Disa janë njerëz. Të tjerët vetëm duken si njerëz.">
+<meta property="og:image" content="img/kryesore.jpg">
+<meta name="theme-color" content="#050403">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#050403;--panel:#14110e;--ink:#ece6d8;--mut:#b3ab9b;--red:#d23420;--amber:#ff8a4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.5 "Saira Semi Condensed","Arial Narrow",sans-serif}
+img{display:block;max-width:100%;height:auto}
+.w{width:min(1040px,100% - 40px);margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1;margin:0}
+p{margin:0}
+.hero{position:relative;min-height:92vh;display:flex;align-items:flex-end;background:url(img/kryesore.jpg) center/cover;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 25%,#050403e6 74%,var(--bg))}
+.hero .w{padding-bottom:40px;display:grid;gap:16px;justify-items:start}
+h1{font-size:clamp(68px,18vw,150px);text-shadow:0 4px 30px #000}
+.hero p{max-width:42ch;font-size:20px;text-shadow:0 1px 8px #000}
+.go{display:inline-flex;align-items:center;min-height:62px;padding:0 40px;border-radius:7px;color:#fff;text-decoration:none;font-weight:800;font-size:23px;background:linear-gradient(#d8402a,#9c1d0f);box-shadow:inset 0 1px 0 #ffffff55,0 6px 20px #000}
+.go:hover{filter:brightness(1.12)}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mut{color:var(--mut);font-size:16px}
+section{padding:64px 0 0}
+h2{font-size:clamp(32px,6vw,48px);margin-bottom:24px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:0;margin:0;list-style:none}
+.steps li{background:var(--panel);border-top:3px solid var(--red);padding:20px}
+.steps h3{font-size:24px;margin-bottom:8px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+figure{margin:0}
+figure img{border:1px solid #ffffff1f;width:100%}
+figcaption{padding-top:8px;color:var(--mut);font-size:16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:0;max-width:640px}
+dt{color:var(--amber);font-weight:700}
+dd{margin:0}
+.end{text-align:center;display:grid;justify-items:center;gap:14px}
+footer{margin-top:72px;border-top:1px solid #ffffff1a;padding:24px 0 max(32px,env(safe-area-inset-bottom));color:var(--mut);font-size:15px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="w">
+    <h1>Zbritja</h1>
+    <p>Lifti i fundit po zbret nga kati 20. Në çdo kat dikush pret. Disa janë njerëz. Të tjerët vetëm duken si njerëz, dhe dinë ta thyejnë derën.</p>
+    <a class="go" href="loja/">Luaj tani</a>
+    <p class="mut">Falas, pa instalim. Në telefon ose kompjuter.</p>
+  </div>
+</header>
+
+<main class="w">
+  <section>
+    <h2>Si luhet</h2>
+    <ol class="steps">
+      <li><h3>Shikoje</h3><p>Drejtoje dritën e dorës te fytyra dhe trupi. Pyete kush është dhe çka ndodhi.</p></li>
+      <li><h3>Vendos</h3><p>Njeriun lëre brenda. Atë që s’është njeri, mbylle jashtë. Mos vono: errësira nuk pret.</p></li>
+      <li><h3>Mbaje derën</h3><p>Kur godasin, shtyje derën fiks kur unaza bie mbi rrethin e kuq.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Pamje nga loja</h2>
+    <div class="shots">
+      <figure><img src="img/luaj.jpg" width="1280" height="720" loading="lazy" alt="Butonat Pyete, Lëre brenda dhe Mbylle derën gjatë lojës"><figcaption>Ti vendos kush hyn.</figcaption></figure>
+      <figure><img src="img/krijesa.jpg" width="1280" height="720" loading="lazy" alt="Një krijesë e gjatë dhe e zbehtë në korridor"><figcaption>Disa as nuk mundohen të shtiren.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kontrollet</h2>
+    <dl>
+      <dt>Drita</dt><dd>Miu, ose rrëshqit gishtin në ekran</dd>
+      <dt>Q</dt><dd>Pyete</dd>
+      <dt>E</dt><dd>Lëre brenda</dd>
+      <dt>Space / F</dt><dd>Mbylle dhe shtyje derën</dd>
+    </dl>
+  </section>
+
+  <section class="end">
+    <h2>A i shpëton të 12-tit?</h2>
+    <a class="go" href="loja/">Nise liftin</a>
+    <p class="mut">Horror me tinguj të fortë dhe drita që dridhen. Më mirë me kufje. Loja shkarkon rreth 14 MB.</p>
+  </section>
+</main>
+
+<footer><div class="w">Figurat: MakeHuman (CC0). Grafika 3D: three.js (MIT).</div></footer>
+</body>
+</html>

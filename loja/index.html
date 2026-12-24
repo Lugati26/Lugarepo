@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sq"><head><meta charset="utf-8"><title>Zbritja</title>
+<meta name="claude:search" content="Zbritja is a first-person 3D horror game in Albanian, set in a lift going down from floor 20. The player shines a torch at whoever is waiting, decides if they are human, lets them in or shuts the door, and holds the door while creatures try to break it. Dark, realistic look. Also called a lift or elevator horror game, spot the impostor.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#ece6d8;--red:#d23420;--mut:#b3ab9b}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;background:#050403;overflow:hidden;overscroll-behavior:none}
+body{color:var(--ink);font:500 17px/1.4 "Saira Semi Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+[hidden]{display:none!important}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(0,0,0,.72) 100%)}
+.hurt .vig{background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(110,8,0,.62) 100%)}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}#fade.on{opacity:1}
+</style></head><body>
+<canvas id="c" aria-label="Pamja nga lifti"></canvas><div class="vig"></div>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column}
+#top{display:flex;gap:18px;align-items:flex-end;text-shadow:0 1px 6px #000}
+#top b{display:block;font-weight:800;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}#top span{font-size:14px;color:var(--mut)}#top small{font-size:16px;color:var(--mut)}
+.dera{flex:1;max-width:260px;margin-left:auto}.dera div{display:flex;justify-content:space-between}.dera i{display:block;height:9px;background:#0009;border:1px solid #ffffff40;margin-top:5px}
+#hpb{display:block;height:100%;background:#cfc7b4;transition:width .2s}#hpb.low{background:var(--red)}
+#tip{align-self:center;margin-top:clamp(18px,13vh,116px);max-width:34ch;text-align:center;background:#000b;padding:9px 16px;opacity:0;transition:opacity .3s}
+#tip.on{opacity:1}
+#sub{margin:auto auto 16px;max-width:36ch;text-align:center;font-size:20px;line-height:1.3;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .2s}#sub.on{opacity:1}#sub b{display:block;font-size:15px;color:#e9b98c}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px;margin:0 auto;pointer-events:auto}
+#acts button{min-height:58px;font-weight:700;font-size:19px;border-radius:7px;background:linear-gradient(#5d5a53,#3a3833);box-shadow:inset 0 1px 0 #ffffff45,inset 0 -2px 0 #0007,0 3px 9px #000a}
+#acts button:active{transform:translateY(2px)}#acts button:disabled{opacity:.42}#acts #shut{grid-column:1/-1;background:linear-gradient(#d8402a,#9c1d0f);min-height:64px;font-size:22px}
+#push{position:relative;margin:0 auto 4px;width:176px;height:176px;border-radius:50%;pointer-events:auto;background:radial-gradient(circle at 50% 35%,#e14c34,#8d190c 72%);box-shadow:0 0 0 7px #171310,0 0 0 9px #8f8777,0 10px 30px #000;font-weight:800;font-size:23px;line-height:1.05;touch-action:none}
+#push:active{transform:scale(.95)}#push.ok{background:radial-gradient(circle at 50% 35%,#fff,#b9b09a)}#push.ok span{color:#1a1410}#push.bad{background:radial-gradient(circle,#555,#222)}
+#ring{position:absolute;inset:0;border-radius:50%;pointer-events:none}.time #ring{border:6px solid #fff;transform:scale(calc(1 + var(--r,1)*.75));opacity:calc(1.15 - var(--r,1)*.7)}
+.mash #ring{inset:-16px;background:conic-gradient(#fff calc(var(--p,0)*360deg),#ffffff2b 0);-webkit-mask:radial-gradient(closest-side,transparent 91%,#000 92%);mask:radial-gradient(closest-side,transparent 91%,#000 92%)}
+@media(max-height:480px){#push{width:128px;height:128px;font-size:18px}#acts{grid-template-columns:1fr 1fr 1.3fr}#acts #shut{grid-column:auto;min-height:58px}}
+</style>
+<div id="hud" hidden>
+ <div id="top"><div><span>Kati</span><b id="kat">20</b></div><div><span>Të shpëtuar</span><b><i id="shp" style="font-style:normal">0</i><small> / 12</small></b></div><div class="dera"><div><span>Dera</span><span id="hpt">100%</span></div><i><i id="hpb" style="border:0;margin:0"></i></i></div></div>
+ <div id="tip" role="status"></div><div id="sub" aria-live="polite"></div>
+ <div id="acts" hidden><button id="ask">Pyete</button><button id="let">Lëre brenda</button><button id="shut">Mbylle derën</button></div>
+ <button id="push" hidden><i id="ring"></i><span id="pt">SHTYJE</span></button>
+</div>
+<style>
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:max(24px,env(safe-area-inset-top)) max(24px,6vw) max(28px,env(safe-area-inset-bottom));background:linear-gradient(transparent 30%,#050403d9 72%);overflow-y:auto;touch-action:pan-y}
+.scr h1,.scr h2{margin:0;font-weight:800;line-height:.95;text-shadow:0 3px 20px #000}h1{font-size:clamp(64px,19vw,132px)}h2{font-size:clamp(34px,8vw,56px)}
+.scr p{margin:0;max-width:44ch;text-shadow:0 1px 6px #000}.scr .big{min-height:60px;padding:0 34px;font-weight:800;font-size:22px;border-radius:7px;background:linear-gradient(#d8402a,#9c1d0f);box-shadow:inset 0 1px 0 #ffffff55,0 4px 14px #000}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.lnk{min-height:48px;padding:0 18px;background:#2b2824;border-radius:7px;font-weight:700}.mut{color:var(--mut);font-size:15px}
+#end{background:linear-gradient(#050403b0,#050403ee 60%)}#end.win{background:linear-gradient(transparent 20%,#1c1008e6 70%)}.st{display:flex;gap:26px}.st b{display:block;font-size:40px;line-height:1;font-weight:800}
+</style>
+<div id="menu" class="scr"><h1>Zbritja</h1><p>Lifti i fundit po zbret nga kati 20. Në çdo kat dikush pret. Disa janë njerëz. Të tjerët vetëm duken si njerëz, dhe dinë ta thyejnë derën.</p>
+ <div class="row"><button id="go" class="big" hidden>Nise liftin</button><span id="ld">Po ngarkohet…</span><button id="mute" class="lnk">Zëri: po</button></div><p class="mut" id="best"></p><p class="mut">Horror me tinguj të fortë dhe drita që dridhen. Më mirë me kufje.</p></div>
+<div id="end" class="scr" hidden><h2 id="et"></h2><p id="ew"></p><div class="st"><div><b id="es">0</b>të shpëtuar</div><div><b id="el">0</b>të humbur</div><div><b id="ek">0</b>të ndaluar</div></div><p class="mut" id="names"></p>
+ <div class="row"><button id="again" class="big">Vazhdo</button><button id="new" class="lnk">Fillo nga e para</button></div></div>
+<div id="fade"></div>
+<script src="three.min.js"></script>
+<script src="chars.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="game.js"></script>
+</body></html>
