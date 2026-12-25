@@ -8,7 +8,11 @@ const H={puntori:['Besimi'],biznesi:['Arditi'],plaku:['Xha Rexhepi'],plaka:['Nan
 // shenjat e infeksionit: zbehje, vena, kafshim, sy
 const SIGN={sy:[[.1,.1,0,1],'Sytë i kishte të zbardhur.'],vena:[[.25,1,0,.2],'Venat e zeza i dukeshin në qafë dhe në fytyrë.'],kafsh:[[.2,.25,1,.15],'Kishte një kafshim në qafë.'],lekura:[[1,.3,0,.2],'Lëkura ishte e hirtë, si e vdekur.']};
 const Z={z1:{n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:2,idle:'z_hunch'},z2:{n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:2,low:1,f:1},z3:{n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:3,idle:'z_angry',big:1},z4:{n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:2,idle:'z_creep',f:1}};
-const PLAN='HmHBHmHHmBHHmHBmHHBmHmBH',N0=PLAN.length,ASK=['who','what','bite'],AQ=['q1','q2','q3'],AT=['Kush je?','Çfarë ndodhi?','A të kanë kafshuar?'];
+const PLAN='HmHBHmHHmBHHmHBmHHBmHmBH',N0=PLAN.length,NQ=4,TOPIC={who:['q1','q1b'],what:['q2','q2b'],bite:['q3','q3b']};for(const k of['di','ma','ve','fr','sh','ha','du','nu','ps','zh','ku','fy'])TOPIC[k]=['q_'+k];
+// pyetjet: zgjidhen ato që janë bërë më pak, që të mos përsëriten as mes njerëzve, as mes lojërave
+let QH={n:{},p:{},l:[]};try{const q=JSON.parse(localStorage.getItem('lugatiQ'));if(q&&q.n&&q.p&&Array.isArray(q.l))QH=q}catch{}
+function questions(id){const sc=k=>(QH.n[k]||0)+(QH.l.includes(k)?1.5:0)+((QH.p[id]||[]).includes(k)?2:0)+Math.random();return Object.keys(TOPIC).filter(k=>S.line(id,k)&&S.line(id,'z'+k)).map(k=>[sc(k),k]).sort((a,b)=>a[0]-b[0]).slice(0,NQ).map(x=>({k:x[1],q:pick(TOPIC[x[1]])}))}
+function asks(id,k,first){QH.n[k]=(QH.n[k]||0)+1;if(first){QH.l=[];QH.p[id]=[]}QH.l.push(k);QH.p[id].push(k);try{localStorage.setItem('lugatiQ',JSON.stringify(QH))}catch{}}
 const S=new Sound(),geoC=new Map();let W,G={},run=0,cur=null,ins=[],act={},best=null,near=0,last=performance.now(),me=null;const movers=new Set();
 try{best=JSON.parse(localStorage.getItem('zbritja2')||'null')}catch{}const save=()=>{try{localStorage.setItem('zbritja2',JSON.stringify(best))}catch{}};
 // kati i fundit i ruajtur mbetet edhe nëse mbyllet faqja
@@ -56,7 +60,7 @@ async function intro(){ // sheh veten në pasqyrë
   $('fade').classList.remove('on');await sleep(.9);const l=await S.say('ti','intro',{g:1});if(l){me.say(l);sub('Ti',l.t,l.d+.8);await sleep(l.d+.5)}me.fc.smile=0;S.play('click');W.torchOn=1;W.tI=6;await sleep(.35);W.yawK=2.1;W.yaw=0;W.pos.set(0,1.63,1.42);await sleep(1.7);W.tI=30;W.mir=0;W.yawK=0;me.root.visible=false;W.pl[2].position.set(0,2.22,.95)}
 async function stop(r){
   const e=G.deck[G.i],fl=N0-G.i;W.ride=1;W.yaw=0;S.loop('lift',.6);S.muffle(1);W.gap=G.hp<45?(45-G.hp)/45*.045:0;W.tI=15;
-  const k=themeAt(G.i),mk=(async()=>{await W.theme(k);return make1(e)})();mk.catch(()=>{});if(e.k!='B')S.pre(e.id);const nx=G.deck[G.i+1];if(nx){mk.then(()=>geo(nx.id)).then(async g=>{if(nx.k!='B')S.pre(nx.id);for(const u of texList(g,nx.id)){if(r!==run)return;if(!packed(u))await fetch(BASE+u).then(q=>q.blob())}}).catch(()=>{});if(themeAt(G.i+1)!=k)W.corridor(themeAt(G.i+1)).catch(()=>{})}
+  const k=themeAt(G.i),mk=(async()=>{await W.theme(k);return make1(e)})();mk.catch(()=>{});if(e.k!='B'){S.pre(e.id);S.pre(e.id,1)}S.pre('ti',1);const nx=G.deck[G.i+1];if(nx){mk.then(()=>geo(nx.id)).then(async g=>{if(nx.k!='B'){S.pre(nx.id);S.pre(nx.id,1)}for(const u of texList(g,nx.id)){if(r!==run)return;if(!packed(u))await fetch(BASE+u).then(q=>q.blob())}}).catch(()=>{});if(themeAt(G.i+1)!=k)W.corridor(themeAt(G.i+1)).catch(()=>{})}
   if(ins.length&&!G.told&&!ins[ins.length-1].told){const q=ins[ins.length-1];q.told=G.told=1;await sleep(.8);W.yaw=q.root.position.x>0?-.62:.62;W.tI=6;await sleep(.75);q.look=null;await talk(q,'ride',{clip:'talk2',g:1});q.play('idle',.5);
     if(q.id=='puntori'){S.play('tool');G.hp=Math.min(100,G.hp+35);W.resetDoor();for(let i=100;i>G.hp+8;i-=14)W.dent(.5);hud();tip('Besimi e rregulloi derën: +35%')}W.yaw=0;await sleep(.5)}
   else{if(G.i>2&&Math.random()<.45)setTimeout(()=>r===run&&S.play(pick(['fa1','fa2','cry','crk1','crk2']),{k:0,g:.5}),700);await sleep(1.9)}
@@ -65,14 +69,14 @@ async function stop(r){
 }
 // ---------- dikush pret
 async function caller(p,e){
-  const inf=p.inft,r=run;let asked=0,choice=null,busy=0;const P=p.root.position;P.set(rnd(-.35,.35),0,inf&&G.i<15?-6.3:-7.4);p.root.rotation.y=0;p.root.visible=true;p.play(inf?'hurt':'walk',0);await doors(0);
+  const inf=p.inft,r=run,qs=questions(e.id),qt=n=>S.line('ti',qs[n].q).t;let asked=0,choice=null,busy=0;const P=p.root.position;P.set(rnd(-.35,.35),0,inf&&G.i<15?-6.3:-7.4);p.root.rotation.y=0;p.root.visible=true;p.play(inf?'hurt':'walk',0);await doors(0);
   const L=k=>{if(!inf)return k;return G.i>13&&(e.lie??=Math.random()<.5)?k:'z'+k};
-  act.shut=()=>choice='shut';act.let=()=>choice='let';act.ask=async()=>{if(!near||busy||asked>2||choice)return;busy=1;const n=asked++;$('ask').disabled=true;try{S.vs&&0;await talk(null,AQ[n],{gap:.1});if(choice)return;if(n==0)p.known=1;const bk=inf?null:pick(['talk','talk2','plead']);await talk(p,L(ASK[n]),{clip:bk});if(!choice)p.play(inf?'idle':pick(['nerv','nerv2']),.5)}catch{}busy=0;if(asked<3&&!choice){$('ask').textContent=AT[asked];$('ask').disabled=false}else if(asked>2)$('ask').textContent='S’ka më pyetje'};
-  $('ask').textContent=AT[0];$('ask').disabled=true;$('let').disabled=true;near=0;btn(['ask','let','shut']);
+  act.shut=()=>choice='shut';act.let=()=>choice='let';act.ask=async()=>{if(!near||busy||asked>=qs.length||choice)return;busy=1;const n=asked++;$('ask').disabled=true;try{asks(e.id,qs[n].k,!n);await talk(null,qs[n].q,{gap:.1});if(choice)return;if(qs[n].k=='who')p.known=1;const bk=inf?null:pick(['talk','talk2','plead']);await talk(p,L(qs[n].k),{clip:bk});if(!choice)p.play(inf?'idle':pick(['nerv','nerv2']),.5)}catch{}busy=0;if(asked<qs.length&&!choice){$('ask').textContent=qt(asked);$('ask').disabled=false}else if(asked>=qs.length)$('ask').textContent='S’ka më pyetje'};
+  $('ask').textContent=qt(0);$('ask').disabled=true;$('let').disabled=true;near=0;btn(['ask','let','shut']);
   if(G.i==0)tip('Rrëshqit gishtin për ta drejtuar dritën');if(G.i==1)tip('Shikoje mirë: sytë, qafën, lëkurën. Dëgjoje si flet.');
   const fast=!inf&&(e.id=='vrapuesja'||e.id=='linda'||Math.random()<.2);
   (async()=>{await walk(p,rnd(-.08,.08),-.86,inf&&G.i<15?'hurt':fast?'run':'walk',inf?.9:1,0);if(choice||cur!==p||r!==run)return;p.play(p.pant?'pant':inf?'idle':'nerv',.4);near=1;W.zoom=1;W.tI=22;$('let').disabled=false;busy=1;await talk(p,L('hi'),{clip:inf?null:'plead'});if(!choice&&r===run)p.play(p.pant?'pant':inf?'idle':'nerv',.5);busy=0;if(!choice)$('ask').disabled=false})().catch(()=>{});
-  let t=0;const lim=inf?rnd(30,38):46;const c=await until(dt=>{t+=dt;if(t>lim-6&&t<lim)W.flick=.5;if(near&&!busy&&!inf&&Math.random()<dt*.12)S.var('pa',3,{k:1,g:.35});if(near&&inf&&!busy&&Math.random()<dt*.16)S.var('br',3,{k:1,g:.45});return choice||(t>lim&&'late')});const slowShut=t>lim-6;
+  let t=0;const lim=inf?rnd(40,48):58;const c=await until(dt=>{t+=dt;if(t>lim-6&&t<lim)W.flick=.5;if(near&&!busy&&!inf&&Math.random()<dt*.12)S.var('pa',3,{k:1,g:.35});if(near&&inf&&!busy&&Math.random()<dt*.16)S.var('br',3,{k:1,g:.45});return choice||(t>lim&&'late')});const slowShut=t>lim-6;
   near=0;btn([]);W.zoom=0;W.flick=.03;const was=P.z>-1.6;
   if(c=='let'){
     p.halt=false;p.sp=null;talk(null,pick(['in1','in2']),{gap:0}).catch(()=>{});const side=ins.length&&ins[ins.length-1].root.position.x>0?-1:1,old=ins.find(q=>Math.sign(q.root.position.x)==side);if(old){ins.splice(ins.indexOf(old),1);old.dispose()}
