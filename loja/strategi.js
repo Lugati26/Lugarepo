@@ -1,7 +1,7 @@
-// Rrustemi: bandana e kuqe rreth ballit, me nyje e bishta prapa
+// Strategi: shamia vjollcë rreth ballit, me nyje e bishta prapa
 import * as T from 'three';
 import {onBone} from './lugati.js';
-export function rrustemi(p){
+export function strategi(p){
   const src=p.h.parts.filter(q=>q.k=='head'||q.k=='opacity').map(q=>q.g.attributes.position),geos=[],H=onBone(p,'Head'),V=(x,y,z)=>new T.Vector3(x,y,z);
   let top=-9,z0=9,z1=-9;for(const P of src)for(let i=0;i<P.count;i++)top=Math.max(top,P.getY(i));const y0=top-.083,hw=.021;
   {const P=src[0];for(let i=0;i<P.count;i++)if(Math.abs(P.getY(i)-y0)<.015){z0=Math.min(z0,P.getZ(i));z1=Math.max(z1,P.getZ(i))}}const zc=(z0+z1)/2,NA=96,NR=8;
@@ -9,7 +9,7 @@ export function rrustemi(p){
   // rrezja e kokës bashkë me flokët, që brezi të shtrihet fort përreth
   const rad=(a,y)=>{let r=0;for(const P of src)for(let i=0;i<P.count;i++){if(Math.abs(P.getY(i)-y)>.009)continue;const x=P.getX(i),z=P.getZ(i)-zc;if(Math.cos(Math.atan2(x,z)-a)>.992)r=Math.max(r,Math.hypot(x,z))}return r||.08};
   const G=[];for(let k=0;k<=NR;k++){let r=[];for(let j=0;j<NA;j++){const a=j/NA*Math.PI*2;r.push(rad(a,mid(a)+hw*(k/NR*2-1)))}for(let q=0;q<4;q++)r=r.map((v,j)=>(r[(j+NA-1)%NA]+2*v+r[(j+1)%NA])/4);G.push(r)}
-  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#b01c16';c.fillRect(0,0,512,128);for(let i=0;i<2600;i++){c.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,190,170'},.05)`;c.fillRect(Math.random()*512,Math.random()*128,1+Math.random()*7,1)}
+  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#5d2a8c';c.fillRect(0,0,512,128);for(let i=0;i<2600;i++){c.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,190,170'},.05)`;c.fillRect(Math.random()*512,Math.random()*128,1+Math.random()*7,1)}
   c.strokeStyle=c.fillStyle='#e6ddcb';c.lineWidth=2.5;for(let x=32;x<512;x+=64){c.save();c.translate(x,64);c.rotate(x%128?.6:-.6);c.beginPath();c.ellipse(0,0,10,19,0,0,7);c.stroke();c.beginPath();c.ellipse(0,2,4,9,0,0,7);c.fill();for(let k=0;k<8;k++){c.beginPath();c.arc(Math.cos(k*.785)*17,Math.sin(k*.785)*27,1.8,0,7);c.fill()}c.restore()}for(const y of[10,118]){c.setLineDash([9,6]);c.beginPath();c.moveTo(0,y);c.lineTo(512,y);c.stroke()}
   const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.wrapS=T.RepeatWrapping;tx.anisotropy=4;const m=new T.MeshStandardMaterial({map:tx,color:'#ffffff',roughness:.9,side:T.DoubleSide});p.mats.push(m);
   const add=(pos,uv,ix)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();geos.push(g);const x=new T.Mesh(g,m);x.castShadow=x.receiveShadow=true;x.frustumCulled=false;H.add(x);return x};
