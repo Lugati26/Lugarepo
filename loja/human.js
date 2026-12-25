@@ -12,8 +12,10 @@ export function dropTex(t){if(--t.uses<=0&&t.userData.u){cT.delete(t.userData.u)
 // një skedar për person: rreshti i parë gjeometria, pastaj teksturat e tij
 const PK=new Map(),b64=x=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(x);const a=atob(x),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return b};
 export const packed=u=>PK.has(u),unpack=id=>{for(const k of PK.keys())if(k.startsWith('t/'+id+'_'))PK.delete(k)};
+// nëse interneti këputet, provon edhe dy herë para se të dorëzohet
+const marr=async(u,n=2)=>{try{const r=await fetch(U(u));if(!r.ok)throw Error(u+' '+r.status);return await r.text()}catch(e){if(!n)throw e;await new Promise(k=>setTimeout(k,900));return marr(u,n-1)}};
 export async function getBin(u){
-  const r=await fetch(U(u));if(!r.ok)throw Error(u+' '+r.status);const L=(await r.text()).trim().split('\n');for(let i=1;i<L.length;i++){const k=L[i].indexOf(':');PK.set('t/'+L[i].slice(0,k)+'.webp',new Blob([b64(L[i].slice(k+1))],{type:'image/webp'}));if(i%3==0)await 0}
+  const L=(await marr(u)).trim().split('\n');for(let i=1;i<L.length;i++){const k=L[i].indexOf(':');PK.set('t/'+L[i].slice(0,k)+'.webp',new Blob([b64(L[i].slice(k+1))],{type:'image/webp'}));if(i%3==0)await 0}
   return new Response(new Blob([b64(L[0])]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 export function parse(b){
@@ -146,7 +148,7 @@ export function sample(c,t,O){ // O: Float32Array((m+f)*4+3)
   const m=AN.h.b.length,f=AN.h.f.length,x=((t%c.dur)+c.dur)%c.dur*c.fps,i=Math.floor(x)%c.n,j=(i+1)%c.n,w=x-Math.floor(x);
   for(let k=0;k<m;k++)nl(c.q,(i*m+k)*4,(j*m+k)*4,w,O,k*4);const y=x/5,a=Math.floor(y)%c.g,b=(a+1)%c.g,v=y-Math.floor(y);for(let k=0;k<f;k++)nl(c.f,(a*f+k)*4,(b*f+k)*4,v,O,(m+k)*4);
   const e=(m+f)*4;for(let k=0;k<3;k++)O[e+k]=(c.p[i*3+k]+(c.p[j*3+k]-c.p[i*3+k])*w)/5000;return O}
-const _q=new T.Quaternion(),_q2=new T.Quaternion(),_q3=new T.Quaternion(),_v=new T.Vector3(),_v2=new T.Vector3(),_v3=new T.Vector3(),_m=new T.Matrix4(),X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),cl=(x,a,b)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+Math.random()*(b-a);
+const _q=new T.Quaternion(),_q2=new T.Quaternion(),_q3=new T.Quaternion(),_v=new T.Vector3(),_v2=new T.Vector3(),_v3=new T.Vector3(),_v4=new T.Vector3(),_m=new T.Matrix4(),X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),cl=(x,a,b)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+Math.random()*(b-a);
 const VI={PP:0,FF:1,TH:2,DD:3,KK:4,CH:5,SS:6,nn:7,RR:8,aa:9,E:10,I:11,O:12,U:13};
 // Aktori: lëvizje e përzier + frymëmarrje, vështrim, pulitje, buzë, dridhje, duar
 export class Actor extends Human{
@@ -179,6 +181,8 @@ export class Actor extends Human{
     {const ey=cl((tg?ty-(this.hy||0)-this.yaw:0)+this.sx0,-.42,.42),ep=cl((tg?tp-(this.hp||0)-this.pit:0)+this.sy0,-.26,.26),s=1-Math.exp(-dt*28);this.eyeY+=(ey-this.eyeY)*s;this.eyeP+=(ep-this.eyeP)*s;for(const k of['LEye','REye']){const b=B[k];b.quaternion.copy(b.userData.q0);this.rotE(b,this.eyeY,-this.eyeP)}}
     // duart drejt një pike
     for(let i=0;i<2;i++)if(this.reach[i]>.01)this.ik(i,this.rt[i],this.reach[i]);
+    // e mban derën me të dy duart: krahët para, pëllëmbët në derë, trupi i përkulur; godit = një dridhje nga goditja
+    if(this.shty||this.sk_>.01){const k=this.sk_=(this.sk_||0)+((this.shty?1:0)-(this.sk_||0))*(1-Math.exp(-dt*7)),g=this.gd_=this.godit?1:(this.gd_||0)*Math.exp(-dt*9);this.godit=0;this.lean=.20*k-.13*g*k;for(let i=0;i<2;i++){this.ik(i,_v4.copy(this.rt[i]).setZ(this.rt[i].z+.05*g),k);this.rotW(B[(i?'R_':'L_')+'Hand'],X,-1.05*k)}}
     // pulitja
     this.blinkT-=dt;if(this.blinkT<0&&this.blinks>0){this.blinkT=rnd(1.6,5)/this.blinks;if(Math.random()<.15)this.blinkT=.28;this.bl=.0001}if(this.bl>0){this.bl+=dt/.17;if(this.bl>=1)this.bl=0}
     this.mouth(dt);this.morph();

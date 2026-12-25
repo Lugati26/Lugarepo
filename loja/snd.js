@@ -2,7 +2,7 @@
 import {U} from './human.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 export class Sound{
-  constructor(){this.on=true;this.L={};this.V={};this.vb={};this.fetching=(async()=>{const j=u=>fetch(U(u)).then(r=>r.json()),b=u=>fetch(U(u)).then(r=>r.arrayBuffer());[this.fx,this.vj,this.wj]=await Promise.all([j('a/fx.json'),j('a/v.json'),j('a/w.json')]);this.raw={fx:b('a/fx.mp3'),lp:b('a/lp.mp3')}})();this.fetching.catch(()=>{})}
+  constructor(){this.on=true;this.vo={};this.tk={};this.L={};this.V={};this.vb={};this.fetching=(async()=>{const j=u=>fetch(U(u)).then(r=>r.json()),b=u=>fetch(U(u)).then(r=>r.arrayBuffer());[this.fx,this.vj,this.wj]=await Promise.all([j('a/fx.json'),j('a/v.json'),j('a/w.json')]);this.raw={fx:b('a/fx.mp3'),lp:b('a/lp.mp3')}})();this.fetching.catch(()=>{})}
   async init(){if(this.c){this.c.resume();return this.rdy}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const A=window.AudioContext||window.webkitAudioContext,c=this.c=new A({latencyHint:'interactive'});c.resume();
     const g=v=>{const n=c.createGain();n.gain.value=v;return n};this.master=g(this.on?1:0);const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.003;cp.release.value=.2;this.master.connect(cp).connect(c.destination);
     const ir=(t,lo)=>{const n=c.sampleRate*t|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)*Math.exp(-i/c.sampleRate*6.9/t)-y)*lo;d[i]=y}}const v=c.createConvolver();v.buffer=b;return v};
@@ -15,13 +15,15 @@ export class Sound{
   play(n,o={}){if(!this.B)return 0;if(Array.isArray(n))n=pick(n);const e=this.fx.fx[n];if(!e)return 0;const c=this.c,s=c.createBufferSource(),g=c.createGain(),r=o.r||1;s.buffer=this.B;s.playbackRate.value=r;g.gain.value=o.g??1;let q=g;if(o.p){const p=c.createStereoPanner?.();if(p){p.pan.value=o.p;g.connect(p);q=p}}s.connect(g);q.connect(o.k?this.kor:this.cab);s.start(c.currentTime+(o.d||0),e[0],e[1]+.03);return e[1]/r}
   var(b,n,o){return this.play(b+(1+Math.random()*n|0),o)}
   loop(n,v,t=.5,r=1){(this.want??={})[n]=[v,t,r];if(!this.P)return;const c=this.c;let L=this.L[n];if(!L){if(!v)return;const e=this.fx.lp[n],s=c.createBufferSource(),g=c.createGain();s.buffer=this.P;s.loop=true;s.loopStart=e[0];s.loopEnd=e[0]+e[1];g.gain.value=0;s.connect(g).connect(this.am);s.start(0,e[0]+Math.random()*e[1]*.8);L=this.L[n]={s,g}}L.g.gain.setTargetAtTime(v,c.currentTime,t/3);L.s.playbackRate.setTargetAtTime(r,c.currentTime,t/3)}
-  hush(){for(const n in this.L)this.loop(n,0,.4)}
+  hush(){this.cut();for(const n in this.L)this.loop(n,0,.4)}
   // w: skedari i dytë i zërit, me pyetjet dhe përgjigjet e shtuara
-  pre(id,w){const n=(w?'w_':'v_')+id;return this.vb[n]||(this.vb[n]=fetch(U('a/'+n+'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>this.c?this.c.decodeAudioData(b):b).catch(()=>null))}
+  pre(id,w){const n=(w?'w_':'v_')+id;return this.vb[n]||(this.vb[n]=fetch(U('a/'+n+'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>this.c?this.c.decodeAudioData(b):b).catch(()=>{delete this.vb[n];return null}))}
   line(id,k){const a=this.vj?.[id]?.[k],e=a||this.wj?.[id]?.[k];return e?{o:e[0],d:e[1],v:e[2],t:e[3],s:e[4],a:e[5],w:!a}:null}
-  // flet: kthen rreshtin me kohët e buzëve
-  async say(id,k,o={}){await this.fetching;const l=this.line(id,k);if(!l)return null;let b=await this.pre(id,l.w);if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)):null;if(b)this.vb[(l.w?'w_':'v_')+id]=Promise.resolve(b)}
-    if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}q.connect(g);g.connect(o.k?this.kor:this.cab);s.start(0,l.o,l.d+.06);this.vs=s;if(!window.__noraf){const t0=c.currentTime,lat=()=>Math.min(.25,(c.outputLatency||0)+(c.baseLatency||0));let ex=0,pt=performance.now();l.now=()=>{const n=performance.now();if(c.state!='running')ex+=Math.min(.1,(n-pt)/1e3);pt=n;return c.currentTime-t0-lat()+ex}}}return l}
+  // e ndal zërin e dikujt (ose të krejtve) butë, pa krismë
+  cut(id){for(const k of id?[id]:Object.keys({...this.vo,...this.tk})){this.tk[k]=(this.tk[k]||0)+1;const v=this.vo[k];delete this.vo[k];if(v&&this.c)try{const t=this.c.currentTime;v.g.gain.setTargetAtTime(0,t,.03);v.s.stop(t+.16)}catch{}}}
+  // flet: kthen rreshtin me kohët e buzëve; i njëjti njeri s'flet dy herë njëkohësisht
+  async say(id,k,o={}){this.cut(id);const tk=this.tk[id];await this.fetching;const l=this.line(id,k);if(!l)return null;let b=await this.pre(id,l.w);if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)):null;if(b)this.vb[(l.w?'w_':'v_')+id]=Promise.resolve(b)}
+    if(tk!==this.tk[id])return null;if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}q.connect(g);g.connect(o.k?this.kor:this.cab);s.start(0,l.o,l.d+.06);this.vs=s;this.vo[id]={s,g};if(!window.__noraf){const t0=c.currentTime,lat=()=>Math.min(.25,(c.outputLatency||0)+(c.baseLatency||0));let ex=0,pt=performance.now();l.now=()=>{const n=performance.now();if(c.state!='running')ex+=Math.min(.1,(n-pt)/1e3);pt=n;return c.currentTime-t0-lat()+ex}}}return l}
   drop(id){delete this.vb['v_'+id];delete this.vb['w_'+id]}
   mute(){this.on=!this.on;if(this.master)this.master.gain.setTargetAtTime(this.on?1:0,this.c.currentTime,.03);return this.on}
 }
