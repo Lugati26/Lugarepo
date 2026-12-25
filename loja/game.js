@@ -8,7 +8,7 @@ const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a
 const H={puntori:['Besimi'],biznesi:['Arditi'],plaku:['Xha Rexhepi'],plaka:['Nana Hyrë',1],studenti:['Liridoni'],vrapuesja:['Vesa',1],gruaja:['Drita',1],roja:['Agroni'],infermierja:['Sara',1],shefi:['Fatmiri'],mjeku:['Dr. Iliri'],vajza:['Mira',1],blerimi:['Blerimi'],teuta:['Teuta',1],genci:['Genci'],valbona:['Valbona',1],faruku:['Faruku'],linda:['Linda',1],arberi:['Arbëri']};
 // shenjat e infeksionit: zbehje, vena, kafshim, sy
 const SIGN={sy:[[.1,.1,0,1],'Sytë i kishte të zbardhur.'],vena:[[.25,1,0,.2],'Venat e zeza i dukeshin në qafë dhe në fytyrë.'],kafsh:[[.2,.25,1,.15],'Kishte një kafshim në qafë.'],lekura:[[1,.3,0,.2],'Lëkura ishte e hirtë, si e vdekur.']};
-const Z={z1:{n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:2,idle:'z_hunch'},z2:{n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:2,low:1,f:1},z3:{n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:3,idle:'z_angry',big:1},z4:{n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:2,idle:'z_creep',f:1},z5:{n:'Gjeli',m:'z3',c:'z_run',r:.62,v:3.4,hits:2,idle:'z_idle',say:3.2}},MD=id=>Z[id]?.m||id;
+const Z={z1:{n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:2,idle:'z_hunch'},z2:{n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:2,low:1,f:1},z3:{n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:3,idle:'z_angry',big:1},z4:{n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:2,idle:'z_creep',f:1},z5:{n:'Gjeli',m:'z3',c:'z_run',r:.82,v:4.6,hits:2,idle:'z_walk',say:3.2}},MD=id=>Z[id]?.m||id;
 const PLAN='HmHBHmHHmBHHmHBmHHBmHmBH',N0=PLAN.length,NQ=4,TOPIC={who:['q1','q1b'],what:['q2','q2b'],bite:['q3','q3b']};for(const k of['di','ma','ve','fr','sh','ha','du','nu','ps','zh','ku','fy'])TOPIC[k]=['q_'+k];
 // pyetjet: zgjidhen ato që janë bërë më pak, që të mos përsëriten as mes njerëzve, as mes lojërave
 let QH={n:{},p:{},l:[]};try{const q=JSON.parse(localStorage.getItem('lugatiQ'));if(q&&q.n&&q.p&&Array.isArray(q.l))QH=q}catch{}
@@ -93,11 +93,11 @@ async function caller(p,e){
 }
 // i infektuari kthehet në zombi para syve
 async function turnZ(p,quick){if(p.dead)return;p.dead=1;p.sp=null;p.tilt=0;p.halt=true;S.var('ro',3,{k:p.root.position.z<-.1,g:1.1});p.twitch=3;p.fcS=9;p.face={...RAGE};p.jr=.15;p.play('z_angry',.2,1.6);let t=0;const d=quick?.35:.8;const u=p.inf.uTurn;W.flick=.4;W.shake=.4;await until(dt=>{t+=dt;u.value=cl(t/d,0,1);return t>=d});p.halt=false}
-// Gjeli: rri në vend derisa ta kryejë fjalën, pastaj sulmon
+// Gjeli: vjen ngadalë nga larg sa flet, pastaj vrapon
 async function gjelAttack(p,e){
-  const b=Z.z5,P=p.root.position;let shut=0;P.set(0,0,-3.1);p.root.rotation.y=0;p.root.visible=true;p.look=null;p.lookW=1;p.face={jaw:.05,browDown:.6,wide:.3};p.play(b.idle,0,.8);p.root.updateMatrixWorld();W.flick=.08;W.hallT=.9;await S.pre('z5');await doors(0);
+  const b=Z.z5,P=p.root.position;let shut=0;P.set(0,0,-9.2);p.root.rotation.y=0;p.root.visible=true;p.look=null;p.lookW=1;p.face={jaw:.05,browDown:.6,wide:.3};p.play('z_idle',0,.8);p.root.updateMatrixWorld();W.flick=.08;W.hallT=.9;await S.pre('z5');await doors(0);
   act.shut=()=>{if(shut)return;shut=1;btn([]);S.play('close',{g:.6})};btn(['shut']);tip('Gjeli! Mbylle derën para se ta kryejë fjalën!');
-  const l=await S.say('z5','hi',{k:1,g:1.5});if(l)p.say(l);const d=l?l.d:b.say;let t=0;await until(dt=>{t+=dt;if(shut)W.door=Math.min(1,W.door+dt/.9);return t>=d+.1});
+  const l=await S.say('z5','hi',{k:1,g:1.5});if(l)p.say(l);p.play(b.idle,.3,1);const d=l?l.d:b.say;let t=0,sd=0;await until(dt=>{t+=dt;P.z+=.85*dt;sd+=.85*dt;if(sd>.6){sd=0;step(p,.85)}if(shut)W.door=Math.min(1,W.door+dt/.9);return t>=d});
   btn([]);S.loop('dread',.30,1);W.flick=.45;await assault(p,b.v,b.hits,b.n,!shut,!!shut);S.loop('dread',0,2)
 }
 async function attack(p,e){
