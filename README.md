@@ -17,4 +17,4 @@ Pastaj hape http://localhost:8000
 ## Publikimi
 
 Faqe statike, pa build: ngarkoji të gjithë skedarët në çdo hosting (GitHub Pages, Cloudflare Pages, Hostinger etj.).
-Për pamjen kur ndahet linku, `og:image` në `index.html` duhet bërë URL e plotë pasi të dihet domeni.
+Faqja është publike në https://lugati26.github.io/Lugarepo/ (nëse ndërrohet domeni, ndërro edhe `og:image` në `index.html`).
