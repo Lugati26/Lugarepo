@@ -102,7 +102,11 @@ export function skinShader(m,u){
  float v=min(1.,ia.r*(uInf.y*1.05+uTurn*.6));c*=mix(vec3(1.),vec3(.13,.12,.25),skM*v*.85);iW=skM*v*.5;
  float bz=step(1.-vMapUv.y,.485)*step(vMapUv.x,.47),al=max(0.,(ib.a-.035)/.965)*mix(uTurn,uInf.z,bz);al=smoothstep(.12,.6,al);c=mix(c,ib.rgb*(1.+n*.4),al*.96);roughnessFactor=mix(roughnessFactor,.27,al);skM*=1.-al;iW=max(iW,al);
  #endif
- if(uBP.w>0.){vec3 d=vBP-uBP.xyz;d.y*=d.y<0.?.5:1.7;float f=1.-length(d)/uBP.w+n*.75+fb(vBP*vec3(34.,4.,34.))*.5,a=smoothstep(0.,.14,f)*smoothstep(0.,.2,uInf.z);
+ if(uBP.w>0.){vec3 d=vBP-uBP.xyz;
+  #ifdef KEMBE
+  d.x=abs(vBP.x)-uBP.x;
+  #endif
+  d.y*=d.y<0.?.5:1.7;float f=1.-length(d)/uBP.w+n*.75+fb(vBP*vec3(34.,4.,34.))*.5,a=smoothstep(0.,.14,f)*smoothstep(0.,.2,uInf.z);
   #ifdef IHEAD
   a*=smoothstep(1.50,1.44,vBP.y);
   #endif
@@ -123,10 +127,10 @@ export class Human{
     this.bones=h.names.map(n=>{const b=new T.Bone();b.name=n;return b});this.b={};
     h.names.forEach((n,i)=>{const b=this.bones[i],p=h.par[i],L=p<0?M[i].clone():M[p].clone().invert().multiply(M[i]);L.decompose(b.position,b.quaternion,b.scale);b.userData.q0=b.quaternion.clone();b.userData.p0=b.position.clone();b.userData.w0=new T.Quaternion().setFromRotationMatrix(M[i]);p<0?this.root.add(b):this.bones[p].add(b);this.b[n]=b});
     this.sk=new T.Skeleton(this.bones,M.map(m=>m.clone().invert()));this.mesh={};this.mats=[];this.tx=[];this.mo=Object.fromEntries(h.mn.map((n,i)=>[n,i]));this.w=new Float32Array(h.mn.length);
-    const d='t/'+id+'_';this.inf={uInf:{value:new T.Vector4(...(o.inf||[0,0,0,0]))},uTurn:{value:0},uBP:{value:new T.Vector4(...(o.bp||[0,0,0,0]))}};if(o.inf)Object.assign(this.inf,{iA:{value:ctex('t/inf_a.webp')},iB:{value:ctex('t/inf_b.webp',true)},iN:{value:ctex('t/inf_n.webp')}});if(o.inf)this.tx.push(this.inf.iA.value,this.inf.iB.value,this.inf.iN.value);
+    const d='t/'+id+'_';this.inf={uInf:{value:new T.Vector4(...(o.inf||[0,0,0,0]))},uTurn:{value:0},uBP:{value:new T.Vector4(...(o.bp||[0,0,0,0]))}};const kb=o.kembe;if(o.inf&&!kb)Object.assign(this.inf,{iA:{value:ctex('t/inf_a.webp')},iB:{value:ctex('t/inf_b.webp',true)},iN:{value:ctex('t/inf_n.webp')}});if(o.inf&&!kb)this.tx.push(this.inf.iA.value,this.inf.iB.value,this.inf.iN.value);
     for(const p of h.parts){
-      const k=p.k,m=new T.MeshStandardMaterial({envMapIntensity:o.env??.6}),u={uSkin:{value:1},uTint:{value:new T.Color(o.tint||'#fff')},uCloth:{value:new T.Color(k=='body'&&o.cloth||'#fff')},...this.inf,...(k=='body'&&o.print?{uPr:{value:o.print}}:{})};m.defines={STANDARD:'',...(k=='body'&&o.print?{PRINT:''}:{}),...(k=='head'?{MHEAD:''}:{}),...(o.inf?{INFECT:'',...(k=='head'?{IHEAD:''}:k=='eye'?{IEYE:''}:{})}:{})};
-      if(k=='eye'){m.map=ctex(d+'head.webp',true);m.roughness=.07;m.envMapIntensity=1.4;m.userData.eye=1;if(o.inf)skinShader(m,u)}
+      const k=p.k,m=new T.MeshStandardMaterial({envMapIntensity:o.env??.6}),u={uSkin:{value:1},uTint:{value:new T.Color(o.tint||'#fff')},uCloth:{value:new T.Color(k=='body'&&o.cloth||'#fff')},...this.inf,...(k=='body'&&o.print?{uPr:{value:o.print}}:{})};m.defines={STANDARD:'',...(k=='body'&&o.print?{PRINT:''}:{}),...(k=='head'?{MHEAD:''}:{}),...(kb?k=='body'?{INFECT:'',KEMBE:''}:{}:o.inf?{INFECT:'',...(k=='head'?{IHEAD:''}:k=='eye'?{IEYE:''}:{})}:{})};
+      if(k=='eye'){m.map=ctex(d+'head.webp',true);m.roughness=.07;m.envMapIntensity=1.4;m.userData.eye=1;if(o.inf&&!kb)skinShader(m,u)}
       else if(k=='opacity'||k=='glasses'){m.map=ctex(d+k+'.webp',true);m.roughness=.62;m.side=T.DoubleSide;m.alphaTest=.5}
       else{m.map=ctex(d+k+'.webp',true,8);m.normalMap=ctex(d+k+'_n.webp');m.roughnessMap=ctex(d+k+'_r.webp');m.roughness=1;if(o.cut&&k=='head')m.alphaTest=.5;m.normalScale.set(1,-1);skinShader(m,u)}
       for(const q of['map','normalMap','roughnessMap'])if(m[q])this.tx.push(m[q]);m.userData.u=u;const x=new T.SkinnedMesh(p.g,m);x.frustumCulled=false;x.bind(this.sk,new T.Matrix4());x.castShadow=x.receiveShadow=true;if(p.m)x.morphTargetInfluences=Array(p.m.length).fill(0);

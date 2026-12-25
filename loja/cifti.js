@@ -1,0 +1,142 @@
+// Hamiti e Xhaviti: kapelat, duart me cigare e shkrepsë, flaka, tymi
+import * as T from 'three';
+import {onBone} from './lugati.js';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const basis=(x,y)=>{y=y.clone().normalize();x=x.clone().addScaledVector(y,-x.dot(y)).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,V().crossVectors(x,y)))};
+export const LEN=.082,RC=.0039; // cigarja: gjatësia, rrezja
+const pas=(p,fn)=>{const d0=p.dispose.bind(p);p.dispose=()=>{if(!p.gone)fn();d0()}};
+// ---- kapela: ndjek formën e kokës me flokët; o.lart sa del mbi kokë, o.kthim buza e kthyer, o.strehe streha përpara
+export function kapela(p,o={}){
+  const src=p.h.parts.filter(q=>q.k=='head'||q.k=='opacity').map(q=>q.g.attributes.position),H=onBone(p,'Head'),geos=[];let top=-9,z0=9,z1=-9;
+  {const P=src[0];for(let i=0;i<P.count;i++)top=Math.max(top,P.getY(i));const y=top-.083;for(let i=0;i<P.count;i++)if(Math.abs(P.getY(i)-y)<.015){z0=Math.min(z0,P.getZ(i));z1=Math.max(z1,P.getZ(i))}}
+  const y0=top-.083,zc=(z0+z1)/2,cy=y0-.03,NA=72,NR=24,D=[],eb=o.balli??0,ev=o.veshi??.030;
+  for(const P of src)for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i)-cy,z=P.getZ(i)-zc,r=Math.hypot(x,y,z);if(y>-.05&&r>.05&&r<.17)D.push([x/r,y/r,z/r,r])}
+  const E=[];for(let j=0;j<NA;j++){const a=j/NA*Math.PI*2,c=Math.cos(a);E.push(Math.atan2(y0-.016+eb*Math.max(0,c)-ev*(1-Math.max(0,c))**1.4-cy,.092))}
+  let G=[];for(let k=0;k<=NR;k++){const r=[];for(let j=0;j<NA;j++){const a=j/NA*Math.PI*2,f=E[j]+(Math.PI/2-E[j])*k/NR,x=Math.sin(a)*Math.cos(f),y=Math.sin(f),z=Math.cos(a)*Math.cos(f);let m=0;for(const d of D)if(d[0]*x+d[1]*y+d[2]*z>.990&&d[3]>m)m=d[3];r.push(m||.095)}G.push(r)}
+  for(let q=0;q<6;q++){const A=G.map(r=>[...r]);G=A.map((r,k)=>r.map((v,j)=>(v*2+r[(j+1)%NA]+r[(j+NA-1)%NA]+A[Math.max(0,k-1)][j]+A[Math.min(NR,k+1)][j])/6))}{const m=G[NR].reduce((a,b)=>a+b)/NA;G[NR].fill(m)}
+  const mat=x=>{const m=new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide,...x});p.mats.push(m);return m},add=(g,m)=>{geos.push(g);const x=new T.Mesh(g,m);x.castShadow=x.receiveShadow=true;x.frustumCulled=false;H.add(x);return x};
+  const pt=(j,t,ex)=>{const J=(j%NA+NA)%NA,j0=(J|0)%NA,j1=(j0+1)%NA,x=J-(J|0),a=J/NA*Math.PI*2,u=cl(t,0,1),e=E[j0]*(1-x)+E[j1]*x,f=e+(Math.PI/2-e)*u-(t<0?-t*.35:0),k=u*NR,i=Math.min(NR-1,k|0),w=k-i,g=q=>G[q][j0]*(1-x)+G[q][j1]*x,R=g(i)*(1-w)+g(i+1)*w+ex;return V(Math.sin(a)*Math.cos(f)*R,cy+Math.sin(f)*R,zc+Math.cos(a)*Math.cos(f)*R)};
+  const cope=(n,rows,fn,m)=>{const pos=[],uv=[],ix=[];for(let k=0;k<rows;k++)for(let j=0;j<=n;j++){const v=fn(j*NA/n,k);pos.push(v.x,v.y,v.z);uv.push(j/n,k/(rows-1))}for(let k=0;k<rows-1;k++)for(let j=0;j<n;j++){const a=k*(n+1)+j,b=a+n+1;ix.push(a,a+1,b,b,a+1,b+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+    {const N=g.attributes.normal;for(let k=0;k<rows;k++){const a=k*(n+1),b=a+n,x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}}return add(g,m)};
+  // thurja ose pëlhura: një teksturë e vogël relievi
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');c.fillStyle='#808080';c.fillRect(0,0,128,128);if(o.strehe){for(let y=0;y<128;y+=4)for(let x=0;x<128;x+=4){c.fillStyle=(x+y>>2)%2?'#a0a0a0':'#686868';c.fillRect(x,y,3,3)}}else for(let x=0;x<128;x+=16)for(let y=-8;y<136;y+=11)for(const s of[-1,1]){c.save();c.translate(x+8+s*3.6,y);c.rotate(s*.5);const g=c.createRadialGradient(0,0,0,0,0,6);g.addColorStop(0,'#f4f4f4');g.addColorStop(1,'#303030');c.fillStyle=g;c.beginPath();c.ellipse(0,0,3.1,6.6,0,0,7);c.fill();c.restore()}
+  const bt=new T.CanvasTexture(cv);bt.wrapS=bt.wrapT=T.RepeatWrapping;bt.repeat.set(o.strehe?14:16,o.strehe?5:6);bt.anisotropy=4;
+  if(!o.strehe){ // e thurur, me buzë të kthyer dhe pak të lirë lart prapa
+    const m=mat({color:o.ngjyra||'#2f3d33',bumpMap:bt,bumpScale:3}),bz=bt.clone();bz.repeat.set(26,1);const m2=mat({color:o.buza||o.ngjyra||'#2f3d33',bumpMap:bz,bumpScale:4}),lirë=t=>.0044+.008*ss(.35,.95,t);pas(p,()=>bz.dispose());
+    cope(NA,NR+1,(j,k)=>{const t=k/NR,v=pt(j,t,lirë(t)+.0009*Math.sin(j*1.3+t*17)*Math.sin(t*9)*ss(.2,.6,t));v.z-=.012*ss(.45,1,t);return v},m);
+    const h=.30,L=[[-.03,.0026],[-.05,.0072],[-.02,.0098],[h*.5,.0106],[h*.92,.0098],[h,.0075],[h*.98,.0040]];cope(NA*2,L.length,(j,k)=>pt(j,L[k][0],L[k][1]+(k>1&&k<5?.0007*Math.cos(j*Math.PI*2*1):0)),m2);
+  }else{ // kasketë e rrafshët: trupi i ulët mbi strehën e shkurtër
+    const m=mat({color:o.ngjyra||'#4a4438',bumpMap:bt,bumpScale:1.2});
+    cope(NA,NR+1,(j,k)=>{const t=k/NR,a=j/NA*Math.PI*2,v=pt(j,t,.0050+.0060*Math.sin(Math.PI*cl(t*1.6,0,1))+.003*ss(.6,1,t)),f=Math.max(0,Math.cos(a));v.z+=.016*f*ss(.04,.30,t)*(1-ss(.35,.95,t));v.y-=.005*f*ss(.15,.5,t)*(1-ss(.6,1,t));return v},m);
+    cope(NA,4,(j,k)=>pt(j,[-.03,-.03,.10,.13][k],[.002,.0062,.0068,.004][k]),m);
+    const n=22,pos=[],ix=[];for(const s of[0,1])for(let k=0;k<=5;k++)for(let i=0;i<=n;i++){const u=i/n*2-1,j=u*NA*.150,q=pt(j,.02,.005),L=.050*Math.sqrt(Math.max(0,1-u*u*.96))*k/5;pos.push(q.x*(1+.05*k/5),q.y-.012*(k/5)**1.5*(1-.5*u*u)+.006-.010*u*u*k/5-(s?.003:0),q.z+L)}
+    const W=n+1;for(const s of[0,1])for(let k=0;k<5;k++)for(let i=0;i<n;i++){const a=s*6*W+k*W+i,b=a+W;s?ix.push(a,b,a+1,b,b+1,a+1):ix.push(a,a+1,b,b,a+1,b+1)}for(let i=0;i<n;i++){const a=5*W+i,b=a+6*W;ix.push(a,a+1,b,b,a+1,b+1)}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();add(g,mat({color:o.ngjyra||'#4a4438'}))}
+  pas(p,()=>{geos.forEach(g=>g.dispose());bt.dispose()});return p}
+// ---- duart: secila shkon te një pozë (xhepi, kutia, goja…) ndërsa trupi lëviz vetë
+const GI={cig:[[.12,.30,.35,.10,.25],[.20,.42,.30,0],[.28,.50,.36,0],[.62,.85,.55,0],[.75,.92,.60,0]],kuti:[[.05,.18,.22,.35,.55],[.42,.55,.35,.02],[.46,.60,.40,0],[.52,.66,.42,0],[.60,.70,.45,-.02]],
+  shkr:[[-.08,.05,.42,.10,.42],[.92,1.18,.62,.02],[1.0,1.28,.70,0],[1.06,1.32,.72,0],[1.10,1.32,.75,-.02]],marr:[[.25,.35,.35,.32,.5],[.50,.62,.30,.04],[.52,.66,.36,0],[.66,.85,.5,0],[.8,.92,.55,0]],xhep:[[.1,.1,.1,0,0],[.12,.16,.1,0],[.12,.18,.1,0],[.14,.2,.1,0],[.16,.2,.1,0]]};
+export function duart(p){
+  const at=n=>V().setFromMatrixPosition(p.sk.boneInverses[p.bones.indexOf(p.b[n])].clone().invert()),rot=n=>Q().setFromRotationMatrix(p.sk.boneInverses[p.bones.indexOf(p.b[n])].clone().invert()),B=p.b;
+  const m4=new T.Matrix4(),q1=Q(),q2=Q(),q3=Q(),rq=Q(),A=V(),D=V(),PL=V(),el=V(),hw=V(),ud=V(),fd=V();
+  const mk=i=>{const s=i?-1:1,pre=i?'R_':'L_',hN=pre+'Hand',h0=at(hN),kn=at(pre+'Finger2'),f=kn.clone().sub(h0).normalize(),t=at(pre+'Finger1').sub(at(pre+'Finger4'));t.addScaledVector(f,-t.dot(f)).normalize();const n=i?V().crossVectors(t,f):V().crossVectors(f,t);
+    const HB=rot(hN),fr=basis(n,f).invert().multiply(HB),FG=[0,1,2,3,4].map(k=>{const N=[0,1,2].map(j=>pre+'Finger'+k+(j||'')),P=N.map(at);P.push(P[2].clone().add(P[2].clone().sub(P[1]).multiplyScalar(k?.95:1)));const d=P[2].clone().sub(P[1]).normalize(),d0=P[1].clone().sub(P[0]).normalize(),ax=k?V().crossVectors(d,n).normalize():V().crossVectors(d0,at(pre+'Finger1').sub(P[0]).addScaledVector(n,.03)).normalize();return{k,N,P,ax,B:N.map(rot)}});
+    // gishtat për një pozë: rrotullimet dhe nyjet në hapësirën e trupit
+    const fk=(F,a)=>{const R=[Q(),Q(),Q()],J=[F.P[0].clone(),V(),V(),V()];R[0].setFromAxisAngle(n,(a[3]||0)*(F.k?s:1));if(!F.k)R[0].multiply(q1.setFromAxisAngle(f,a[4]*s));R[0].multiply(q1.setFromAxisAngle(F.ax,a[0]));R[1].copy(R[0]).multiply(q1.setFromAxisAngle(F.ax,a[1]));R[2].copy(R[1]).multiply(q1.setFromAxisAngle(F.ax,a[2]));for(let j=0;j<3;j++)J[j+1].copy(F.P[j+1]).sub(F.P[j]).applyQuaternion(R[j]).add(J[j]);return{R,J}};
+    // cigarja mes gishtit tregues e të mesit: gishtat hapen aq sa e zënë pa e shpuar
+    const cg=GI.cig.map(a=>[...a]);let c1,c2;for(let k=0;k<14;k++){const a=fk(FG[1],cg[1]),b=fk(FG[2],cg[2]);c1=a.J[1].clone().lerp(a.J[2],.80);c2=b.J[1].clone().lerp(b.J[2],.62);const e=a.J[2].clone().sub(a.J[1]).normalize(),g=c2.clone().sub(c1);g.addScaledVector(e,-g.dot(e));const w=g.length()-.0236;if(Math.abs(w)<.0003)break;cg[1][3]-=w*7;cg[2][3]+=w*7;if(k==13)break}
+    const fa=fk(FG[1],cg[1]),ed=fa.J[2].clone().sub(fa.J[1]).normalize(),gC=c1.clone().add(c2).multiplyScalar(.5),gA=n.clone().applyQuaternion(fa.R[1]);gA.addScaledVector(ed,-gA.dot(ed)).normalize(); // gA: kah filtri (ana e pëllëmbës)
+    const pinch=(()=>{const a=fk(FG[0],GI.marr[0]).J[3],b=fk(FG[1],GI.marr[1]).J[3];return a.add(b).multiplyScalar(.5)})(),kut=(()=>{const L=[1,2,3].map(k=>fk(FG[k],GI.kuti[k]).J[2]);return L.reduce((a,b)=>a.add(b),V()).multiplyScalar(1/3).addScaledVector(n,.022)})(),shk=(()=>{const L=[1,2,3].map(k=>fk(FG[k],GI.shkr[k]).J[1]);return L.reduce((a,b)=>a.add(b),V()).multiplyScalar(1/3).addScaledVector(n,.016).addScaledVector(f,-.012)})();
+    const U=B[pre+'UpperArm'],F_=B[pre+'Forearm'],Hb=B[hN],u0=at(pre+'UpperArm'),e0=at(pre+'Forearm'),l1=u0.distanceTo(e0),l2=e0.distanceTo(h0),ub=e0.clone().sub(u0).normalize(),fb=h0.clone().sub(e0).normalize(),hb=V().crossVectors(ub,fb);if(hb.length()<.04)hb.crossVectors(ub,V(0,0,1));hb.normalize();
+    const bU=basis(hb,ub).invert().multiply(rot(pre+'UpperArm')),bF=basis(hb,fb).invert().multiply(rot(pre+'Forearm')),relH=rot(pre+'Forearm').invert().multiply(HB),HI=HB.clone().invert();
+    const setW=(b,q,w)=>{b.parent.getWorldQuaternion(q3).invert().multiply(q);b.quaternion.slerp(q3,w);b.updateMatrixWorld(true)};
+    const krahu=(W,q,pole,w)=>{U.getWorldPosition(A);D.copy(W).sub(A);const d=cl(D.length(),.10,(l1+l2)*.992);D.normalize();PL.copy(pole).addScaledVector(D,-pole.dot(D)).normalize();const ca=cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1);el.copy(D).multiplyScalar(l1*ca).addScaledVector(PL,l1*Math.sqrt(1-ca*ca));ud.copy(el).normalize();fd.copy(D).multiplyScalar(d).sub(el).normalize();hw.crossVectors(ud,fd).normalize();
+      const uq=basis(hw,ud).multiply(bU),fq=basis(hw,fd).multiply(bF);q1.copy(fq).multiply(relH).invert().premultiply(q);const k=q1.x*fd.x+q1.y*fd.y+q1.z*fd.z;let an=2*Math.atan2(k,q1.w);if(an>Math.PI)an-=2*Math.PI;if(an<-Math.PI)an+=2*Math.PI;
+      fq.premultiply(q2.setFromAxisAngle(fd,an*.62));uq.premultiply(q2.setFromAxisAngle(ud,an*.10));setW(U,uq,w);setW(F_,fq,w);setW(Hb,q,w)};
+    const grup=onBone(p,hN);
+    // gjendja: nga poza e vjetër (e ngrirë në hapësirën e trupit) te e reja
+    const h={i,s,n,f,h0,HB,grup,gC,gA,pinch,kut,shk,fk,FG,GI:{...GI,cig:cg},k:null,u:1,du:.4,w:0,w0:0,w1:0,P:V(),q:Q(),pole:V(0,-1,0),Pf:V(),qf:Q(),pf:V(0,-1,0),fg:null,ff:null,gw:0,gw0:0,ark:0};
+    // poza: {b kocka ose null (rrënja), c vendi, F kah gishtat, N kah pëllëmba, pole bërryli, g pika e dorës që bie te c, fg gishtat, wp() vend në botë}
+    h.shko=(k,du=.45,ark=0)=>{h.Pf.copy(h.P);h.qf.copy(h.q);h.pf.copy(h.pole);h.w0=h.w;h.k=k;h.w1=k&&!k.vetGishtat?1:0;h.u=0;h.du=du;h.ark=ark;h.ff=h.cur;h.gw0=h.gw;h.fg=k&&k.fg||null};h.cur=GI.xhep;
+    h.hap=dt=>{h.u=Math.min(1,h.u+dt/h.du);const u=ss(0,1,h.u);h.w=h.w0+(h.w1-h.w0)*u;h.gw=h.gw0+((h.fg?1:0)-h.gw0)*u;p.root.getWorldQuaternion(rq);
+      const T_=h.fg?h.GI[h.fg]:h.ff||h.cur,from=h.ff||T_;h.cur=T_.map((a,k)=>a.map((x,j)=>from[k][j]+(x-from[k][j])*u));
+      if(h.w>.001){let P=null,q=null,pl=null;if(h.k&&h.k.c){const k=h.k,b=k.b?B[k.b]:null,Bq=b?q2.setFromRotationMatrix(m4.multiplyMatrices(b.matrixWorld,p.sk.boneInverses[p.bones.indexOf(b)])).clone():rq.clone();const F=k.F.clone().applyQuaternion(Bq),N=k.N.clone().applyQuaternion(Bq);q=basis(N,F).multiply(fr);
+          const c=k.wp?k.wp():b?k.c.clone().applyMatrix4(m4):k.c.clone().applyMatrix4(p.root.matrixWorld),g=(k.g?h[k.g]:h0).clone().sub(h0).multiplyScalar(p.root.scale.x).applyQuaternion(q1.copy(HB).invert()).applyQuaternion(q);P=c.sub(g);pl=k.pole.clone().applyQuaternion(rq);
+          // në hapësirën e rrënjës, që poza e vjetër të udhëtojë me trupin
+          p.root.worldToLocal(P);q=rq.clone().invert().multiply(q);pl.applyQuaternion(q1.copy(rq).invert())}
+        if(P){if(h.w0>.02){h.P.lerpVectors(h.Pf,P,u);h.q.slerpQuaternions(h.qf,q,u);h.pole.lerpVectors(h.pf,pl,u)}else{h.P.copy(P);h.q.copy(q);h.pole.copy(pl)}if(h.ark){const z=Math.sin(Math.PI*u)*h.ark;h.P.x+=h.s*z*.4;h.P.z+=z}}
+        krahu(p.root.localToWorld(h.P.clone()),rq.clone().multiply(h.q),h.pole.clone().applyQuaternion(rq),h.w)}
+      if(h.gw>.001)for(const F of FG){const{R}=fk(F,h.cur[F.k]);for(let j=0;j<3;j++){const bn=B[F.N[j]],l=(j?R[j-1].clone().multiply(F.B[j-1]):HB.clone()).invert().multiply(R[j]).multiply(F.B[j]);bn.quaternion.slerp(l,h.gw)}}
+      Hb.updateMatrixWorld(true)};
+    h.grip=k=>grup.localToWorld(h[k].clone());return h};
+  const d=[mk(0),mk(1)],up=p.update.bind(p);d.para=[];d.pas=[];p.update=(dt,c)=>{for(const f of d.para)f(dt);up(dt,c);p.root.updateMatrixWorld(true);d[0].hap(dt);d[1].hap(dt);p.root.updateMatrixWorld(true);for(const f of d.pas)f(dt)};p.duar=d;return d}
+// ---- vendi i gojës: vija mes buzëve, pak në cep
+export function goja(p,s=1){const P=p.h.parts.find(q=>q.k=='head').g.attributes.position;let nz=-9,ny=0;for(let i=0;i<P.count;i++)if(Math.abs(P.getX(i))<.02&&P.getY(i)>1.4&&P.getZ(i)>nz){nz=P.getZ(i);ny=P.getY(i)}
+  const pr=[];for(let y=ny-.060;y<ny-.020;y+=.002){let z=-9;for(let i=0;i<P.count;i++)if(Math.abs(P.getX(i)-s*.010)<.007&&Math.abs(P.getY(i)-y)<.0022)z=Math.max(z,P.getZ(i));pr.push([y,z])}
+  let b=null,bd=-1;for(let i=2;i<pr.length-2;i++){const u=Math.max(...pr.slice(Math.max(0,i-5),i).map(q=>q[1])),d=Math.max(...pr.slice(i+1,i+6).map(q=>q[1])),k=Math.min(u,d)-pr[i][1];if(pr[i][1]>-1&&k>bd){bd=k;b=pr[i]}}
+  const z=Math.max(...pr.filter(q=>b&&Math.abs(q[0]-b[0])<.008).map(q=>q[1]));return V(s*.010,b?b[0]:ny-.038,(b?z:nz-.02)-.004)}
+// ---- sendet
+export function cigarja(p){const g=new T.Group(),G=[],M=[],m=(o)=>{const x=new T.MeshStandardMaterial(o);M.push(x);return x},cy=(r,l,x,mt)=>{const q=new T.CylinderGeometry(r,r,l,14);q.rotateZ(Math.PI/2);q.translate(x,0,0);G.push(q);const e=new T.Mesh(q,mt);e.castShadow=true;e.frustumCulled=false;g.add(e);return e};
+  // x: 0 te maja e filtrit, LEN te thëngjilli
+  cy(RC,.024,.012,m({color:'#b9783c',roughness:.8}));const tr=cy(RC*.98,LEN-.024,.024+(LEN-.024)/2,m({color:'#d9d6cd',roughness:.9})),hi=cy(RC*.90,.005,LEN+.0022,m({color:'#5d5a57',roughness:1})),th=cy(RC*.93,.0026,LEN-.0002,m({color:'#160603',emissive:'#ff3d08',emissiveIntensity:0,roughness:1}));hi.visible=false;
+  g.th=th.material;g.hiri=hi;g.liro=()=>{g.removeFromParent();G.forEach(q=>q.dispose());M.forEach(q=>q.dispose())};return g}
+export function kutia(p){const g=new T.Group(),bx=(a,b,c,x,y,z,o)=>{const q=new T.BoxGeometry(a,b,c),m=new T.MeshStandardMaterial(o),e=new T.Mesh(q,m);e.position.set(x,y,z);e.castShadow=true;e.frustumCulled=false;p.mats.push(m);g.add(e);pas(p,()=>q.dispose());return e};
+  // y lart: kapaku i hapur, tri cigare dalin pak
+  bx(.022,.066,.055,0,-.010,0,{color:'#e4e1d8',roughness:.55});bx(.0225,.026,.0555,0,-.020,0,{color:'#8e1f22',roughness:.5});bx(.022,.004,.055,-.017,.034,0,{color:'#e4e1d8',roughness:.55}).rotation.z=.9;for(const[z,h]of[[-.016,.004],[-.002,.016],[.014,.006]])bx(.0078,.02,.0078,.002,.022+h,z,{color:'#b9783c',roughness:.8});return g}
+export function shkrepsa(p){const g=new T.Group(),mk=(q,o,y,z=0)=>{const m=new T.MeshStandardMaterial(o),e=new T.Mesh(q,m);e.position.set(0,y,z);e.castShadow=true;e.frustumCulled=false;p.mats.push(m);g.add(e);pas(p,()=>q.dispose());return e};
+  const b=new T.CylinderGeometry(.0105,.0105,.056,18);b.scale(1,1,.62);mk(b,{color:'#b3341f',roughness:.25,transparent:true,opacity:.92},0);const k=new T.CylinderGeometry(.0088,.0100,.014,16);k.scale(1,1,.62);mk(k,{color:'#c9ccd0',roughness:.25,metalness:.9},.035);const r=new T.CylinderGeometry(.0034,.0034,.008,12);r.rotateX(Math.PI/2);mk(r,{color:'#6e7074',roughness:.5,metalness:.8},.0425,0);g.maja=V(0,.044,0);return g}
+// ---- flaka dhe tymi: katrorë që shikojnë gjithmonë nga kamera, një vizatim i vetëm secila
+export function flakaTymi(sk){
+  const N=26,pos=new Float32Array(N*12),uv=new Float32Array(N*8),al=new Float32Array(N*4),sd=new Float32Array(N*4),ix=[];for(let i=0;i<N;i++){uv.set([0,0,1,0,1,1,0,1],i*8);ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);sd.fill(Math.random()*9,i*4,i*4+4)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('al',new T.BufferAttribute(al,1));g.setAttribute('sd',new T.BufferAttribute(sd,1));g.setIndex(ix);
+  const NZ='float h(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+34.5);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}';
+  const mS=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new T.Color(.20,.21,.22)}},vertexShader:'attribute float al,sd;varying float a,s;varying vec2 u;void main(){a=al;s=sd;u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:NZ+'uniform vec3 c;varying float a,s;varying vec2 u;void main(){vec2 q=u*2.-1.;float r=dot(q,q),k=n(u*3.2+s*7.)*.6+n(u*7.+s*3.)*.4;float e=a*smoothstep(1.,.05,r)*smoothstep(.12,.75,k+.25*(1.-r));if(e<.003)discard;gl_FragColor=vec4(c,e);}'});
+  const S=new T.Mesh(g,mS);S.frustumCulled=false;S.renderOrder=6;sk.add(S);
+  const fg=new T.PlaneGeometry(1,1);fg.translate(0,.5,0);const mF=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0},k:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float t,k;varying vec2 u;void main(){float y=u.y,x=(u.x-.5)*2.+sin(t*23.+y*5.)*.10*y+sin(t*41.)*.05*y;float w=.62*sqrt(max(0.,y*3.2))*pow(max(0.,1.-y),.72);float d=1.-smoothstep(w*.45,w+.02,abs(x));vec3 c=mix(vec3(5.2,2.6,.55),vec3(6.,1.5,.12),smoothstep(.35,1.,y));c=mix(vec3(.12,.35,1.6),c,smoothstep(.04,.24,y));gl_FragColor=vec4(c*d*k*smoothstep(0.,.05,y),1.);}'});
+  const F=new T.Mesh(fg,mF);F.frustumCulled=false;F.visible=false;F.renderOrder=7;sk.add(F);
+  const L=[];let nx=0;const r=V(),u=V(),a=V();
+  const o={flaka:F,k:0,kT:0,
+    fryj(P,D,n=1,sz=.03,op=.34,sp=.03,jt=1.9){for(let i=0;i<n;i++){const q=L[nx]||(L[nx]={p:V(),v:V()});nx=(nx+1)%N;q.p.copy(P);q.v.copy(D).add(V((Math.random()-.5)*sp,(Math.random()-.5)*sp,(Math.random()-.5)*sp));q.t=-i*.045;q.L=jt*(.8+Math.random()*.5);q.s=sz*(.8+Math.random()*.4);q.o=op}},
+    frame(dt,cam,t){o.k+=(o.kT-o.k)*(1-Math.exp(-dt*22));F.visible=o.k>.02;if(F.visible){mF.uniforms.t.value=t;mF.uniforms.k.value=o.k*(.86+.14*Math.sin(t*37));F.scale.set(.013*(.6+.4*o.k),.036*o.k*(1+.10*Math.sin(t*29)),1);F.rotation.set(0,Math.atan2(cam.position.x-F.position.x,cam.position.z-F.position.z),0)}
+      r.setFromMatrixColumn(cam.matrixWorld,0);u.setFromMatrixColumn(cam.matrixWorld,1);let any=0;for(let i=0;i<N;i++){const q=L[i];if(!q||q.t>q.L){al.fill(0,i*4,i*4+4);if(q)for(let j=0;j<12;j++)pos[i*12+j]=0;continue}any=1;q.t+=dt;const k=cl(q.t/q.L,0,1);if(q.t>0){q.v.multiplyScalar(Math.exp(-dt*2.1));q.v.y+=dt*.10;q.p.addScaledVector(q.v,dt);q.p.x+=Math.sin(q.t*3.1+i)*dt*.02}const s=q.s*(1+k*4.2);
+        for(const[j,X,Y]of[[0,-1,-1],[1,1,-1],[2,1,1],[3,-1,1]]){a.copy(q.p).addScaledVector(r,X*s).addScaledVector(u,Y*s);pos[i*12+j*3]=a.x;pos[i*12+j*3+1]=a.y;pos[i*12+j*3+2]=a.z}al.fill(q.t>0?q.o*ss(0,.10,k)*(1-k)**1.4:0,i*4,i*4+4)}
+      S.visible=!!any;if(any){g.attributes.position.needsUpdate=true;g.attributes.al.needsUpdate=true}},
+    liro(){S.removeFromParent();F.removeFromParent();g.dispose();mS.dispose();fg.dispose();mF.dispose()}};return o}
+
+// ---- pozat e duarve (s: ana), në hapësirën e trupit
+const n1=(x,y,z)=>V(x,y,z).normalize();
+export function cifti(a,b,sk,W){
+  const A=duart(a),B=duart(b),ft=flakaTymi(sk),pak=kutia(a),shk=shkrepsa(a),cig=cigarja(b),L=A[0],R=A[1],D=B[1],pel=p=>V().setFromMatrixPosition(p.sk.boneInverses[p.bones.indexOf(p.b.Pelvis)].clone().invert());
+  // sendet në dorë: kutia lart kah gishti i madh, shkrepsa në grusht, cigarja mes dy gishtave
+  const vë=(h,o,c,x,y)=>{h.grup.add(o);o.position.copy(c);o.quaternion.copy(basis(x,y))},tm=h=>h.n.clone().cross(h.f).multiplyScalar(h.i?-1:1);
+  vë(L,pak,L.kut,L.n,tm(L).addScaledVector(L.f,.55));vë(R,shk,R.shk,R.n,tm(R));R.maja=R.shk.clone().add(shk.maja.clone().applyQuaternion(shk.quaternion));pak.visible=shk.visible=cig.visible=false;
+  const gj=goja(b,-1),gG=onBone(b,'Head'),gd=n1(-.10,-.16,1),nëGojë=()=>{gG.add(cig);cig.position.copy(gj).addScaledVector(gd,-.010);cig.quaternion.setFromUnitVectors(V(1,0,0),gd)},nëDorë=()=>{D.grup.add(cig);cig.position.copy(D.gC).addScaledVector(D.gA,.027);cig.quaternion.setFromUnitVectors(V(1,0,0),D.gA.clone().negate())};nëDorë();
+  const xh=(p,h)=>{const s=h.s,q=pel(p);return{b:'Pelvis',c:V(s*.145,q.y-.115,q.z+.055),F:n1(-s*.05,-1,.05),N:n1(-s*.93,0,-.36),pole:V(s*.55,.05,-.85),g:'gC',fg:'xhep'}};
+  const maja=V(),mk=V(),P={
+    xhL:xh(a,L),xhR:xh(a,R),mban:{c:V(.17,1.10,.33),F:n1(-.30,.25,.9),N:n1(-.85,.30,-.25),pole:V(.6,-.8,-.2),g:'kut',fg:'kuti'},
+    ofron:{c:V(.21,1.12,.36),F:n1(.42,.16,.88),N:n1(-.80,.50,.35),pole:V(.4,-.9,-.2),g:'kut',fg:'kuti'},
+    marr:{c:V(),wp:()=>L.grup.localToWorld(L.kut.clone().add(V(0,.052,.0).applyQuaternion(pak.quaternion))),F:n1(-.62,-.05,.78),N:n1(.35,.85,.35),pole:V(-.5,-.85,-.1),g:'gC',fg:'cig'},
+    goja:{b:'Head',c:gj.clone().addScaledVector(gd,.017),F:n1(.66,.74,-.02),N:gd.clone().negate(),pole:V(-.62,-.78,.05),g:'gC',fg:'cig'},
+    ndez:{c:V(),wp:()=>mk.copy(maja).add(V(0,-.028,0)),F:n1(.50,.20,.84),N:n1(.86,-.05,-.50),pole:V(-.45,-.9,-.15),g:'maja',fg:'shkr'},
+    mbroj:{b:'Head',c:gj.clone().add(V(-.055,-.055,.085)),F:n1(.55,.55,.62),N:n1(.75,.1,-.65),pole:V(-.6,-.8,0),g:'gC',fg:'kuti'},
+    ul:{c:V(-.21,1.03,.31),F:n1(.50,.42,.75),N:n1(.62,-.62,-.48),pole:V(-.75,-.65,-.1),g:'gC',fg:'cig'},lir:{vetGishtat:1,fg:'cig'}};
+  const Q_=[],o={A,B,P,cig,pak,shk,ft,maja,ndezur:0,thith:0,e:0,fryn:0,
+    pas:(t,f)=>Q_.push({t,f}),nëGojë,nëDorë,
+    // nxjerr kutinë ndërsa ecën
+    nxjerr(){L.shko(P.xhL,.42);o.pas(.5,()=>{pak.visible=true;L.shko(P.mban,.55,.10)})},
+    // ia jep, ai e merr, ia ndez; zeri() lëshohet kur prek gurin
+    jep(zeri){L.shko(P.ofron,.5);D.shko(P.marr,.6,.05);R.shko(P.xhR,.42);
+      o.pas(.66,()=>{cig.visible=true;D.shko(P.goja,.72,.06);L.shko(P.xhL,.62,.10)});o.pas(.60,()=>{shk.visible=true;R.shko(P.ndez,.85,.12)});o.pas(1.30,()=>pak.visible=false);
+      o.pas(1.42,()=>{nëGojë();D.shko(P.mbroj,.35)});o.pas(1.55,()=>{zeri();o.pas(.07,()=>ft.k=.5);o.pas(.64,()=>ft.k=.6);o.pas(.70,()=>ft.kT=1);o.pas(1.15,()=>{o.ndezur=1;o.thith=1});o.pas(2.18,()=>{ft.kT=0;o.thith=0;R.shko(P.xhR,.62,.08)});o.pas(2.12,()=>D.shko(P.goja,.38));o.pas(2.56,()=>{nëDorë();D.shko(P.ul,.65,.05)});o.pas(2.85,()=>{shk.visible=false;R.shko(null,.6);L.shko(null,.6)});o.pas(2.95,()=>o.fryn=.8)})},
+    // një thithje kur nuk flet
+    pi(){if(o.puna)return;o.puna=1;D.shko(P.goja,.7,.05);o.pas(.72,()=>o.thith=1);o.pas(1.45,()=>o.thith=0);o.pas(1.55,()=>D.shko(P.ul,.7,.04));o.pas(1.95,()=>o.fryn=.9);o.pas(3.2,()=>o.puna=0)},
+    pusho(){for(const h of[...A,...B])if(h.w1||h.fg)h.shko(h==D&&cig.visible?P.lir:null,.5)}};
+  let wt=0,ft_=0;const g0=V(),g1=V();
+  const hap=dt=>{const go=[];for(let i=0;i<Q_.length;i++){Q_[i].t-=dt;if(Q_[i].t<=0)go.push(Q_[i])}go.sort((x,y)=>x.t-y.t);for(const q of go){Q_.splice(Q_.indexOf(q),1);q.f()}};
+  // maja e cigares llogaritet nga koka e tij, para se dora e tjetrit ta kërkojë
+  A.para.push(dt=>{hap(dt);maja.copy(gj).addScaledVector(gd,LEN-.012);gG.updateWorldMatrix(true,false);gG.localToWorld(maja)});
+  B.pas.push(dt=>{cig.updateWorldMatrix(true,true);o.e+=((o.ndezur?o.thith?9:1.6+.5*Math.sin(b.t*2.3):0)-o.e)*(1-Math.exp(-dt*5));cig.th.emissiveIntensity=o.e;cig.hiri.visible=!!o.ndezur;
+    if(o.ndezur&&cig.visible){wt+=dt;if(wt>.16){wt=0;ft.fryj(cig.localToWorld(g0.set(LEN+.004,0,0)),g1.set(0,.13,0),1,.0065,.20,.012,1.7)}}
+    if(o.fryn>0){o.fryn-=dt;ft_+=dt;if(ft_>.075){ft_=0;gG.updateWorldMatrix(true,false);const m=gG.localToWorld(g0.copy(gj).setX(0));const d=gG.localToWorld(g1.copy(gj).setX(0).add(V(0,-.05,.62))).sub(m);ft.fryj(m,d,1,.020,.30,.10,1.6)}}
+    ft.frame(dt,W.c,b.t);if(ft.k>.02){ft.flaka.position.copy(R.grip('maja'));W.zj={p:ft.flaka.position,k:ft.k}}else W.zj=null});
+  pas(b,()=>{W.zj=null;cig.liro();ft.liro()});return o}

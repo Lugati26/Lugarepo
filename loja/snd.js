@@ -30,6 +30,8 @@ export class Sound{
     for(let n=0;n<9;n++)for(const s of[0,.62]){const t=t0+n*2.1+s;for(let i=0;i<10;i++)o.frequency.setValueAtTime(i%2?1568:1245,t+i*.045);for(const[x,p]of[[a,.10],[b,.16]]){x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(p,t+.012);x.gain.setValueAtTime(p,t+.41);x.gain.linearRampToValueAtTime(0,t+.45)}}
     o.connect(a);v.connect(b);a.connect(f);b.connect(f);f.connect(hp).connect(g).connect(this.cab);o.start(t0);v.start(t0);o.stop(t0+20);v.stop(t0+20);let h=0,z=0;
     return this.rg={hap:()=>{if(h)return;h=1;f.frequency.setTargetAtTime(5200,c.currentTime,.12);g.gain.setTargetAtTime(.8,c.currentTime,.12)},ndal:()=>{if(z)return;z=1;this.rg=null;g.gain.setTargetAtTime(0,c.currentTime,.015);o.stop(c.currentTime+.12);v.stop(c.currentTime+.12)}}}
+  // zëri që nisi në korridor kalon në lift bashkë me personin, që të mos mbytet kur mbyllet dera
+  brenda(id){const v=this.vo[id];if(v&&this.c)try{v.g.disconnect();v.g.connect(this.cab)}catch{}}
   drop(id){delete this.vb['v_'+id];delete this.vb['w_'+id]}
   mute(){this.on=!this.on;if(this.master)this.master.gain.setTargetAtTime(this.on?1:0,this.c.currentTime,.03);return this.on}
 }
