@@ -20,10 +20,16 @@ export class Sound{
   pre(id,w){const n=(w?'w_':'v_')+id;return this.vb[n]||(this.vb[n]=fetch(U('a/'+n+'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>this.c?this.c.decodeAudioData(b):b).catch(()=>{delete this.vb[n];return null}))}
   line(id,k){const a=this.vj?.[id]?.[k],e=a||this.wj?.[id]?.[k];return e?{o:e[0],d:e[1],v:e[2],t:e[3],s:e[4],a:e[5],w:!a}:null}
   // e ndal zërin e dikujt (ose të krejtve) butë, pa krismë
-  cut(id){for(const k of id?[id]:Object.keys({...this.vo,...this.tk})){this.tk[k]=(this.tk[k]||0)+1;const v=this.vo[k];delete this.vo[k];if(v&&this.c)try{const t=this.c.currentTime;v.g.gain.setTargetAtTime(0,t,.03);v.s.stop(t+.16)}catch{}}}
+  cut(id){if(!id)this.rg?.ndal();for(const k of id?[id]:Object.keys({...this.vo,...this.tk})){this.tk[k]=(this.tk[k]||0)+1;const v=this.vo[k];delete this.vo[k];if(v&&this.c)try{const t=this.c.currentTime;v.g.gain.setTargetAtTime(0,t,.03);v.s.stop(t+.16)}catch{}}}
   // flet: kthen rreshtin me kohët e buzëve; i njëjti njeri s'flet dy herë njëkohësisht
   async say(id,k,o={}){this.cut(id);const tk=this.tk[id];await this.fetching;const l=this.line(id,k);if(!l)return null;let b=await this.pre(id,l.w);if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)):null;if(b)this.vb[(l.w?'w_':'v_')+id]=Promise.resolve(b)}
     if(tk!==this.tk[id])return null;if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}q.connect(g);g.connect(o.k?this.kor:this.cab);s.start(0,l.o,l.d+.06);this.vs=s;this.vo[id]={s,g};if(!window.__noraf){const t0=c.currentTime,lat=()=>Math.min(.25,(c.outputLatency||0)+(c.baseLatency||0));let ex=0,pt=performance.now();l.now=()=>{const n=performance.now();if(c.state!='running')ex+=Math.min(.1,(n-pt)/1e3);pt=n;return c.currentTime-t0-lat()+ex}}}return l}
+  // zilja e telefonit: dy tinguj që alternojnë shpejt + dridhja; në xhep dëgjohet e mbytur, hap() e nxjerr jashtë
+  ring(){this.rg?.ndal();if(!this.c)return{hap(){},ndal(){}};const c=this.c,t0=c.currentTime+.05,o=c.createOscillator(),v=c.createOscillator(),a=c.createGain(),b=c.createGain(),f=c.createBiquadFilter(),g=c.createGain(),hp=c.createBiquadFilter();
+    o.type='square';v.type='sawtooth';v.frequency.value=158;a.gain.value=b.gain.value=0;f.type='lowpass';f.frequency.value=950;f.Q.value=.6;hp.type='highpass';hp.frequency.value=120;g.gain.value=.55;
+    for(let n=0;n<9;n++)for(const s of[0,.62]){const t=t0+n*2.1+s;for(let i=0;i<10;i++)o.frequency.setValueAtTime(i%2?1568:1245,t+i*.045);for(const[x,p]of[[a,.10],[b,.16]]){x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(p,t+.012);x.gain.setValueAtTime(p,t+.41);x.gain.linearRampToValueAtTime(0,t+.45)}}
+    o.connect(a);v.connect(b);a.connect(f);b.connect(f);f.connect(hp).connect(g).connect(this.cab);o.start(t0);v.start(t0);o.stop(t0+20);v.stop(t0+20);let h=0,z=0;
+    return this.rg={hap:()=>{if(h)return;h=1;f.frequency.setTargetAtTime(5200,c.currentTime,.12);g.gain.setTargetAtTime(.8,c.currentTime,.12)},ndal:()=>{if(z)return;z=1;this.rg=null;g.gain.setTargetAtTime(0,c.currentTime,.015);o.stop(c.currentTime+.12);v.stop(c.currentTime+.12)}}}
   drop(id){delete this.vb['v_'+id];delete this.vb['w_'+id]}
   mute(){this.on=!this.on;if(this.master)this.master.gain.setTargetAtTime(this.on?1:0,this.c.currentTime,.03);return this.on}
 }

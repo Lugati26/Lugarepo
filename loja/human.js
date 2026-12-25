@@ -150,6 +150,10 @@ export function sample(c,t,O){ // O: Float32Array((m+f)*4+3)
   const e=(m+f)*4;for(let k=0;k<3;k++)O[e+k]=(c.p[i*3+k]+(c.p[j*3+k]-c.p[i*3+k])*w)/5000;return O}
 const _q=new T.Quaternion(),_q2=new T.Quaternion(),_q3=new T.Quaternion(),_v=new T.Vector3(),_v2=new T.Vector3(),_v3=new T.Vector3(),_v4=new T.Vector3(),_m=new T.Matrix4(),X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1),cl=(x,a,b)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+Math.random()*(b-a);
 const VI={PP:0,FF:1,TH:2,DD:3,KK:4,CH:5,SS:6,nn:7,RR:8,aa:9,E:10,I:11,O:12,U:13};
+// shkalla e ecjeve me hapa të barazuar (o: zhvendosja që këmba e majtë të bjerë në të njëjtin çast)
+let SK=null,LG=[],LGS=new Set();
+function shkalla(){if(SK)return SK;const all=AN.h.b.concat(AN.h.f);LG=all.map((n,i)=>/^Bip01$|Pelvis|Spine$|Thigh|Calf|Foot|Toe/.test(n)?i:-1).filter(i=>i>=0);LGS=new Set(LG);const ix=all.map((n,i)=>/Thigh|Calf/.test(n)?i:-1).filter(i=>i>=0),A=new Float32Array(all.length*4+3),K=24,get=(c,o)=>Array.from({length:K},(_,k)=>{sample(c,(k/K+o)*c.dur,A);return ix.flatMap(j=>[A[j*4],A[j*4+1],A[j*4+2],A[j*4+3]])});
+  let ref=null;SK=['m_walk','m_fast','m_run','z_run'].map(n=>{const c=AN.c[n];let o=0;if(ref){let bd=1e9;const P=get(c,0);for(let s=0;s<K;s++){let d=0;for(let k=0;k<K;k++){const x=P[(k+s)%K],y=ref[k];for(let j=0;j<x.length;j+=4)d+=1-Math.abs(x[j]*y[j]+x[j+1]*y[j+1]+x[j+2]*y[j+2]+x[j+3]*y[j+3])}if(d<bd){bd=d;o=s/K}}}ref=get(c,o);return{c,o}});return SK}
 // Aktori: lëvizje e përzier + frymëmarrje, vështrim, pulitje, buzë, dridhje, duar
 export class Actor extends Human{
   constructor(h,id,o={}){
@@ -157,12 +161,20 @@ export class Actor extends Human{
     this.leg=this.b.L_Calf.position.length()+this.b.L_Foot.position.length();this.blinkT=rnd(1,3);this.bl=0;this.yaw=0;this.pit=0;this.eyeY=0;this.eyeP=0;this.sacT=0;this.sx0=0;this.sy0=0;this.look=null;this.lookW=1;this.face={};this.fc={};this.vis=new Float32Array(14);this.sp=null;this.tw=0;this.twT=rnd(1,4);this.br=rnd(0,6);this.breath=o.breath??1;this.blinks=o.blinks??1;this.twitch=o.twitch||0;this.ta=this.tb=0;this.reach=[0,0];this.rt=[new T.Vector3(),new T.Vector3()];this.jr=0;
   }
   clip(n){return AN.c[n]||AN.c[this.sx+'_'+n]||AN.c['m_'+n]}
-  play(n,fade=.3,rate=1,at){const c=this.clip(n);this.rate=rate;if(c===this.cl)return c;this.ol=this.cl;this.ot=this.at;this.or=this.rr;this.cl=c;this.rr=rate;this.at=at??rnd(0,c.dur);this.fd=this.ol?0:1;this.fs=fade?1/fade:99;return c}
+  play(n,fade=.3,rate=1,at){const c=this.clip(n);if(this.gt){const G=this.gt,z=G.L[G.L.length-1];if(G.v>2.4){this.cl=z.c;this.at=(G.ph+z.o)*z.c.dur;this.rr=1}this.gt=null}this.rate=rate;if(c===this.cl)return c;this.ol=this.cl;this.ot=this.at;this.or=this.rr;this.cl=c;this.rr=rate;this.at=at??rnd(0,c.dur);this.fd=this.ol?0:1;this.fs=fade?1/fade:99;return c}
+  // nxitim pa prerje: nga ecja e rëndë te vrapi, hapat ndjekin shpejtësinë v (m/s) që këmbët të mos rrëshqasin
+  gait(v){if(!this.gt){const z=this.clip('z_walk');if(this.cl){this.ol=this.cl;this.ot=this.at;this.or=this.rr;this.fd=0;this.fs=1/.55}this.cl=z;this.at=8.68;this.rate=this.rr=0;this.gt={v,ph:0,g:0,S:1,L:shkalla(),C:new Float32Array(this.A.length),D:new Float32Array(this.A.length)}}this.gt.v=v;return this.gt}
+  gaitPose(dt,O){const G=this.gt,{L,C,D}=G,n=this.nb,m=n.length*4,sc=this.root.scale.x*this.leg*100/79.57,v=G.v,vz=this.cl.v*sc;this.at+=dt*Math.min(2.1,v/vz);sample(this.cl,this.at,O);
+    let i=0;while(i<L.length-2&&v>L[i+1].c.v*sc)i++;const a=L[i],b=L[i+1],w=cl((v/sc-a.c.v)/(b.c.v-a.c.v),0,1),sa=a.c.v*a.c.dur,sb=b.c.v*b.c.dur,S=(sa+(sb-sa)*w)*sc;
+    if(v>vz*2.1&&!G.on){G.on=1;let bd=1e9;for(let k=0;k<32;k++){sample(a.c,(k/32+a.o)*a.c.dur,C);let d=0;for(const j of LG)d+=1-Math.abs(O[j*4]*C[j*4]+O[j*4+1]*C[j*4+1]+O[j*4+2]*C[j*4+2]+O[j*4+3]*C[j*4+3]);if(d<bd){bd=d;G.ph=k/32}}}
+    G.S=G.on?S:vz*1.5;if(!G.on)return;G.ph+=dt*v/S;G.g=Math.min(1,G.g+dt*6);const g=G.g*G.g*(3-2*G.g),z=L[L.length-1],u=cl((v/sc-1.1)/2.3,0,1)*g;
+    sample(a.c,(G.ph+a.o)*a.c.dur,C);sample(b.c,(G.ph+b.o)*b.c.dur,D);for(const j of LG){nl2(C,D,j*4,w);nl2(O,C,j*4,g)}for(let k=m;k<O.length;k++)O[k]+=(C[k]+(D[k]-C[k])*w-O[k])*g;
+    if(u>0){if(b!==z)sample(z.c,(G.ph+z.o)*z.c.dur,D);for(let j=0;j<n.length;j++)if(!LGS.has(j))nl2(O,D,j*4,u*u*(3-2*u))}}
   say(line,t0){this.sp=line?{l:line,t:-(t0||0)}:null}
   rotW(b,ax,a,w=1){ // rrotullim në hapësirën e personit
     b.parent.getWorldQuaternion(_q);this.root.getWorldQuaternion(_q2);_v.copy(ax).applyQuaternion(_q2).applyQuaternion(_q.invert());b.quaternion.premultiply(_q3.setFromAxisAngle(_v,a*w));b.updateMatrixWorld(true)}
   update(dt,cam){
-    const n=this.nb,O=this.A,P=this.B;this.t+=dt;this.at+=dt*this.rate;this.br+=dt*(this.pant?5.2:1.55);if(!this.cl)this.play('idle');sample(this.cl,this.at,O);
+    const n=this.nb,O=this.A,P=this.B;this.t+=dt;this.at+=dt*this.rate;this.br+=dt*(this.pant?5.2:1.55);if(!this.cl)this.play('idle');if(this.gt)this.gaitPose(dt,O);else sample(this.cl,this.at,O);
     if(this.fd<1&&this.ol){this.fd=Math.min(1,this.fd+dt*this.fs);this.ot+=dt*(this.or||1);sample(this.ol,this.ot,P);const w=1-this.fd*this.fd*(3-2*this.fd);for(let i=0;i<n.length;i++)nl2(O,P,i*4,w);for(let i=n.length*4;i<O.length;i++)O[i]+=(P[i]-O[i])*w}
     for(let i=0;i<n.length;i++)n[i].quaternion.set(O[i*4],O[i*4+1],O[i*4+2],O[i*4+3]);
     const e=n.length*4,k=this.leg*100/(this.cl.leg||82),r=this.b.Bip01;r.position.set(O[e]*k,O[e+1]*k,O[e+2]*k);this.root.updateMatrixWorld(true);

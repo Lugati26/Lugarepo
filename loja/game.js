@@ -11,7 +11,7 @@ const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a
 const H={puntori:['Besimi'],biznesi:['Arditi'],plaku:['Xha Rexhepi'],plaka:['Nana Hyrë',1],studenti:['Liridoni'],vrapuesja:['Vesa',1],gruaja:['Drita',1],roja:['Agroni'],infermierja:['Sara',1],shefi:['Fatmiri'],mjeku:['Dr. Iliri'],vajza:['Mira',1],blerimi:['Blerimi'],teuta:['Teuta',1],genci:['Genci'],valbona:['Valbona',1],faruku:['Faruku'],linda:['Linda',1],arberi:['Arbëri'],zekri:['Zekri'],strategi:['Strategi']};
 // shenjat e infeksionit: zbehje, vena, kafshim, sy
 const SIGN={sy:[[.1,.1,0,1],'Sytë i kishte të zbardhur.'],vena:[[.25,1,0,.2],'Venat e zeza i dukeshin në qafë dhe në fytyrë.'],kafsh:[[.2,.25,1,.15],'Kishte një kafshim në qafë.'],lekura:[[1,.3,0,.2],'Lëkura ishte e hirtë, si e vdekur.']};
-const Z={z1:{d:5,n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:2,idle:'z_hunch'},z2:{d:4,n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:2,low:1,f:1},z3:{d:6,n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:3,idle:'z_angry',big:1},z4:{d:5,n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:2,idle:'z_creep',f:1},z5:{d:5,n:'Lugati',m:'z3',c:'z_run',r:.82,v:4.6,hits:2,idle:'z_walk',say:3.2}},MD=id=>Z[id]?.m||({zekri:'genci',strategi:'arberi'}[id]||id);
+const Z={z1:{d:5,n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:2,idle:'z_hunch'},z2:{d:4,n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:2,low:1,f:1},z3:{d:6,n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:3,idle:'z_angry',big:1},z4:{d:5,n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:2,idle:'z_creep',f:1},z5:{d:5,n:'Lugati',m:'z3',c:'z_run',r:.82,v:4.6,hits:2,say:3.2}},MD=id=>Z[id]?.m||({zekri:'genci',strategi:'arberi'}[id]||id);
 const N0=24,NH=12,NM=7,NQ=4,TOPIC={who:['q1','q1b'],what:['q2','q2b'],bite:['q3','q3b']};for(const k of['di','ma','ve','fr','sh','ha','du','nu','ps','zh','ku','fy'])TOPIC[k]=['q_'+k];
 // pyetjet: zgjidhen ato që janë bërë më pak, që të mos përsëriten as mes njerëzve, as mes lojërave
 let QH={n:{},p:{},l:[]};try{const q=JSON.parse(localStorage.getItem('lugatiQ'));if(q&&q.n&&q.p&&Array.isArray(q.l))QH=q}catch{}
@@ -54,23 +54,23 @@ function clearAll(){S.cut();cur?.dispose();cur=null;ins=[];for(const p of gjithe
 // radha e kateve: çdo lojë dhe çdo provë e re del ndryshe. a: radha e vjetër, n: sa kate janë kaluar (ato nuk preken)
 const VEQ=['zekri','strategi','puntori'];
 function deck(a=[],n=0){
-  const met=a.slice(0,n),left=a.slice(n),old=left.filter(e=>e.again&&!e.s2),used=new Set([...met,...old].map(e=>e.id)),pool=shuf(Object.keys(H).filter(id=>!VEQ.includes(id)&&!used.has(id)));
+  const met=a.slice(0,n),left=a.slice(n),old=left.filter(e=>e.again),used=new Set([...met,...old].map(e=>e.id)),pool=shuf(Object.keys(H).filter(id=>!VEQ.includes(id)&&!used.has(id)));
   const sp=a.length?left.filter(e=>VEQ.includes(e.id)&&!e.again).map(e=>e.id):VEQ,cnt=k=>left.filter(e=>e.k==k&&!e.again&&!VEQ.includes(e.id)).length;
   const h=a.length?cnt('H'):NH-VEQ.length,m=a.length?cnt('M'):NM,bs=a.length?left.filter(e=>e.k=='B').map(e=>e.id):Object.keys(Z);
-  const E=[...pool.splice(0,h).map(id=>({k:'H',id})),...pool.splice(0,m).map(id=>({k:'M',id})),...bs.map(id=>({k:'B',id})),...old.map(e=>({...e})),...sp.map(id=>({k:'H',id}))];
-  // kati i parë një njeri i zakonshëm; Strategi para takimit të dytë; Besimi kur dera ka nevojë; pa tri të njëjta rresht
+  const E=[...pool.splice(0,h).map(id=>({k:'H',id})),...pool.splice(0,m).map(id=>({k:'M',id})),...bs.map(id=>({k:'B',id})),...old.map(e=>({...e})),...sp.map(id=>id=='strategi'?{k:'H',id,s2:Math.random()<.5?1:0}:{k:'H',id})];
+  // kati i parë një njeri i zakonshëm; Strategi me kohë që lifti të ngecë pas tij; Besimi kur dera ka nevojë; pa tri të njëjta rresht
   const ok=(d,s)=>d.every((e,j)=>{const i=n+j,p=d[j-1]||(j==0?met[n-1]:null),q=d[j-2]||(j==1?met[n-1]:met[n-2]);if(p&&p.k==e.k&&(e.k=='B'||q&&q.k==e.k&&(s||e.k!='H')))return false;
-    if(i==0&&(e.k!='H'||VEQ.includes(e.id)))return false;if(i==1&&e.k=='B')return false;if(e.id=='strategi'&&!e.s2&&(i<2||i>S2-2))return false;if(e.id=='zekri'&&!e.again&&(i<1||i>N0-3))return false;if(e.id=='puntori'&&!e.again&&(i<7||i>17))return false;return true});
+    if(i==0&&(e.k!='H'||VEQ.includes(e.id)))return false;if(i==1&&e.k=='B')return false;if(e.id=='strategi'&&(i<2||i>N0-5))return false;if(e.id=='zekri'&&!e.again&&(i<1||i>N0-3))return false;if(e.id=='puntori'&&!e.again&&(i<7||i>17))return false;return true});
   let d=shuf(E);for(let t=0;t<6000&&!ok(d,t<4000);t++)d=shuf(E);
   d.forEach((e,j)=>{if(e.k=='M'&&!e.again)e.sg=shuf(Object.keys(SIGN)).slice(0,n+j<10||Math.random()<.5?2:1)});const q=[...met,...d];return q.length==N0?q:a}
 // kush mbetet jashtë mund të kthehet: ose ende njeri (rasti i dytë), ose i kafshuar
-function kthehet(e){if(G.test||e.again||VEQ.includes(e.id)||Math.random()>.7)return;const L=G.deck.map((x,k)=>k).filter(k=>k>G.i+1&&k!=S2&&G.deck[k].k=='M'&&!G.deck[k].again);if(!L.length)return;const j=L[0],m=Math.random()<.5;G.deck=[...G.deck];G.deck[j]=m?{k:'M',id:e.id,again:1,sg:['kafsh',pick(['vena','sy','lekura'])]}:{k:'H',id:e.id,again:1}}
+function kthehet(e){if(G.test||e.again||VEQ.includes(e.id)||Math.random()>.7)return;const L=G.deck.map((x,k)=>k).filter(k=>k>G.i+1&&G.deck[k].k=='M'&&!G.deck[k].again);if(!L.length)return;const j=L[0],m=Math.random()<.5;G.deck=[...G.deck];G.deck[j]=m?{k:'M',id:e.id,again:1,sg:['kafsh',pick(['vena','sy','lekura'])]}:{k:'H',id:e.id,again:1}}
 const humb=(p,e,t)=>{if(!e.again){G.lost++;kthehet(e)}tip(t)};
 const themeAt=i=>THEMES[(i/2|0)%4];
 // ---------- nisja
 async function start(at,test){
   const r=++run,c=at&&G.cp?G.cp:null;$('fade').classList.add('on');await new Promise(k=>setTimeout(k,300));if(r!==run)return;clearAll();
-  if(test){const d=deck();if(test=='s2')d[S2]={k:'H',id:'strategi',s2:1,again:1};G={i:test=='s2'?S2:test=='s3'?S2-1:d.findIndex(e=>e.id==test),s2:test=='s2'?1:0,saved:[],lost:0,hp:100,deck:d,killed:0,test}}else if(c)G={...c,hp:Math.max(60,c.hp),saved:[...c.saved],deck:deck(c.deck,c.i),cp:c};else G={i:0,saved:[],lost:0,hp:100,deck:deck(),killed:0};
+  if(test){const d=deck(),x=d.find(e=>e.id=='strategi');x.s2=test=='s2'?1:0;G={i:test=='s3'?12:d.findIndex(e=>e.id==(test=='s2'?'strategi':test)),saved:[],lost:0,hp:100,deck:d,killed:0,test}}else if(c)G={...c,hp:Math.max(60,c.hp),saved:[...c.saved],deck:deck(c.deck,c.i),cp:c};else G={i:0,saved:[],lost:0,hp:100,deck:deck(),killed:0};
   for(let k=100;k>G.hp+8;k-=14)W.dent(.6);W.door=1;W.leaves(0);G.floor=N0-G.i;W.show(G.floor,'v');$('menu').hidden=$('end').hidden=true;$('hud').hidden=false;hud();G.on=true;S.loop('lift',.55);S.loop('room',.16);S.loop('buzz',.05);S.loop('dawn',0);S.loop('dread',0);
   try{if(test){$('fade').classList.remove('on');me&&(me.root.visible=false);if(test=='s3')await strategiNeLift(r);else await stop(r);if(ins.some(p=>p.id=='zekri'))await zekriFlet(r);await sleep(1.2);S.hush();++run;G.on=false;menu();return}if(!c)await intro();else{await ktheju(c,r);$('fade').classList.remove('on')}me&&(me.root.visible=false);for(;G.i<N0;G.i++){if(G.i%4==0){G.cp={...G,saved:[...G.saved],ins:ins.map(p=>[p.e.id,p.told?1:0]),cp:null};if(G.i)putCP(G.cp)}await stop(r)}await finish()}catch(e){if(!(e instanceof Stop)){console.error(e);$('fade').classList.remove('on');btn([]);sub('','Diçka nuk u ngarkua. Kontrollo internetin.',6);setTimeout(()=>r===run&&menu(),2500)}}
 }
@@ -83,7 +83,7 @@ async function intro(){ // sheh veten në pasqyrë
 async function zekriRide(q){const r=run,l=await pas(S.say(q.id,'ride',{g:1.35}),r);if(!l)return;q.say(l);let t=0,n=-1;await until(dt=>{t=l.now?l.now():t+dt;const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Zekri':'Ti',s[3],s[1]-s[0]+.5);q.play(s[2]&&s[1]-s[0]>.5?'talk2':'idle',.3)}return t>=l.d+.15})}
 async function zekriFlet(r){const q=ins.findLast(p=>p.id=='zekri');q.told=1;W.ride=1;W.gap=0;S.loop('lift',.22);S.loop('room',.05);S.muffle(1);await sleep(.1);W.yaw=q.root.position.x>0?-.62:.62;W.tI=6;await sleep(.4);q.look=null;await zekriRide(q);S.loop('lift',.6);S.loop('room',.16);q.play('idle',.5);W.yaw=0;await sleep(.5)}
 // Strategi: vjen ngadalë duke folur në telefon; lojtari vetëm e lë brenda ose e mbyll derën
-const S2=13; // kati 11: takimi i dytë
+// del vetëm një herë te dera, me njërin nga dy zërat (e.s2: i dyti); nëse ka hyrë me të parin, më vonë lifti ngec dhe i bie telefoni
 async function strategiVjen(p,e){
   const r=run,P=p.root.position,z0=-8.6,z1=-.9,afar=V(.75,1.2,2.4);P.set(.1,0,z0);p.root.rotation.y=0;p.root.visible=true;p.known=1;p.look=afar;p.lookW=1;p.face={...CALM,browDown:.3};p.play('idle',0);p.tel=telefoni(p,1);p.tel(1,1);p.root.updateMatrixWorld();await pas(S.pre('strategi'),r);await doors(0);S.loop('room',.05);
   let c=null;act.let=()=>c='let';act.shut=()=>c='shut';act.ask=null;$('let').disabled=false;btn(['let','shut']);
@@ -91,20 +91,21 @@ async function strategiVjen(p,e){
   p.say(l);let t=0,n=-1,fund=0;
   // biseda në telefon vazhdon vetë, edhe kur ai hyn në lift
   const zeri=until(dt=>{if(fund)return 1;t=l.now?l.now():t+dt;const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Strategi':'Në telefon',s[3],Math.min(6,s[1]-s[0]+.4))}return t>=l.d}).then(()=>{fund=1;if(c!='shut')p.tel(0)});zeri.catch(off);
-  const v=Math.max((z1-z0)/(l.d-.6),e.s2?.55:0);let go=null,sd=0,w=0;
-  await until(dt=>{const q=c=='let'?1.05:v,m=P.z<z1;if(go!==(m?q:0)){go=m?q:0;p.play(m?'walk':'talk2',.4,m?q/1.012:1)}if(m){P.z=Math.min(z1,P.z+q*dt);P.x*=1-dt*.15;sd+=q*dt;if(sd>.62){sd=0;step(p,q)}}else if(!near){near=1;W.zoom=1;W.tI=22}
+  const wc=p.clip('walk'),wv=wc.v*p.leg*100/wc.leg,v=1.08;let go=null,sd=0,w=0; // hap normal; bisedën e vazhdon te dera
+  await until(dt=>{const q=v,m=P.z<z1;if(go!==(m?q:0)){go=m?q:0;p.play(m?'walk':'talk2',.4,m?q/wv:1)}if(m){P.z=Math.min(z1,P.z+q*dt);P.x*=1-dt*.15;sd+=q*dt;if(sd>wv*wc.dur/2){sd=0;step(p,q)}}else if(!near){near=1;W.zoom=1;W.tI=22}
     if(fund&&!m&&p.look){p.look=null;p.play('nerv',.5)}if(fund&&!m)w+=dt;return c=='shut'||c=='let'&&!m||w>25});
   near=0;btn([]);W.zoom=0;S.loop('room',.16);
-  if(c=='let'){await hyn(p,e);p.told=1;if(!fund)p.look=V(0,1.45,-1.2);await doors(1);S.muffle(1);if(!fund){W.tI=15;S.loop('lift',.22);await zeri;p.look=V(0,1.6,1.3)}S.loop('lift',.6);return}
-  fund=1;off();p.sp=null;p.halt=true;p.look=null;p.play('idle',.4);p.face={browUp:1,frown:.6};await doors(1,1);S.muffle(1);humb(p,e,e.s2?'Prapë e le jashtë Strategin.':'Strategi ishte njeri. E humbe.');await sleep(.4);S.var('hu',5,{k:1});S.var('ro',3,{k:1,g:.7});p.root.visible=false;await sleep(1.5)
+  if(c=='let'){await hyn(p,e);p.told=1;if(!e.s2)G.ng=Math.min(N0-1,G.i+2+(Math.random()*4|0));if(!fund)p.look=V(0,1.45,-1.2);await doors(1);S.muffle(1);if(!fund){W.tI=15;S.loop('lift',.22);await zeri;p.look=V(0,1.6,1.3)}S.loop('lift',.6);return}
+  fund=1;off();p.sp=null;p.halt=true;p.look=null;p.play('idle',.4);p.face={browUp:1,frown:.6};await doors(1,1);S.muffle(1);humb(p,e,'Strategi ishte njeri. E humbe.');await sleep(.4);S.var('hu',5,{k:1});S.var('ro',3,{k:1,g:.7});p.root.visible=false;await sleep(1.5)
 }
-// takimi i dytë, brenda: lifti ngec mes kateve dhe Strategi flet derisa të niset prapë
+// lifti ngec mes kateve, Strategit i bie telefoni në xhep, e nxjerr, lajmërohet dhe flet derisa të niset prapë
 async function strategiNeLift(r){
   let q=ins.find(p=>p.id=='strategi');if(!q){q=await human({k:'H',id:'strategi'},r);chk(r);q.setEnv(W.env0,.9);const o=ins.length>1?ins.shift():null;o?.dispose();const s=ins[0]&&ins[0].root.position.x>0?-1:1;q.root.position.set(s*.6,0,.62);q.root.rotation.y=-s*.75;q.root.visible=true;q.face={...CALM};q.known=q.told=1;q.play('idle',0);ins.push(q)}
   await pas(S.pre('strategi'),r);await sleep(1);W.ride=0;S.loop('lift',0,.3);S.play('boom',{g:.6});S.play('crk1',{g:.5});W.shake=1;W.flick=.5;buzz(80);tip('Lifti ngeci mes kateve.');await sleep(1.1);W.flick=.06;S.loop('room',.05);
   // flet në telefon; lojtari e kthen kokën, e sheh një herë dhe kthehet kah dera
-  const sx=q.root.position.x>0?1:-1,tel=q.tel??=telefoni(q,sx>0?1:0),larg=V(sx*.1,1.45,-1.2);tel(1);q.look=larg;q.face={...CALM,browDown:.3};await sleep(.7);
-  const shiko=t=>{const a=t>4&&t<8.4;W.yaw=a?-sx*.62:0;W.yawK=a?3.2:2.6;W.tI=a?6:15;q.look=t>5.6&&t<7.3?null:larg};
+  const sx=q.root.position.x>0?1:-1,tel=q.tel??=telefoni(q,sx>0?1:0),larg=V(sx*.1,1.45,-1.2);q.look=larg;q.face={...CALM,browDown:.3};
+  const zil=S.ring();try{await sleep(1.7);tel.bie=1;tel(1);await until(()=>{if(tel.k<2.35)zil.hap();return tel.k<1.1});await sleep(1)}finally{zil.ndal();tel.bie=0}S.play('click',{g:.25});await until(()=>tel.k<.2);
+  const zg=rnd(3,8),shiko=t=>{const a=t>.35&&t<.35+zg;W.yaw=a?-sx*.62:0;W.yawK=a?3.2:2.6;W.tI=a?6:15;q.look=t>.35+zg*.45&&t<.35+zg*.45+1.6?null:larg}; // lojtari e shikon 3 deri 8 sekonda
   const src=[],l=await pas(S.say('strategi','biseda2',{g:1.15}),r);src.push(S.vs);
   if(l){q.say(l);let t=0,n=-1,g=0;try{await until(dt=>{t=l.now?l.now():t+dt;shiko(t);const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Strategi':'Në telefon',s[3],Math.min(6,s[1]-s[0]+.4));q.play(s[2]?'talk2':'idle',.4);g=t}else if(n>=0&&l.s[n][2]&&t-g>7){g=t;q.play(pick(['talk','talk2','plead']),.6)}return t>=l.d+.1})}catch(x){src.forEach(s=>{try{s?.stop()}catch{}});throw x}}
   tel(0);q.play('idle',.5);q.look=V(0,1.6,1.3);W.yaw=0;W.yawK=0;S.play('crk2',{g:.4});W.shake=.6;W.ride=1;S.loop('lift',.6);S.loop('room',.16);tip('Lifti u nis prapë.',2.5);await sleep(.8)}
@@ -113,9 +114,9 @@ const vendi=()=>{const s=ins.length&&ins[ins.length-1].root.position.x>0?-1:1,ol
 async function hyn(p,e,ec='walk'){if(e.id!='strategi')talk(null,pick(['in1','in2']),{gap:0}).catch(()=>{});const side=vendi();
   p.halt=false;p.setEnv(W.env0,.9);await walk(p,side*.14,.1,ec,1);await walk(p,side*.60,.62,'walk',1,-side*.75);p.play('idle',.4);p.look=V(0,1.6,1.3);cur=null;p.face={...CALM};p.known=1;ins.push(p);G.saved.push(e.id);if(e.again)G.lost=Math.max(0,G.lost-1);G.hp=Math.min(100,G.hp+2);hud()}
 async function stop(r){
-  let e=G.deck[G.i];const fl=N0-G.i,dy=G.i==S2&&!G.s2;if(dy&&!G.saved.includes('strategi')){G.s2=1;G.deck=[...G.deck];if(e.k=='H'){const j=G.deck.findIndex((x,k)=>k>S2&&x.k=='M'&&!x.again);if(j>0)G.deck[j]=e}e=G.deck[G.i]={k:'H',id:'strategi',s2:1,again:1}}W.ride=1;W.yaw=0;S.loop('lift',.6);S.muffle(1);W.gap=G.hp<45?(45-G.hp)/45*.045:0;W.tI=15;
+  let e=G.deck[G.i];const fl=N0-G.i;W.ride=1;W.yaw=0;S.loop('lift',.6);S.muffle(1);W.gap=G.hp<45?(45-G.hp)/45*.045:0;W.tI=15;
   const k=themeAt(G.i),mk=(async()=>{await pas(W.theme(k),r);return make1(e,r)})();mk.catch(()=>{});if(e.id=='strategi')S.pre('strategi');else if(e.k!='B'){S.pre(e.id);S.pre(e.id,1)}else if(Z[e.id].say)S.pre(e.id);S.pre('ti',1);const nx=G.test?null:G.deck[G.i+1];if(nx){mk.then(()=>geo(MD(nx.id))).then(async g=>{if(nx.id=='strategi')S.pre('strategi');else if(nx.k!='B'){S.pre(nx.id);S.pre(nx.id,1)}else if(Z[nx.id].say)S.pre(nx.id);for(const u of texList(g,MD(nx.id))){if(r!==run)return;if(!packed(u))await fetch(U(u)).then(q=>q.blob())}}).catch(()=>{});if(themeAt(G.i+1)!=k)W.corridor(themeAt(G.i+1)).catch(()=>{})}
-  if(dy&&!G.s2){G.s2=1;await strategiNeLift(r)}
+  if(G.i&&G.i==G.ng){G.ng=0;await strategiNeLift(r)}
   else if(ins.some(p=>p.id=='zekri'&&!p.told))await zekriFlet(r);
   else if(ins.some(p=>!p.told)){const q=ins.findLast(p=>!p.told);q.told=1;await sleep(.8);W.yaw=q.root.position.x>0?-.62:.62;W.tI=6;await sleep(.75);q.look=null;await talk(q,'ride',{clip:'talk2',g:1});q.play('idle',.5);
     if(q.id=='puntori'){S.play('tool');G.hp=Math.min(100,G.hp+35);W.resetDoor();for(let i=100;i>G.hp+8;i-=14)W.dent(.5);hud();tip('Besimi e rregulloi derën: +35%')}W.yaw=0;await sleep(.5)}
@@ -148,10 +149,12 @@ async function caller(p,e){
 async function turnZ(p,quick){if(p.dead)return;p.dead=1;p.sp=null;p.tilt=0;p.halt=true;S.var('ro',3,{k:p.root.position.z<-.1,g:1.1});p.twitch=3;p.fcS=9;p.face={...RAGE};p.jr=.15;p.play('z_angry',.2,1.6);let t=0;const d=quick?.35:.8;const u=p.inf.uTurn;W.flick=.4;W.shake=.4;await until(dt=>{t+=dt;u.value=cl(t/d,0,1);return t>=d});p.halt=false}
 // Lugati: vjen ngadalë nga larg sa flet, pastaj vrapon
 async function lugatAttack(p,e){
-  const b=Z.z5,P=p.root.position;let shut=0;P.set(0,0,-9.2);p.root.rotation.y=0;p.root.visible=true;p.look=null;p.lookW=1;p.face={jaw:.05,browDown:.6,wide:.3};p.play('z_idle',0,.8);p.root.updateMatrixWorld();W.flick=.08;W.hallT=.9;await pas(S.pre('z5'));await doors(0);
+  const b=Z.z5,P=p.root.position;let shut=0;P.set(0,0,-10.9);p.root.rotation.y=0;p.root.visible=true;p.look=null;p.lookW=1;p.face={jaw:.05,browDown:.6,wide:.3};p.play('z_idle',0,.8);p.root.updateMatrixWorld();W.flick=.03;W.hallT=1.15;const drita=()=>{const D=W.pos.z-P.z;W.tI=cl(26*Math.pow(D/2.6,2.3),24,650);W.torch.angle=cl(1.45/D,.15,.40)};drita();await pas(S.pre('z5'));await doors(0);
   act.shut=()=>{if(shut)return;shut=1;btn([]);S.play('close',{g:.6})};btn(['shut']);tip('Lugati! Mbylle derën para se ta kryejë fjalën!');
-  const l=await pas(S.say('z5','hi',{k:1,g:1.5}));if(l)p.say(l);p.play(b.idle,.3,1);const d=l?l.d:b.say;let t=0,sd=0;await until(dt=>{t+=dt;P.z+=.85*dt;sd+=.85*dt;if(sd>.6){sd=0;step(p,.85)}if(shut)W.door=Math.min(1,W.door+dt/.9);return t>=d});
-  btn([]);S.loop('dread',.30,1);W.flick=.45;await assault(p,b.v,b.hits,b.n,!shut,!!shut);S.loop('dread',0,2)
+  const l=await pas(S.say('z5','hi',{k:1,g:1.5}));if(l)p.say(l);const d=l?l.d:b.say;let t=0,sd=0;
+  // merr hov: niset zvarrë dhe nxiton pa u ndalë, që shpejtësinë e plotë ta arrijë bash kur mbaron zëri
+  await until(dt=>{t=Math.max(t,l&&l.now?l.now():t+dt);const k=cl(t/d,0,1),v=.3+(b.v-.3)*Math.pow(k,2.3),g=p.gait(v);drita();p.lean=.02+.15*k*k*(3-2*k);P.z+=v*dt;sd+=v*dt;if(sd>g.S/2){sd=0;step(p,v)}if(shut)W.door=Math.min(1,W.door+dt/.9);return t>=d});
+  btn([]);S.loop('dread',.30,1);W.flick=.3;await assault(p,b.v,b.hits,b.n,!shut,!!shut,drita);W.torch.angle=.40;S.loop('dread',0,2)
 }
 async function attack(p,e){
   if(e.id=='z5')return lugatAttack(p,e);
@@ -159,11 +162,12 @@ async function attack(p,e){
   const w=rnd(1.1,2.4);let t=0;await until(dt=>{t+=dt;if(Math.random()<dt*.6)S.var('gr',7,{k:1,g:.7});return t>w||shut});btn([]);await assault(p,b.v,b.hits,b.n,!shut);S.loop('dread',0,2)
 }
 // kush arrin i pari: dera apo zombi. clean: lojtari vendosi me kohë, zombi s'e kap derën
-async function assault(p,v,hits,why,wait,clean){
+async function assault(p,v,hits,why,wait,clean,cdo){
   const b=Z[p.e.id]||{c:'z_run',r:.55},P=p.root.position;let shut=!wait,snd=0,jam=0;const go=()=>{if(!snd){snd=1;if(W.door<.5)S.play('close',{g:.8})}};act.shut=()=>{shut=1;go()};if(wait)btn(['shut']);else go();
-  if(p.inft&&!p.dead)turnZ(p,1).catch(()=>{});p.face={...RAGE};p.fcS=8;S.var('ro',3,{k:1,g:1.1});p.mv=(p.mv||0)+1;p.halt=false;const far=P.z<-1.4;if(far)p.play(b.c,.25,b.r);else p.play('z_bang',.2,1.5);const edge=b.low?-1.05:-.60;let grace=wait&&!far?1.5:0;W.tI=20;p.sd=0;
-  await until(dt=>{grace-=dt;const hold=(clean||grace>0)&&W.door<.84;P.z=Math.min(hold?edge-.3:edge,P.z+(far?v:.9)*dt);P.x*=1-dt*2;p.root.rotation.y*=1-dt*5;p.sd+=v*dt;if(p.sd>.7&&far){p.sd=0;step(p,v)}if(shut)W.door=Math.min(1,W.door+dt/.9);if(P.z>=edge&&W.door<.84){jam=1;return 1}return P.z>=edge&&W.door>=1||W.door>=1&&P.z>-1.5});
+  if(p.inft&&!p.dead)turnZ(p,1).catch(()=>{});p.face={...RAGE};p.fcS=8;S.var('ro',3,{k:1,g:1.1});p.mv=(p.mv||0)+1;p.halt=false;const far=P.z<-1.4;if(p.gt)p.gait(v);else if(far)p.play(b.c,.25,b.r);else p.play('z_bang',.2,1.5);const edge=b.low?-1.05:-.60;let grace=wait&&!far?1.5:0;W.tI=20;p.sd=0;
+  await until(dt=>{grace-=dt;cdo?.();const hold=(clean||grace>0)&&W.door<.84;P.z=Math.min(hold?edge-.3:edge,P.z+(far?v:.9)*dt);P.x*=1-dt*2;p.root.rotation.y*=1-dt*5;p.sd+=v*dt;if(p.sd>.7&&far){p.sd=0;step(p,v)}if(shut)W.door=Math.min(1,W.door+dt/.9);if(P.z>=edge&&W.door<.84){jam=1;return 1}return P.z>=edge&&W.door>=1||W.door>=1&&P.z>-1.5});
   btn([]);
+  W.torch.angle=.40;
   if(jam){ // e kap derën me duar
     if(W.door<.25){await kill(p,p.e.k=='B'?why+' hyri para se të mbyllej dera.':why);return}
     W.door=.7;dem(7);ndihmo(1);W.dent(.9,b.low?.6:0);S.var('bang',5,{g:1});W.shake=1;buzz(90);P.z=edge+.1;p.play(b.low?'z_crawl':'z_angry',.15,b.low?1:1.4);W.zoom=.4;talk(null,'h2').catch(()=>{});tip('E kapi derën! Shtype shpejt ose mbaje shtypur.');
@@ -213,7 +217,7 @@ let slow=0,fc=0;
 // pauza: ndalet loja dhe zëri; hapet vetë kur del nga loja (thirrje, mesazh)
 let ndal=false;const pauz=v=>{if(v==ndal||v&&(!G.on||$('hud').hidden))return;ndal=v;held=false;if(v){$('pau').showModal();S.c?.suspend()}else{if($('pau').open)$('pau').close();if(!document.hidden)S.c?.resume();last=performance.now()}};
 function frame(dt){if(document.hidden||ndal)return;for(const f of[...movers])f(dt);const c=W.c.position;if(cur&&cur.root.visible)cur.update(dt,c);for(const p of ins)if(p.root.visible)p.update(dt,p.look||c);if(me&&me.root.visible)me.update(dt,c);
-  if(cur&&cur.root.visible&&W.torchOn){cur.b.Head.getWorldPosition(hv);const d=hv.distanceTo(c);W.ty+=((d<3.4?cl(Math.atan2(hv.y-.12-c.y,c.z-hv.z),-.5,.3):0)-W.ty)*Math.min(1,dt*4)}else W.ty*=1-Math.min(1,dt*4);
+  if(cur&&cur.root.visible&&W.torchOn){cur.b.Head.getWorldPosition(hv);const d=hv.distanceTo(c);W.tD=d<1.7?1:d;W.ty+=((d<3.4?cl(Math.atan2(hv.y-.07-c.y,c.z-hv.z),-.5,.3):0)-W.ty)*Math.min(1,dt*4)}else{W.tD=1;W.ty*=1-Math.min(1,dt*4)}
   W.frame(dt);
   if(++fc>50&&W.pr>.75){slow=slow*.95+dt*.05;if(slow>.036&&fc>140){W.pr=Math.max(.72,W.pr*.84);W.size();fc=0;slow=0;if(W.pr<.95&&W.torch.shadow.mapSize.x>512){W.torch.shadow.mapSize.set(512,512);W.torch.shadow.map?.dispose();W.torch.shadow.map=null}}}}
 const hv=V(0,0,0),cvs=$('c'),aim=e=>W&&W.aim.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);cvs.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'||e.buttons||e.pressure)aim(e)});cvs.addEventListener('pointerdown',aim);
