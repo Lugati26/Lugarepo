@@ -1,157 +1,155 @@
 // Rrjedha e lojës
-{
-const $=i=>document.getElementById(i),T=THREE,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-const H={
- puntori:{n:'Besimi',p:110,hi:'Jam Besimi, mirëmbajtësi. Ma hap rrugën, shpejt!',a:['Besimi. Unë i ndreqi dyert këtu.','U fik gjeneratori. Pastaj dëgjova gërvishtje në mure.'],ty:'Ta ndreq pak derën. Kam veglat me vete.'},
- biznesi:{n:'Arditi',p:120,hi:'Faleminderit Zotit, punon! Më lër të hyj.',a:['Arditi, nga zyra 14. Kam ngelur vonë në punë.','Kolegu im doli në korridor dhe nuk u kthye.'],ty:'Mos ndalo më. Të lutem, mos ndalo.'},
- plaku:{n:'Xha Rexhepi',p:95,hi:'Bir, a ka vend edhe për mua?',a:['Rexhepi. Dyzet vjet jetoj në këtë kat.','Fqinji trokiti. Po fqinji im ka vdekur në vjeshtë.'],ty:'Zoti të ruajtë, bir.'},
- plaka:{n:'Nana Hyrë',p:210,hi:'Prit, prit… më dhembin këmbët.',a:['Hyrja, bir. Ta kam sjellë bukën mijëra herë.','Diçka ecte në tavan. Me duar.'],ty:'Shikoji sytë, bir. Ata s’dinë t’i bëjnë sytë.'},
- studenti:{n:'Liridoni',p:135,hi:'Hej! Hej! Mos e mbyll!',a:['Liridoni, banoj te shokët.','Shoku im po qeshte. Nuk pushonte së qeshuri.'],ty:'Njeri normal nuk qesh ashtu…'},
- vrapuesja:{n:'Vesa',p:230,hi:'Kam vrapuar gjashtë kate. Hap!',a:['Vesa. Isha në palestër lart.','Shkallët janë plot me ta. Mos dil në shkallë.'],ty:'Ata vrapojnë më shpejt se unë.'},
- gruaja:{n:'Drita',p:215,hi:'A je njeri? Më thuaj që je njeri.',a:['Drita, nga apartamenti 7.','Burri im u kthye në shtëpi dy herë brenda natës.'],ty:'Po e pe dikë dy herë, mbylle derën.'},
- roja:{n:'Agroni',p:90,hi:'Roja i natës. Jam vetëm.',a:['Agroni, rojë këtu prej tri vitesh.','Kamerat tregonin njerëz pa hije. Pastaj u fikën.'],ty:'Kur të godasin, shtyje derën fiks në goditje.'},
- infermierja:{n:'Sara',p:225,hi:'Jam infermiere. Nuk jam e lënduar.',a:['Sara. Punoj te klinika në këtë kat.','Pacienti pa puls u ngrit në këmbë.'],ty:'Nuk marrin frymë dhe nuk mbyllin sytë. Shikoji mirë.'},
- shefi:{n:'Fatmiri',p:100,hi:'Oh… shkallët… nuk mundem më.',a:['Fatmiri. Kam furrën poshtë.','Pashë një duar… deri te gjunjët, more.'],ty:'Te furra ime, bukë falas për ty gjithmonë.'},
- mjeku:{n:'Dr. Kenji',p:125,hi:'Mjek. Të lutem, më lër brenda.',a:['Doktor Kenji. Jam për vizitë këtu.','Ata imitojnë. Çdo herë pak më mirë.'],ty:'Trupi i tyre bën gabime: qafa, krahët, goja.'},
- vajza:{n:'Mira',p:240,hi:'Shhh. Janë afër. A mundem të hyj?',a:['Mira, studente. Njëzet e dy vjeç.','U fsheha në dollap një orë. Diçka merrte erë te dera.'],ty:'Të dëgjojnë. Edhe tani.'}};
-const SIGN={
- zi:{o:{eyes:'black'},w:'Sytë ishin krejt të zinj.'},
- qesh:{o:{grin:1,noBlink:1},w:'Qeshja ishte shumë e gjerë dhe nuk lëvizte.'},
- krah:{o:{arm:1.42,claw:.6},w:'Krahët i arrinin deri te gjunjët.'},
- qafe:{o:{tilt:1.12,noBlink:1},w:'Qafa ishte e thyer anash.'},
- dridh:{o:{twitch:1,noBlink:1,skin:'#b9bfb4'},w:'Koka dridhej dhe lëkura ishte e hirtë.'},
- bardh:{o:{eyes:'white',still:1},w:'Sytë ishin të bardhë, pa bebe.'},
- ngrir:{o:{still:1,noBlink:1,grin:.5,skin:'#c3c8bd'},w:'Nuk merrte frymë dhe nuk i mbyllte sytë.'}};
-const LIE=[['Kush… je… ti?','Hap. Hap. Hap.'],['Jam njeri. Jam shumë njeri.','Ftohtë këtu jashtë. Ngrohtë brenda teje.'],['Emri im është… emri im.','Nuk ndodhi asgjë. Asgjë nuk ndodh kurrë.'],['Unë banoj këtu. Ne banojmë këtu.','Sa veta keni brenda? Numëroji për mua.']];
-const BEAST={
- gjatoshi:{n:'Gjatoshi',o:{arm:1.3,leg:1.06,neck:1.5,claw:1,hunch:.2,fangs:1.5,rough:.36,eyes:'white',scale:.86,pace:4.6},v:3.6,p:.8,hits:4},
- zvarraniku:{n:'Zvarraniku',o:{arm:1.1,claw:1,eyes:'black',fangs:1,pace:15},v:5.2,p:1.7,hits:4,crawl:1},
- kasapi:{n:'Kasapi',o:{wide:1.08,scale:.94,eyes:'white',fangs:1.3,claw:1,pace:7},v:3.3,p:.55,hits:5}};
-const PLAN='HmHBhmHMbHmHMHbHmHMB'.split(''),THEMES=['banesa','spital','zyra','bodrum'];
-let W,G={},run=0,cur=null,ins=[],act={},best=null,near=0,last=performance.now(),movers=new Set(),down=false;
-try{best=JSON.parse(localStorage.getItem('zbritja')||'null')}catch{}
-const save=()=>{try{localStorage.setItem('zbritja',JSON.stringify(best))}catch{}};
+import * as T from 'three';
+import {Actor,getBin,parse,loadAnims,Q,texList,packed,unpack,BASE} from './human.js';
+import {World,THEMES} from './world.js';
+import {Sound} from './snd.js';
+const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),cl=(x,a,b)=>x<a?a:x>b?b:x,V=(x,y,z)=>new T.Vector3(x,y,z);
+const H={puntori:['Besimi'],biznesi:['Arditi'],plaku:['Xha Rexhepi'],plaka:['Nana Hyrë',1],studenti:['Liridoni'],vrapuesja:['Vesa',1],gruaja:['Drita',1],roja:['Agroni'],infermierja:['Sara',1],shefi:['Fatmiri'],mjeku:['Dr. Iliri'],vajza:['Mira',1],blerimi:['Blerimi'],teuta:['Teuta',1],genci:['Genci'],valbona:['Valbona',1],faruku:['Faruku'],linda:['Linda',1],arberi:['Arbëri']};
+// shenjat e infeksionit: zbehje, vena, kafshim, sy
+const SIGN={sy:[[.1,.1,0,1],'Sytë i kishte të zbardhur.'],vena:[[.25,1,0,.2],'Venat e zeza i dukeshin në qafë dhe në fytyrë.'],kafsh:[[.2,.25,1,.15],'Kishte një kafshim në qafë.'],lekura:[[1,.3,0,.2],'Lëkura ishte e hirtë, si e vdekur.']};
+const Z={z1:{n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:4,idle:'z_hunch'},z2:{n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:4,low:1,f:1},z3:{n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:5,idle:'z_angry',big:1},z4:{n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:5,idle:'z_creep',f:1}};
+const PLAN='HmHBHmHHmBHHmHBmHHBmHmBH',N0=PLAN.length,ASK=['who','what','bite'],AQ=['q1','q2','q3'],AT=['Kush je?','Çfarë ndodhi?','A të kanë kafshuar?'];
+const S=new Sound(),geoC=new Map();let W,G={},run=0,cur=null,ins=[],act={},best=null,near=0,last=performance.now(),me=null;const movers=new Set();
+try{best=JSON.parse(localStorage.getItem('zbritja2')||'null')}catch{}const save=()=>{try{localStorage.setItem('zbritja2',JSON.stringify(best))}catch{}};
+// kati i fundit i ruajtur mbetet edhe nëse mbyllet faqja
+const CK='zbritjaCP',putCP=c=>{try{c?localStorage.setItem(CK,JSON.stringify(c)):localStorage.removeItem(CK)}catch{}},getCP=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||'null');return c&&c.i>0&&c.i<N0&&Array.isArray(c.saved)&&c.saved.every(x=>H[x])&&c.deck.length==N0&&c.deck.every(e=>(e.k=='B'?Z:H)[e.id])?c:null}catch{return null}};
 class Stop extends Error{}
 const sleep=(s,r=run)=>new Promise((ok,no)=>{let t=0;movers.add(function f(dt){if(r!==run){movers.delete(f);no(new Stop);return}t+=dt;if(t>=s){movers.delete(f);ok()}})});
 const until=(fn,r=run)=>new Promise((ok,no)=>{movers.add(function f(dt){if(r!==run){movers.delete(f);no(new Stop);return}const v=fn(dt);if(v){movers.delete(f);ok(v)}})});
-function say(who,txt,s=3.4){$('sub').innerHTML='';if(who){const b=document.createElement('b');b.textContent=who;$('sub').append(b)}$('sub').append(txt);$('sub').classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>$('sub').classList.remove('on'),s*1000)}
+const chk=r=>{if(r!==run)throw new Stop};
+function sub(who,txt,s=3.4){const e=$('sub');e.textContent='';if(who){const b=document.createElement('b');b.textContent=who;e.append(b)}e.append(txt.replaceAll('...','…'));e.classList.add('on');clearTimeout(sub.t);sub.t=setTimeout(()=>e.classList.remove('on'),s*1000)}
+function tip(t,s=5.4){$('tip').textContent=t;$('tip').classList.add('on');clearTimeout(tip.t);tip.t=setTimeout(()=>$('tip').classList.remove('on'),s*1000)}
 function hud(){$('kat').textContent=G.floor??'';$('shp').textContent=G.saved.length;const h=Math.max(0,G.hp);$('hpb').style.width=h+'%';$('hpb').classList.toggle('low',h<40);$('hpt').textContent=Math.round(h)+'%'}
-function btn(m){for(const k of['ask','let','shut'])$(k).hidden=!m.includes(k);$('acts').hidden=!m.length}
-async function move(p,x,z,v,face){const P=p.root.position,id=p.mv=(p.mv||0)+1;await until(dt=>{if(id!=p.mv)return 1;const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<.03||p.halt){p.walk*=.6;p.walk<.05&&(p.walk=0);return p.walk==0||p.halt}
-  const s=Math.min(d,v*dt);P.x+=dx/d*s;P.z+=dz/d*s;p.walk+=(Math.min(1,v/1.3)-p.walk)*Math.min(1,dt*8);const a=Math.atan2(dx,dz);let q=a-p.root.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));p.root.rotation.y+=q*Math.min(1,dt*9);
-  p.st=(p.st||0)+s;if(p.st>.72){p.st=0;Snd.step(.05+.18/(1+Math.abs(P.z-1.7)))}});if(face!=null&&id==p.mv)await turn(p,face)}
-const turn=(p,a)=>until(dt=>{let q=a-p.root.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));p.root.rotation.y+=q*Math.min(1,dt*7);return Math.abs(q)<.04});
-async function doors(to,s=.85){Snd.door();const a=W.door;let t=0;await until(dt=>{t+=dt/s;W.door=a+(to-a)*Math.min(1,t)*Math.min(1,t)*(3-2*Math.min(1,t));return t>=1})}
-function drop(){if(cur){cur.dispose();cur=null}}
-function clearAll(){drop();ins.forEach(p=>p.dispose());ins=[];act={};near=0;btn([]);$('push').hidden=true;$('tip').classList.remove('on');W.broken=0;W.powerT=1;W.pitch=0;W.zoom=0;W.torchOn=1;W.scare=0;W.ride=false;W.push=0;W.yaw=0;document.body.classList.remove('hurt')}
-function deck(){ // radha e ndalesave
-  const hs=shuf(Object.keys(H)),sg=shuf(Object.keys(SIGN)).filter(x=>x!='ngrir'),bs=['zvarraniku','gjatoshi','zvarraniku','kasapi'];hs.splice(hs.indexOf('puntori'),1);hs.splice(5,0,'puntori');let i=0;
-  return PLAN.map((c,n)=>c=='H'||c=='h'?{k:'H',id:hs[i++%12]}:c=='m'||c=='M'?{k:'M',id:pick(hs.slice(0,Math.max(3,i+3))),sg:n==1?'zi':n>=17?'ngrir':sg.splice(sg.findIndex(x=>x!='zi'),1)[0]||'zi'}:{k:'B',id:bs.shift()})}
-async function make(e){const o=e.k=='B'?{...BEAST[e.id].o}:e.k=='M'?{...SIGN[e.sg].o,fangs:.8,hideFangs:1}:{};if(e.id=='roja'||e.id=='infermierja'||e.id=='vajza'||e.id=='mjeku')o.brow='#17110d';if(e.id=='plaku'||e.id=='plaka')o.brow='#8d8a84';const p=await Chars.make(e.id,o);p.e=e;if(e.k=='B'){p.pose=BEAST[e.id].crawl?'crawl':'stand';p.face.scream=.35}return p}
+const btn=m=>{for(const k of['ask','let','shut'])$(k).hidden=!m.includes(k);$('acts').hidden=!m.length},buzz=v=>{try{navigator.vibrate?.(v)}catch{}};
+// ---------- aktorët
+const geo=id=>{let g=geoC.get(id);if(!g){g=getBin('m/'+id+'.txt').then(parse);g.catch(()=>geoC.delete(id));geoC.set(id,g);if(geoC.size>7){const k=[...geoC.keys()].find(k=>k!=='ti'&&k!==id);geoC.delete(k);unpack(k)}}return g};
+async function make(id,o={},r=run){const g=await geo(id);if(r!==run)throw new Stop;const p=new Actor(g,id,o);p.id=id;p.root.userData.act=1;p.root.visible=false;p.root.position.set(0,0,-30);W.s.add(p.root);p.setEnv(null,1);await Promise.race([p.ready(),new Promise(k=>setTimeout(k,12000))]);if(r!==run){p.dispose();throw new Stop}
+  for(const t of new Set(p.tx)){try{W.r.initTexture(t)}catch{}await new Promise(k=>setTimeout(k,window.__fast?0:12))}p.root.visible=true;try{await W.r.compileAsync(W.s,W.c)}catch{}if(r!==run){p.dispose();throw new Stop}p.root.visible=false;return p}
+const FEAR={browUp:.55,frown:.28,wide:.18,stretch:.12},CALM={browUp:.2,frown:.12},RAGE={jaw:.85,browDown:.9,sneer:.8,upUp:.7,lowDown:.7,stretch:.35,wide:.4},DEADF={jaw:.32,upUp:.3,lowDown:.35,sneer:.35,browDown:.5};
+function human(e){const f=H[e.id][1],k=e.k=='M';let o={f};if(k){const w=G.i<8?.95:G.i<15?.72:.56,v=[.22,.1,0,.1];for(const s of e.sg)SIGN[s][0].forEach((x,i)=>v[i]=Math.max(v[i],x*w));o={f,inf:v,bp:v[2]>.3?(f?[-.065,1.445,.045,.085]:[-.075,1.515,.05,.09]):[0,0,0,0],blinks:0,twitch:G.i<8?1:.5,breath:0}}return make(e.id,o).then(p=>{p.e=e;p.inft=k;p.face=k?{...CALM,...(G.i<8?{jaw:.06}:{})}:{...FEAR};if(!k&&(e.id=='vrapuesja'||e.id=='shefi'))p.pant=1;if(k&&G.i<15)p.tilt=rnd(.08,.2)*(Math.random()<.5?1:-1);return p})}
+function beast(e){return make(e.id,{z:1,cut:1,blinks:0,twitch:.8,f:Z[e.id].f}).then(p=>{p.e=e;p.dead=1;p.face={...DEADF};p.jr=.25;if(Z[e.id].low)p.pm=1.5;return p})}
+const make1=e=>e.k=='B'?beast(e):human(e);
+const face=a=>Math.atan2(Math.sin(a),Math.cos(a));
+async function walk(p,x,z,clip='walk',rate=1,fc,run_){ // ec me shpejtësinë e vërtetë të lëvizjes
+  const P=p.root.position,id=p.mv=(p.mv||0)+1,c=p.play(clip,.28,rate),v=run_||Math.max(.2,c.v*rate*(p.leg*100/c.leg));p.sd=0;
+  await until(dt=>{if(id!==p.mv||p.halt)return 1;const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<.05)return 1;const s=Math.min(d,v*dt);P.x+=dx/d*s;P.z+=dz/d*s;p.root.rotation.y+=face(Math.atan2(dx,dz)-p.root.rotation.y)*Math.min(1,dt*7);p.sd+=s;const L=Math.max(.3,Math.min(.8,v*.42));if(p.sd>L){p.sd=0;step(p,v)}});
+  if(id===p.mv&&fc!=null)await turn(p,fc)}
+const turn=(p,a)=>until(dt=>{const q=face(a-p.root.rotation.y);p.root.rotation.y+=q*Math.min(1,dt*6);return Math.abs(q)<.05||p.gone});
+function step(p,v){const z=p.root.position.z,k=z<-.1,g=cl(.16+v*.1,.1,.55)/(1+Math.abs(z-1.4)*.22);S.var(z>-.1?'sm':W.k=='zyra'?'sc':'st',z>-.1?4:W.k=='zyra'?4:6,{g,k,r:rnd(.9,1.1),p:cl(p.root.position.x*.5,-.6,.6)})}
+async function doors(to,s=.9){const r=run;S.play(to?'close':'open',{g:.75});const a=W.door;let t=0;await until(dt=>{t+=dt/s;const k=cl(t,0,1);W.door=a+(to-a)*k*k*(3-2*k);return t>=1},r)}
+// flet një rresht: zë, buzë, titra
+async function talk(p,key,o={}){const id=p?p.id:'ti',r=run,k=p?p.root.position.z<-.12:false;if(p)p.root.updateMatrixWorld();const l=await S.say(id,key,{k,g:o.g??(p?1.05:.95),z:p&&p.inft});if(r!==run)return;if(!l)return;sub(o.who??(p?(p.known?H[id][0]:'?'):'Ti'),l.t,Math.max(1.6,l.d+.7));if(p){p.say(l);if(o.clip)p.play(o.clip,.35)}await sleep(l.d+(o.gap??.15),r)}
+const line=(k,z)=>z?'z'+k:k;
+// ---------- pastrimi, radha
+function clearAll(){cur?.dispose();cur=null;ins.forEach(p=>p.dispose());ins=[];act={};near=0;btn([]);$('push').hidden=true;$('tip').classList.remove('on');$('sub').classList.remove('on');W.resetDoor();W.torch.angle=.40;W.torch.color.set('#ffe9cf');W.calm=0;Object.assign(W,{powerT:1,redT:0,pitch:0,zoom:0,torchOn:1,ride:0,yaw:0,yawK:0,hurt:0,flick:0,hallT:1,tx:0,ty:0,tI:30,dawnT:0,mir:0,ex:1.3});W.pos.set(0,1.63,1.42);W.pl[2].position.set(0,2.22,.95)}
+function deck(){const ids=shuf(Object.keys(H)),i=ids.indexOf('puntori');ids.splice(i,1);const hs=ids.slice(0,11);hs.splice(5,0,'puntori');const ms=ids.slice(11),sg=()=>{const a=shuf(Object.keys(SIGN));return G.nm++<5?a.slice(0,2):a.slice(0,Math.random()<.5?2:1)};G.nm=0;const bs=['z1','z2','z3','z4','z1'];return PLAN.split('').map(c=>c=='H'?{k:'H',id:hs.shift()}:c=='m'?{k:'M',id:ms.shift(),sg:sg()}:{k:'B',id:bs.shift()})}
+const themeAt=i=>THEMES[(i/2|0)%4];
+// ---------- nisja
 async function start(at){
-  const r=++run;clearAll();const c=at&&G.cp?G.cp:null;
-  G=c?{...c,hp:Math.max(60,c.hp),saved:[...c.saved],cp:c}:{i:0,saved:[],lost:0,hp:100,deck:deck(),killed:0};
-  W.resetDoor();for(let k=100;k>G.hp+8;k-=14)W.dent(.5);W.door=1;$('menu').hidden=true;$('end').hidden=true;$('hud').hidden=false;G.floor=20-G.i;W.show(G.floor,'v');hud();G.on=true;
-  try{for(;G.i<PLAN.length;G.i++){if(G.i%5==0)G.cp={...G,saved:[...G.saved],cp:null};await stop(r)}await finish()}catch(e){if(!(e instanceof Stop)){console.error(e);say('','Diçka nuk u ngarkua. Kontrollo internetin.',6);menu()}}
+  const r=++run,c=at&&G.cp?G.cp:null;$('fade').classList.add('on');await new Promise(k=>setTimeout(k,300));if(r!==run)return;clearAll();
+  if(c)G={...c,hp:Math.max(60,c.hp),saved:[...c.saved],cp:c};else{G={};const d=deck();G={i:0,saved:[],lost:0,hp:100,deck:d,killed:0,nm:9}}
+  for(let k=100;k>G.hp+8;k-=14)W.dent(.6);W.door=1;W.leaves(0);G.floor=N0-G.i;W.show(G.floor,'v');$('menu').hidden=$('end').hidden=true;$('hud').hidden=false;hud();G.on=true;S.loop('lift',.55);S.loop('room',.16);S.loop('buzz',.05);S.loop('dawn',0);S.loop('dread',0);
+  try{if(!c)await intro();else $('fade').classList.remove('on');me&&(me.root.visible=false);for(;G.i<N0;G.i++){if(G.i%4==0){G.cp={...G,saved:[...G.saved],cp:null};if(G.i)putCP(G.cp)}await stop(r)}await finish()}catch(e){if(!(e instanceof Stop)){console.error(e);$('fade').classList.remove('on');sub('','Diçka nuk u ngarkua. Kontrollo internetin.',6);setTimeout(()=>menu(),2500)}}
 }
+async function intro(){ // sheh veten në pasqyrë
+  if(!me)me=await make('ti');me.root.traverse(o=>o.layers.set(1));me.root.visible=true;me.setEnv(W.env0,1);me.root.position.set(0,0,1.02);me.root.rotation.y=0;me.look=V(0,1.64,2.9);me.face={frown:.08};me.play('idle',0);W.pos.set(0,1.63,1.0);W.yaw=W.yawS=Math.PI;W.torchOn=0;W.ride=1;W.mir=1;W.pl[2].position.set(0,2.05,1.55);
+  $('fade').classList.remove('on');await sleep(.9);const l=await S.say('ti','intro',{g:1});if(l){me.say(l);sub('Ti',l.t,l.d+.8);await sleep(l.d+.5)}me.fc.smile=0;S.play('click');W.torchOn=1;W.tI=6;await sleep(.35);W.yawK=2.1;W.yaw=0;W.pos.set(0,1.63,1.42);await sleep(1.7);W.tI=30;W.mir=0;W.yawK=0;me.root.visible=false;W.pl[2].position.set(0,2.22,.95)}
 async function stop(r){
-  const e=G.deck[G.i],fl=20-G.i;W.ride=true;W.yaw=0;Snd.hum(.16);W.gap=G.hp<50?(50-G.hp)/50*.1:0;
-  const mk=make(e);mk.catch(()=>{});W.build(THEMES[(G.i/2|0)%4],fl);W.hallP=e.k=='B'?.45:1;
-  if(G.i==0){say('','Je operatori i liftit të fundit. Zbrit në katin 0 dhe shpëto sa më shumë njerëz.',4.6);await sleep(3.6)}
-  else if(ins.length&&!G.told){G.told=1;const q=ins[ins.length-1];W.yaw=q.root.position.x>0?-.62:.62;await sleep(.7);say(H[q.e.id].n,H[q.e.id].ty,3.6);Snd.talk(H[q.e.id].p);q.talk=1;await sleep(2.6);q.talk=0;W.yaw=0;
-    if(q.e.id=='puntori'){G.hp=Math.min(100,G.hp+35);W.resetDoor();for(let k=100;k>G.hp+8;k-=14)W.dent(.4);W.gap=0;Snd.bang(.3);hud();tip('Besimi e ndreqi derën: +35%')}}
-  else{if(Math.random()<.4)setTimeout(()=>r==run&&Snd.far(),900);await sleep(2)}
-  G.floor=fl;W.show(fl,'v');hud();const p=cur=await mk;if(r!==run){p.dispose();throw new Stop}
-  await sleep(.6);W.ride=false;Snd.hum(.05);Snd.ding();W.show(fl);W.shake=.35;
-  p.root.position.set(rnd(-.25,.25),0,e.k=='B'?-9.5:-7.2);p.root.rotation.y=0;W.s.add(p.root);await sleep(.55);
-  await doors(0);
-  if(e.k=='B')await beast(p,e);else await caller(p,e);
-  if(!G.on)throw new Stop;
-  await sleep(.5);drop();
+  const e=G.deck[G.i],fl=N0-G.i;W.ride=1;W.yaw=0;S.loop('lift',.6);S.muffle(1);W.gap=G.hp<45?(45-G.hp)/45*.045:0;W.tI=15;
+  const k=themeAt(G.i),mk=(async()=>{await W.theme(k);return make1(e)})();mk.catch(()=>{});if(e.k!='B')S.pre(e.id);const nx=G.deck[G.i+1];if(nx){mk.then(()=>geo(nx.id)).then(async g=>{if(nx.k!='B')S.pre(nx.id);for(const u of texList(g,nx.id)){if(r!==run)return;if(!packed(u))await fetch(BASE+u).then(q=>q.blob())}}).catch(()=>{});if(themeAt(G.i+1)!=k)W.corridor(themeAt(G.i+1)).catch(()=>{})}
+  if(ins.length&&!G.told&&!ins[ins.length-1].told){const q=ins[ins.length-1];q.told=G.told=1;await sleep(.8);W.yaw=q.root.position.x>0?-.62:.62;W.tI=6;await sleep(.75);q.look=null;await talk(q,'ride',{clip:'talk2',g:1});q.play('idle',.5);
+    if(q.id=='puntori'){S.play('tool');G.hp=Math.min(100,G.hp+35);W.resetDoor();for(let i=100;i>G.hp+8;i-=14)W.dent(.5);hud();tip('Besimi e rregulloi derën: +35%')}W.yaw=0;await sleep(.5)}
+  else{if(G.i>2&&Math.random()<.45)setTimeout(()=>r===run&&S.play(pick(['fa1','fa2','cry','crk1','crk2']),{k:0,g:.5}),700);await sleep(1.9)}
+  G.floor=fl;W.show(fl,'v');hud();const wt=setTimeout(()=>r===run&&tip('Po ngarkohet kati…',9),4500);const p=cur=await mk.finally(()=>clearTimeout(wt));chk(r);W.hallT=e.k=='B'?.55:1;W.flick=e.k=='B'?.45:G.i>14?.12:.03;S.loop('boil',k=='bodrum'?.22:0);
+  await sleep(.35);W.ride=0;S.loop('lift',.0);S.play('ding',{g:.7});W.show(fl);W.shake=.3;await sleep(.5);S.muffle(0);W.tI=30;W.root=null;if(e.k=='B')await attack(p,e);else await caller(p,e);chk(r);await sleep(.4);if(cur){cur.dispose();cur=null}S.drop(e.id)
 }
-function tip(t){$('tip').textContent=t;$('tip').classList.add('on');clearTimeout(tip.t);tip.t=setTimeout(()=>$('tip').classList.remove('on'),5200)}
+// ---------- dikush pret
 async function caller(p,e){
-  const h=H[e.id],mon=e.k=='M';let asked=0,choice=null;
-  act.shut=()=>choice='shut';act.let=()=>choice='let';act.ask=()=>{if(near&&asked<2){const l=mon?(e.lie||(e.lie=G.i>9&&Math.random()<.5?h.a:pick(LIE))):h.a;const q=['Kush je?','Çka ndodhi aty?'][asked];say('Ti',q,1.2);const k=asked++;$('ask').disabled=true;const r=run;setTimeout(()=>{if(r!=run||cur!=p)return;say('?',l[k],3.4);Snd.talk(mon?h.p*.8:h.p);p.talk=1;setTimeout(()=>{p.talk=0;$('ask').disabled=asked>1},1300)},1100)}};
-  $('ask').disabled=false;$('let').disabled=true;near=0;btn(['ask','let','shut']);
-  if(G.i==0)tip('Rrëshqit gishtin për ta drejtuar dritën');if(G.i==1)tip('Shikoje mirë fytyrën para se ta lësh brenda');
-  p.halt=false;move(p,(Math.random()-.5)*.2,-.78,mon?1.05:1.35,0).then(()=>{if(choice||cur!=p)return;near=1;W.zoom=1;$('let').disabled=false;if(!mon||Math.random()<.7){say('?',h.hi,3.6);Snd.talk(mon?h.p*.85:h.p);p.talk=1;setTimeout(()=>p.talk=0,1500)}},()=>{});
-  let t=0,lim=mon?rnd(17,23):30;const c=await until(dt=>{t+=dt;if(t>lim-5&&t<lim)W.hallP=Math.random()<.2?.1:.8;return choice||(t>lim&&'late')});const was=near;near=0;btn([]);p.halt=true;W.zoom=0;
+  const inf=p.inft,r=run;let asked=0,choice=null,busy=0;const P=p.root.position;P.set(rnd(-.35,.35),0,inf&&G.i<15?-6.3:-7.4);p.root.rotation.y=0;p.root.visible=true;p.play(inf?'hurt':'walk',0);await doors(0);
+  const L=k=>{if(!inf)return k;return G.i>13&&(e.lie??=Math.random()<.5)?k:'z'+k};
+  act.shut=()=>choice='shut';act.let=()=>choice='let';act.ask=async()=>{if(!near||busy||asked>2||choice)return;busy=1;const n=asked++;$('ask').disabled=true;try{S.vs&&0;await talk(null,AQ[n],{gap:.1});if(choice)return;if(n==0)p.known=1;const bk=inf?null:pick(['talk','talk2','plead']);await talk(p,L(ASK[n]),{clip:bk});if(!choice)p.play(inf?'idle':pick(['nerv','nerv2']),.5)}catch{}busy=0;if(asked<3&&!choice){$('ask').textContent=AT[asked];$('ask').disabled=false}else if(asked>2)$('ask').textContent='S’ka më pyetje'};
+  $('ask').textContent=AT[0];$('ask').disabled=true;$('let').disabled=true;near=0;btn(['ask','let','shut']);
+  if(G.i==0)tip('Rrëshqit gishtin për ta drejtuar dritën');if(G.i==1)tip('Shikoje mirë: sytë, qafën, lëkurën. Dëgjoje si flet.');
+  const fast=!inf&&(e.id=='vrapuesja'||e.id=='linda'||Math.random()<.2);
+  (async()=>{await walk(p,rnd(-.08,.08),-.86,inf&&G.i<15?'hurt':fast?'run':'walk',inf?.9:1,0);if(choice||cur!==p||r!==run)return;p.play(p.pant?'pant':inf?'idle':'nerv',.4);near=1;W.zoom=1;W.tI=22;$('let').disabled=false;busy=1;await talk(p,L('hi'),{clip:inf?null:'plead'});if(!choice&&r===run)p.play(p.pant?'pant':inf?'idle':'nerv',.5);busy=0;if(!choice)$('ask').disabled=false})().catch(()=>{});
+  let t=0;const lim=inf?rnd(30,38):46;const c=await until(dt=>{t+=dt;if(t>lim-6&&t<lim)W.flick=.5;if(near&&!busy&&!inf&&Math.random()<dt*.12)S.var('pa',3,{k:1,g:.35});if(near&&inf&&!busy&&Math.random()<dt*.16)S.var('br',3,{k:1,g:.45});return choice||(t>lim&&'late')});
+  near=0;btn([]);W.zoom=0;W.flick=.03;const was=P.z>-1.6;
   if(c=='let'){
-    p.halt=false;const side=ins.length&&ins[ins.length-1].root.position.x>0?-1:1;const old=ins.find(q=>Math.sign(q.root.position.x)==side);if(old){old.dispose();ins.splice(ins.indexOf(old),1)}
-    if(mon)p.lookOn=1;await move(p,side*.1,.15,1.25);await move(p,side*.62,.66,1.1,-side*.55+(mon?0:0));cur=null;
-    if(!mon){p.root.traverse(o=>o.castShadow=false);ins.push(p);G.saved.push(e.id);G.told=0;Snd.tone;hud();await doors(1);Snd.hum(.16);return}
-    cur=p;await doors(1);await inside(p,e);return;
-  }
+    p.halt=false;p.sp=null;talk(null,pick(['in1','in2']),{gap:0}).catch(()=>{});const side=ins.length&&ins[ins.length-1].root.position.x>0?-1:1,old=ins.find(q=>Math.sign(q.root.position.x)==side);if(old){ins.splice(ins.indexOf(old),1);old.dispose()}
+    p.setEnv(W.env0,.9);const w=inf?'hurt':'fast';await walk(p,side*.14,.1,w,1);await walk(p,side*.60,.62,'walk',1,-side*.75);p.play('idle',.4);p.look=V(0,1.6,1.3);cur=null;
+    if(!inf){p.face={...CALM};p.known=1;ins.push(p);G.saved.push(e.id);G.hp=Math.min(100,G.hp+2);G.told=0;hud();await doors(1);S.muffle(1);S.loop('lift',.6);return}
+    cur=p;await doors(1);S.muffle(1);await inside(p,e);return}
   if(c=='shut'){
-    if(!mon){const lost=!0;say(h.n,pick(['Jo! Mos! Jam njeri!','Të lutem! Hap derën!','Prit! Ata po vijnë!']),2.6);p.reach=was?.55:0;p.face.scream=.45;await doors(1,.75);if(was){Snd.bang(.35);W.shake=.3;await sleep(.5);Snd.bang(.35);await sleep(.7)}G.lost++;tip(h.n+' ishte njeri. E humbe.');p.root.visible=false;setTimeout(()=>Snd.scream(),500);await sleep(1.4);return}
-    if(Math.random()<.25&&G.i<8){await doors(1);tip('E kape! '+SIGN[e.sg].w);G.killed++;await sleep(1.2);return}
-    await assault(p,1.9,3,SIGN[e.sg].w);return;
-  }
-  if(mon){reveal(p);await sleep(.35);await assault(p,3.4,3,SIGN[e.sg].w,true);return}
-  // njeriu priti tepër gjatë
-  W.hallP=0;Snd.snap();await sleep(.5);say(h.n,'JO—',1);Snd.scream();p.root.visible=false;await sleep(.5);G.lost++;tip('Vonove shumë. Errësira e mori '+h.n+'.');W.hallP=1;await doors(1,.7);await sleep(.8);
+    if(!inf){p.halt=true;p.face={browUp:1,wide:.8,frown:.6,stretch:.5,jaw:.2};talk(p,'no',{clip:'plead',who:H[e.id][0]}).catch(()=>{});await doors(1,1.0);S.muffle(1);if(was){p.halt=false;for(let i=0;i<3;i++){S.play(pick(['kn1','kn2','kn3']),{k:1,g:1.1});W.shake=.25;W.off[0]=.5;await sleep(.42);W.off[0]=0}}G.lost++;tip(H[e.id][0]+' ishte njeri. E humbe.');await sleep(.3);S.var('hu',5,{k:1,g:1.1});S.var('ro',3,{k:1,g:.7,d:.25});p.root.visible=false;await sleep(1.6);return}
+    if(Math.random()<.2&&G.i<9){await doors(1);S.muffle(1);G.killed++;tip('E kape! '+SIGN[e.sg[0]][1]);await sleep(1.2);return}
+    await assault(p,2.2,3,SIGN[e.sg[0]][1]);return}
+  if(inf){await turnZ(p);await assault(p,2.8,3,SIGN[e.sg[0]][1],true);return}
+  W.hallT=0;W.flick=0;S.play('snap');await sleep(.5);sub(H[e.id][0],'JO—',1);S.var('hu',5,{k:1});S.var('ro',3,{k:1,g:.8});p.root.visible=false;await sleep(.6);G.lost++;tip('Vonove shumë. Errësira e mori: '+H[e.id][0]+'.');W.hallT=1;await doors(1,.8);S.muffle(1);await sleep(.8)
 }
-function reveal(p){p.o.still=0;p.o.tilt=0;p.o.pace=9;p.fm&&p.fm.forEach(m=>m.visible=true);p.o.fast=16;p.reach=1;Snd.scream();const t0=p.t;until(()=>{p.face.scream=Math.min(1.1,(p.t-t0)*4);p.face.grin*=.8;return p.face.scream>=1.1}).catch(()=>{})}
-async function beast(p,e){
-  const b=BEAST[e.id];let shut=0;act.shut=()=>shut=1;btn(['shut']);Snd.growl(.4,1.8,b.p);
-  if(G.i<5)tip('Kjo nuk është njeri. MBYLLE DERËN!');
-  if(e.id!='zvarraniku'){p.halt=false;move(p,0,-6.6,.8,0).catch(()=>{})}
-  const w=rnd(1.5,3.1);let t=0;await until(dt=>(t+=dt)>w||shut);p.halt=true;btn([]);await assault(p,b.v,b.hits,b.n,!shut);
+// i infektuari kthehet në zombi para syve
+async function turnZ(p,quick){if(p.dead)return;p.dead=1;p.sp=null;p.tilt=0;p.halt=true;S.var('ro',3,{k:p.root.position.z<-.1,g:1.1});p.twitch=3;p.fcS=9;p.face={...RAGE};p.jr=.15;p.play('z_angry',.2,1.6);let t=0;const d=quick?.35:.8;const u=p.inf.uTurn;W.flick=.4;W.shake=.4;await until(dt=>{t+=dt;u.value=cl(t/d,0,1);return t>=d});p.halt=false}
+async function attack(p,e){
+  const b=Z[e.id],P=p.root.position;let shut=0;P.set(b.low?.1:rnd(-.3,.3),0,b.low?-7.4:-9.2);p.root.rotation.y=0;p.root.visible=true;p.look=null;p.lookW=.8;p.play(b.idle||b.c,0,b.low?1.4:1);p.root.updateMatrixWorld();S.loop('dread',.30,1);S.var('gr',4,{k:1,g:.9});await doors(0);act.shut=()=>shut=1;btn(['shut']);if(G.i<8)tip('Zombi! MBYLLE DERËN!');else talk(null,'z1').catch(()=>{});
+  const w=rnd(1.1,2.4);let t=0;await until(dt=>{t+=dt;if(Math.random()<dt*.6)S.var('gr',7,{k:1,g:.7});return t>w||shut});btn([]);await assault(p,b.v,b.hits,b.n,!shut);S.loop('dread',0,2)
 }
-// kush arrin i pari: dera apo krijesa
+// kush arrin i pari: dera apo zombi
 async function assault(p,v,hits,why,wait){
-  const b=p.e.k=='B'?BEAST[p.e.id]:{p:1};let shut=!wait;act.shut=()=>{if(!shut){shut=1;Snd.door()}};if(wait)btn(['shut']);else Snd.door();
-  if(p.e.k=='M')reveal(p);else{p.face.scream=1;Snd.growl(.9,1.3,b.p);if(!b.crawl)p.reach=1}
-  p.mv=(p.mv||0)+1;p.halt=false;p.walk=1;const P=p.root.position,crawl=p.pose=='crawl',edge=crawl?-.95:-.8;let jam=false;p.root.rotation.y=0;
-  await until(dt=>{P.z=Math.min(edge,P.z+v*dt);P.x*=1-dt*2;p.walk=1;p.st=(p.st||0)+v*dt;if(p.st>.6){p.st=0;Snd.step(.3)}if(shut)W.door=Math.min(1,W.door+dt/.85);if(P.z>=edge&&W.door<.86){jam=true;return 1}return P.z>=edge&&W.door>=1||(W.door>=1&&P.z>-1.6)});
-  btn([]);p.walk=.15;
-  if(jam){ // krijesa e kap derën me duar
-    if(W.door<.3){await kill(p,p.e.k=='B'?why+' hyri para se të mbyllej dera.':why);return}
-    W.door=.7;G.hp-=8;W.dent(.8);Snd.bang(1);W.shake=1;p.reach=1;P.z=edge+.18;const B=$('push');B.hidden=false;B.className='mash';$('pt').textContent='SHTYPE SHPEJT!';let f=.35;act.push=()=>{f+=.085;W.shake=Math.max(W.shake,.35);Snd.step(.4);if(navigator.vibrate)try{navigator.vibrate(12)}catch{}};let t=0,gr=0;
-    const ok=await until(dt=>{t+=dt;gr+=dt;f-=dt*(.2+G.i*.006);W.door=.62+.34*T.MathUtils.clamp(f,0,1)+Math.sin(t*30)*.006;W.push=-.08*f;$('ring').style.setProperty('--p',T.MathUtils.clamp(f,0,1));if(gr>1){gr=0;Snd.growl(.7,.9,b.p);G.hp-=2;hud()}return f>=1?'ok':f<=0||G.hp<=0?'no':0});
-    B.hidden=true;W.push=0;if(ok=='no'){await kill(p,p.e.k=='B'?why+' e hapi derën me duar.':why);return}W.door=1;Snd.bang(.8);hud()}
-  W.door=1;p.reach=crawl?0:1;P.z=crawl?-1.15:-1.02;await siege(p,b,hits+(G.i>12?1:0),why);
+  const b=Z[p.e.id]||{c:'z_run',r:.55},P=p.root.position;let shut=!wait,snd=0,jam=0;const go=()=>{if(!snd){snd=1;S.play('close',{g:.8})}};act.shut=()=>{shut=1;go()};if(wait)btn(['shut']);else go();
+  if(p.inft&&!p.dead)turnZ(p,1).catch(()=>{});p.face={...RAGE};p.fcS=8;S.var('ro',3,{k:1,g:1.1});p.mv=(p.mv||0)+1;p.halt=false;const far=P.z<-1.4;if(far)p.play(b.c,.25,b.r);else p.play('z_bang',.2,1.5);const edge=b.low?-1.05:-.60;W.tI=20;p.sd=0;
+  await until(dt=>{P.z=Math.min(edge,P.z+(far?v:.9)*dt);P.x*=1-dt*2;p.root.rotation.y*=1-dt*5;p.sd+=v*dt;if(p.sd>.7&&far){p.sd=0;step(p,v)}if(shut)W.door=Math.min(1,W.door+dt/.9);if(P.z>=edge&&W.door<.84){jam=1;return 1}return P.z>=edge&&W.door>=1||W.door>=1&&P.z>-1.5});
+  btn([]);
+  if(jam){ // e kap derën me duar
+    if(W.door<.25){await kill(p,p.e.k=='B'?why+' hyri para se të mbyllej dera.':why);return}
+    W.door=.7;G.hp-=5;W.dent(.9,b.low?.6:0);S.var('bang',5,{g:1});W.shake=1;buzz(90);P.z=edge+.1;p.play(b.low?'z_crawl':'z_angry',.15,b.low?1:1.4);W.zoom=.4;talk(null,'h2').catch(()=>{});
+    const B=$('push');B.hidden=false;B.className='mash';$('pt').textContent='SHTYPE SHPEJT!';let f=.35;act.push=()=>{f+=.085;W.shake=Math.max(W.shake,.35);buzz(12);if(Math.random()<.4)S.var('sm',4,{g:.4})};let t=0,gr=0;p.reach=[1,1];const y=b.low?.62:1.32;
+    const ok=await until(dt=>{t+=dt;gr+=dt;f-=dt*(.2+G.i*.0055);W.door=.60+.36*cl(f,0,1)+Math.sin(t*30)*.006;const g=(1-W.door)*.62;p.rt[0].set(g+.035,y+.05+Math.sin(t*9)*.02,-.02);p.rt[1].set(-g-.035,y+.12+Math.cos(t*8)*.02,-.02);$('ring').style.setProperty('--p',cl(f,0,1));if(gr>1){gr=0;S.var('gr',7,{g:.9});if(Math.random()<.5)S.var('scr',4,{g:.5});G.hp-=1.2;hud()}return f>=1?'ok':f<=0||G.hp<=0?'no':0});
+    B.hidden=true;W.zoom=0;p.reach=[0,0];if(ok=='no'){await kill(p,p.e.k=='B'?why+' e hapi derën me duar.':why);return}W.door=1;S.var('bang',5,{g:.8});hud()}
+  W.door=1;W.tI=11;S.muffle(.75);P.z=b.low?-1.12:-.88;P.x=0;p.play(b.low?'z_crawl':'z_bang',.2,b.low?1.6:1.5);await siege(p,b,hits+(G.i>14?1:0),why)
 }
 async function siege(p,b,hits,why){
-  const B=$('push');B.hidden=false;B.className='time';G.seen??=0;if(G.seen++<2)tip('Shtyje derën kur unaza të bjerë mbi rrethin e kuq');
+  const P1=p.root.position;  const B=$('push');B.hidden=false;B.className='time';G.seen??=0;if(G.seen++<2)tip('Shtyje derën kur unaza të bjerë mbi rrethin e kuq');W.redT=.55;S.loop('dread',.32,.6);
   for(let i=0;i<hits;i++){
-    $('pt').textContent='PRIT…';await sleep(rnd(.35,.85));Snd.growl(.5,.8,b.p);const d=Math.max(.72,1.15-G.i*.018);let t=0,res=0;$('pt').textContent='SHTYJE';
-    act.push=()=>{if(!res)res=t/d>.72?1:-1;B.classList.add(res>0?'ok':'bad')};
-    await until(dt=>{t+=dt;$('ring').style.setProperty('--r',Math.max(0,1-t/d));return t>=d});act.push=null;
-    const good=res>0,q=good?.3:1;G.hp-=good?3:17+G.i*.35+(b.p<.6?5:0);W.dent(good?.25:rnd(.6,1));W.off[0]=good?.6:1.6;W.shake=good?.6:1.35;Snd.bang(good?.55:1.1);if(!good)Snd.scrape();if(navigator.vibrate)try{navigator.vibrate(good?30:120)}catch{}
-    B.classList.remove('ok','bad');W.gap=G.hp<50?(50-Math.max(G.hp,0))/50*.12:0;if(G.hp<40&&p.pose!='crawl')p.root.position.z=-.72;document.body.classList.toggle('hurt',G.hp<30);hud();
-    if(G.hp<=0){B.hidden=true;await breach(p,why);return}
-  }
-  B.hidden=true;Snd.hum(.2);W.ride=true;say('','Dera mbajti. Lifti po zbret.',2);G.killed++;if(p.e.k=='M')tip('Shenja: '+why);p.face.scream=.4;await sleep(1);p.root.visible=false;
+    $('pt').textContent='PRIT…';await sleep(rnd(.35,.9));if(Math.random()<.75)S.var('gr',7,{k:1,g:1.2});if(i&&Math.random()<.4)S.var('scr',4,{k:1,g:.9});const d=Math.max(.74,1.18-G.i*.015);let t=0,res=0;$('pt').textContent='SHTYJE';
+    act.push=()=>{if(!res){res=t/d>.70?1:-1;B.classList.add(res>0?'ok':'bad')}};await until(dt=>{t+=dt;$('ring').style.setProperty('--r',Math.max(0,1-t/d));return t>=d});act.push=null;
+    const good=res>0;G.hp-=good?1:11+G.i*.25+(b.big?4:0);W.dent(good?.35:rnd(.8,1.25),b.low?rnd(.35,.9):0);W.off=good?[.4,.4]:[1.3,1.1];W.shake=good?.6:1.35;S.var('bang',5,{g:good?.65:1.15,r:rnd(.88,1.08)});buzz(good?30:120);setTimeout(()=>W.off=[0,0],110);
+    if(!good&&Math.random()<.5)S.var('scr',4,{k:1,g:.8,d:.1});if(!good){W.powerT=.25;setTimeout(()=>W.powerT=1,rnd(120,420));S.var('fl',2,{g:.5})}B.classList.remove('ok','bad');
+    W.gap=G.hp<55?(55-Math.max(G.hp,0))/55*.075:0;if(G.hp<45&&!b.low&&W.gap>.02){P1.z=-.66;p.reach=[.95,.95];p.rt[0].set(.24,1.38,-.19);p.rt[1].set(-W.gap*.1,rnd(1.12,1.42),.06+W.gap)}W.hurt=G.hp<30?.7:0;if(G.hp<30)S.play('hb',{g:.9});hud();if(i==1&&G.hp<50)talk(null,'h1').catch(()=>{});
+    if(G.hp<=0){B.hidden=true;await breach(p,why);return}}
+  B.hidden=true;p.reach=[0,0];W.hurt=0;W.redT=0;W.ride=1;W.tI=15;S.muffle(1);S.loop('lift',.6);S.loop('dread',0,2);sub('','Dera mbajti. Lifti po zbret.',2);G.killed++;if(p.inft)tip('Shenja: '+why);S.var('gr',3,{k:1,g:.9});await sleep(1);p.root.visible=false
 }
-async function breach(p,why){Snd.bang(1.3);Snd.snap();W.broken=1;W.flyT=0;W.shake=2;p.root.position.z=-1;await sleep(.35);await kill(p,'Dera u thye. '+(p.e.k=='B'?why+' hyri brenda.':why))}
-async function inside(p,e){Snd.hum(.16);W.ride=true;W.yaw=0;await sleep(1.7);say('','…',1);Snd.snap();W.powerT=0;W.torchOn=0;W.ride=false;Snd.hum(0);await sleep(1.5);Snd.heart();await sleep(1);Snd.heart();await sleep(.7);p.root.position.set(0,0,.35);p.root.rotation.y=0;await kill(p,'E lejove brenda. '+SIGN[e.sg].w)}
+async function breach(p,why){talk(null,'b1').catch(()=>{});await sleep(.45);S.play('break',{g:1.2});S.play('boom',{g:1});W.powerT=.05;W.redT=1;W.broken=1;W.flyT=0;W.shake=2.2;buzz([200,60,200]);W.zoom=0;p.reach=[0,0];await sleep(.55);await kill(p,'Dera u thye. '+(p.e.k=='B'?why+' hyri brenda.':why))}
+async function inside(p,e){S.loop('lift',.6);W.ride=1;await sleep(1.5);W.yaw=p.root.position.x>0?-.5:.5;await sleep(.6);if(p.inft)talk(p,'zbite').catch(()=>{});await sleep(1.6);S.play('snap');W.powerT=0;W.torchOn=0;W.ride=0;S.loop('lift',0,.3);S.loop('buzz',0,.1);W.yaw=0;await sleep(1.1);S.play('hb',{g:1});S.var('br',3,{g:.9});await sleep(.95);S.play('hb',{g:1.1});await sleep(.8);p.dead=1;p.inf.uTurn.value=1;p.root.position.set(0,0,.15);p.root.rotation.y=0;await kill(p,'E lejove brenda. '+SIGN[e.sg[0]][1])}
 async function kill(p,why){
-  btn([]);$('push').hidden=true;$('tip').classList.remove('on');$('sub').classList.remove('on');document.body.classList.remove('hurt');W.scare=1;W.zoom=0;W.torchOn=1;W.powerT=.25;W.aim.set(0,0);p.root.visible=true;p.halt=true;p.mv=(p.mv||0)+1;p.pose='stand';p.reach=.8;p.o.lean=.12;p.o.fast=20;if(p.e.k=='M')reveal(p);else{p.face.scream=1.1;Snd.scream()}
-  if(W.door>.4&&!W.broken){W.door=Math.min(W.door,.45)}const P=p.root.position,z0=Math.max(P.z,-.8);let t=0;P.x=0;p.root.rotation.y=0;const hp=new T.Vector3();
-  await until(dt=>{t+=dt;const k=Math.min(1,t/.42);P.z=z0+(1.02-z0)*k*k;W.shake=1.5;p.b.head.getWorldPosition(hp);const d=Math.max(.3,1.72-hp.z);W.pitch=Math.atan2(hp.y+.06-1.6,d)*k;W.aimS.set(0,0);return t>1.5});
-  Snd.dead();G.on=false;const r=++run;$('hud').hidden=true;$('fade').classList.add('on');setTimeout(()=>{if(r!=run)return;clearAll();W.resetDoor();W.door=0;W.build('bodrum',13);over(false,why)},900);
+  btn([]);$('push').hidden=true;$('tip').classList.remove('on');$('sub').classList.remove('on');Object.assign(W,{hurt:0,zoom:0,torchOn:1,powerT:.3,redT:.8,yaw:0,ride:0,tI:7.5,flick:0,tx:0,ty:0});W.aim.set(0,0);p.root.visible=true;p.halt=true;p.mv=(p.mv||0)+1;p.look=null;p.lookW=1;p.lookS=14;p.tilt=.12;p.dead=1;if(p.inf&&p.inft)p.inf.uTurn.value=1;p.fcS=16;p.face={...RAGE,jaw:1};p.twitch=0;p.play('z_run',.12,1.1);p.setEnv(null,1);
+  if(W.door>.35&&!W.broken)W.door=.35;const P=p.root.position,z0=Math.max(P.z,-.9),hp=V(0,0,0),hq=V(0,0,0);let t=0;P.x=0;p.root.rotation.y=0;S.play(pick(['sc_a','sc_b']),{g:1.15});S.play('boom',{g:.9});buzz([300,80,300]);W.shake=1.4;const low=Z[p.e.id]?.low;
+  await until(dt=>{t+=dt;const k=cl(t/.36,0,1);P.z=z0+(.92-z0)*k*k;W.shake=Math.max(W.shake,1.25);p.b.Head.getWorldPosition(hp);const c=W.c.position;p.reach=[k,k];p.rt[0].set(c.x+.20,c.y-.20,c.z-.16);p.rt[1].set(c.x-.20,c.y-.24,c.z-.12);if(low)P.y=.0;W.pitch=Math.atan2(hp.y+.07-c.y,Math.max(.3,c.z-hp.z))*k;hq.copy(hp);hq.y+=.13;hq.z+=.1;W.c.worldToLocal(hq);{const d=Math.max(.25,-hq.z-.02),u=1-Math.exp(-dt*11);W.tx+=(cl(.16+(hq.x-.16)/d,-.7,.7)-W.tx)*u;W.ty+=(cl(-.13+(hq.y+.16)/d,-.7,.7)-W.ty)*u}if(t>.5&&Math.random()<dt*7)S.var('me',3,{g:.7});return t>1.45});
+  S.hush();const r=++run;G.on=false;$('hud').hidden=true;$('fade').classList.add('on');setTimeout(async()=>{if(r!==run)return;clearAll();W.door=.0;over(false,why)},900);
 }
-function over(win,why){
-  const n=G.saved.length;if(!best||n>best.n||(win&&!best.w)){best={n:Math.max(n,best?.n||0),w:win||best?.w||false};save()}
-  $('et').textContent=win?(n==12?'I shpëtove të gjithë':'Kati 0'):'Lifti u ndal në katin '+G.floor;$('ew').textContent=why;$('es').textContent=n;$('el').textContent=G.lost;$('ek').textContent=G.killed;
-  $('names').textContent=n?G.saved.map(i=>H[i].n).join(', '):'Askush';$('again').hidden=win||!G.cp||G.cp.i==0;if(!$('again').hidden)$('again').textContent='Vazhdo nga kati '+(20-G.cp.i);$('end').hidden=false;$('fade').classList.remove('on');$('end').classList.toggle('win',win)}
-async function finish(){W.ride=true;Snd.hum(.16);W.gap=0;await sleep(2);G.floor=0;W.show(0);hud();W.dawn();Snd.ding();await sleep(.7);W.ride=false;await doors(0,1.6);Snd.dawn();const l=ins.slice();l.forEach((p,i)=>{setTimeout(()=>{p.halt=false;move(p,0,.1,1).then(()=>move(p,(i-.5)*.5,-7,1.2)).catch(()=>{})},400+i*1300)});await sleep(5.5);G.on=false;$('hud').hidden=true;over(true,G.saved.length==12?'Asnjë njeri nuk mbeti lart.':'Dielli po lind. '+(12-G.saved.length)+' njerëz mbetën lart.')}
-async function menu(){run++;G={saved:[],hp:100};clearAll();$('hud').hidden=true;$('end').hidden=true;$('menu').hidden=false;$('best').textContent=best?'Rekordi yt: '+best.n+' nga 12 të shpëtuar':'';W.resetDoor();W.build('banesa',13);W.door=0;const r=run;try{const p=await make({k:'M',id:'biznesi',sg:'krah'});if(r!=run){p.dispose();return}cur=p;p.root.position.set(0,0,-3.1);p.face.grin=.8;W.s.add(p.root)}catch{$('ld').textContent='Modelet nuk u ngarkuan. Rifresko faqen.';return}$('ld').hidden=true;$('go').hidden=false}
-function tick(n){requestAnimationFrame(tick);step(Math.min(.05,(n-last)/1000||.016));last=n}
-let slow=0,fc=0;const hv=new T.Vector3();
-function step(dt){
-  if(document.hidden)return;for(const f of[...movers])f(dt);const cam=W.c.position;if(cur){cur.update(dt,cam);W.headY=cur.b.head.getWorldPosition(hv).y+.08;W.near=cur.root.visible?cam.z-cur.root.position.z:6}else W.near=3;for(const p of ins)p.update(dt,p.lookD||(p.lookD=new T.Vector3(p.root.position.x*.4,1.5,-2)));W.frame(dt);
-  // telefonat e ngadaltë: më pak piksela
-  if(++fc>40&&W.pr>.9){slow=slow*.96+dt*.04;if(slow>.034&&fc>120){W.pr=Math.max(.85,W.pr*.8);W.r.setPixelRatio(W.pr);W.size();fc=0;slow=0;if(W.pr<1.05)W.torch.castShadow=false}}
-}
-const cvs=$('c');cvs.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'||e.buttons||e.pressure)W.aim.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)});cvs.addEventListener('pointerdown',e=>W.aim.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2));
-for(const k of['ask','let','shut'])$(k).onclick=()=>act[k]&&act[k]();
-$('push').addEventListener('pointerdown',e=>{e.preventDefault();act.push&&act.push()});
-addEventListener('keydown',e=>{if(e.repeat)return;const k=e.code;if(k=='Space'||k=='KeyF'){if(!$('push').hidden){e.preventDefault();act.push&&act.push()}else if(!$('shut').hidden&&!$('acts').hidden){e.preventDefault();$('shut').click()}}if(k=='KeyE'&&!$('let').disabled&&!$('acts').hidden)$('let').click();if(k=='KeyQ'&&!$('acts').hidden&&!$('ask').hidden)$('ask').click()});
-$('go').onclick=()=>{Snd.init();start()};$('again').onclick=()=>{Snd.init();start(1)};$('new').onclick=()=>{Snd.init();start()};$('mute').onclick=()=>{$('mute').textContent=Snd.mute()?'Zëri: po':'Zëri: jo'};
-W=new World(cvs);addEventListener('contextmenu',e=>e.preventDefault());
-window.__g={W,step,get G(){return G},get cur(){return cur},get ins(){return ins},get act(){return act},start,menu,get near(){return near},H,make};
-menu();if(!window.__noraf)requestAnimationFrame(tick);
-}
+// ---------- fundi
+async function finish(){const r=run;W.ride=1;S.loop('lift',.6);S.muffle(1);W.gap=0;const l=ins.slice(-2);await W.theme('banesa');me??=await make('ti');await sleep(1.2);G.floor=0;W.show(0);hud();W.kI=1.25;W.kc=['#ffe2b0','#ffd79a'];W.hallT=1.6;W.ride=0;S.loop('lift',0);S.play('ding');S.loop('dawn',.5,2);S.loop('room',0,2);await sleep(.6);S.muffle(0);await talk(null,'end1',{gap:0});await doors(0,1.6);W.dawnT=.0;
+  l.forEach((p,i)=>setTimeout(()=>{if(r!==run)return;p.face={smile:.5,browUp:.2};p.look=V(0,1.5,-9);walk(p,p.root.position.x*.35,.1,'walk').then(()=>p.stay||walk(p,(i-.5)*.6,-6,'fast')).catch(()=>{})},300+i*1100));let t=0;await until(dt=>{t+=dt;W.dawnT=cl((t-3.6)/1.2,0,1);return t>4.9});
+  // dalja: ai del nga lifti në dritë
+  l.forEach(p=>{p.stay=1;p.halt=true;p.mv=(p.mv||0)+1;p.root.visible=false;p.setEnv(null,1.2)});await sleep(.1);W.pos.set(.05,1.55,-4.35);W.yaw=W.yawS=Math.PI;W.pitch=W.pitS=innerWidth<innerHeight?-.15:-.02;W.torchOn=1;W.tI=46;W.torch.angle=.72;W.torch.color.set('#ffcf94');W.calm=1;W.flick=0;W.powerT=.8;W.door=0;show(me);me.setEnv(null,1.1);me.root.position.set(0,0,.9);me.root.rotation.y=Math.PI;me.look=null;me.lookW=.8;me.face={smile:.12};if(l[0]){l[0].root.visible=true;l[0].root.position.set(.62,0,-1.6);l[0].root.rotation.y=Math.PI+.25;l[0].play('idle',0);l[0].look=null;l[0].face={smile:.7}}if(l[1]){l[1].root.visible=true;l[1].root.position.set(-.66,0,-1.15);l[1].root.rotation.y=Math.PI-.25;l[1].play('idle',0);l[1].look=null;l[1].face={smile:.6}}
+  $('hud').hidden=true;t=0;until(dt=>{t+=dt;W.dawnT=cl(1-t/1.4,0,1);return t>1.5}).catch(()=>{});await walk(me,.0,-2.55,'walk',.95,Math.PI);me.play('idle',.5);me.face={smile:.75,squint:.2};const q=await S.say('ti','end2',{k:1,g:1.2});if(q){me.say(q)}await sleep(1.4);G.on=false;putCP(null);over(true,G.saved.length==12?'Asnjë njeri nuk mbeti lart.':'Dielli po lind. '+(12-G.saved.length)+' njerëz mbetën lart.')}
+const show=p=>{p.root.visible=true;p.root.traverse(o=>o.layers.set(0))};
+function over(win,why){const n=G.saved.length;if(!best||n>best.n||(win&&!best.w)){best={n:Math.max(n,best?.n||0),w:win||best?.w||false};save()}
+  $('et').textContent=win?(n==12?'I shpëtove të gjithë':'Ia dole'):'Lifti u ndal në katin '+G.floor;$('ew').textContent=why;$('es').textContent=n;$('el').textContent=G.lost;$('ek').textContent=G.killed;$('names').textContent=n?G.saved.map(i=>H[i][0]).join(', '):'Askush';$('again').hidden=win||!G.cp||G.cp.i==0;if(!$('again').hidden)$('again').textContent='Vazhdo nga kati '+(N0-G.cp.i);$('end').hidden=false;$('fade').classList.remove('on');$('end').classList.toggle('win',win);if(!win){S.loop('room',.14);W.hallT=.8;W.flick=.22;W.torchOn=0;const r=run;(async()=>{await W.theme('spital');const p=await make('z3',{z:1,cut:1,blinks:0,twitch:1},r);if(r!==run){p.dispose();return}cur=p;p.dead=1;p.face={...DEADF};p.root.position.set(.1,0,-3.4);p.root.visible=true;p.lookW=.6;p.play('z_idle',0)})().catch(()=>{})}}
+// ---------- ekrani i parë: ai në lift
+async function menu(){const r=++run;clearAll();$('hud').hidden=true;$('end').hidden=true;$('menu').hidden=false;$('best').textContent=best?'Rekordi yt: '+best.n+' nga 12 të shpëtuar':'';W.show(N0);W.door=0;const L=innerWidth>innerHeight*1.15;W.pos.set(L?.42:0,1.5,L?-1.75:-1.62);W.yaw=W.yawS=Math.PI;W.pitch=W.pitS=L?-.03:-.23;W.torchOn=0;W.hallT=.55;W.flick=.10;W.ex=1.6;W.pl[2].position.set(.35,2.0,-.35);
+  try{await W.theme('banesa');me=me||await make('ti');if(r!==run)return;show(me);me.setEnv(W.env0,1.1);me.root.position.set(0,0,.36);me.root.rotation.y=Math.PI;me.look=null;me.lookW=.9;me.face={frown:.08,browDown:.12};me.play('idle',0)}catch(e){console.error(e);clearInterval(ldI);$('ld').textContent='Loja nuk u ngarkua. Rifresko faqen.';return}
+  clearInterval(ldI);const c=getCP();$('cont').hidden=!c;if(c)$('cont').textContent='Vazhdo nga kati '+(N0-c.i);$('go').className=c?'lnk':'big';$('go').textContent=c?'Fillo nga e para':'Nise liftin';$('ld').hidden=true;$('go').hidden=false;$('fade').classList.remove('on')}
+// ---------- cikli
+function tick(n){requestAnimationFrame(tick);frame(Math.min(.05,(n-last)/1000||.016));last=n}
+let slow=0,fc=0;
+function frame(dt){if(document.hidden)return;for(const f of[...movers])f(dt);const c=W.c.position;if(cur&&cur.root.visible)cur.update(dt,c);for(const p of ins)if(p.root.visible)p.update(dt,p.look||c);if(me&&me.root.visible)me.update(dt,c);
+  if(cur&&cur.root.visible&&W.torchOn){cur.b.Head.getWorldPosition(hv);const d=hv.distanceTo(c);W.ty+=((d<3.4?cl(Math.atan2(hv.y-.12-c.y,c.z-hv.z),-.5,.3):0)-W.ty)*Math.min(1,dt*4)}else W.ty*=1-Math.min(1,dt*4);
+  W.frame(dt);
+  if(++fc>50&&W.pr>.75){slow=slow*.95+dt*.05;if(slow>.036&&fc>140){W.pr=Math.max(.72,W.pr*.84);W.size();fc=0;slow=0;if(W.pr<.95&&W.torch.shadow.mapSize.x>512){W.torch.shadow.mapSize.set(512,512);W.torch.shadow.map?.dispose();W.torch.shadow.map=null}}}}
+const hv=V(0,0,0),cvs=$('c'),aim=e=>W&&W.aim.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);cvs.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'||e.buttons||e.pressure)aim(e)});cvs.addEventListener('pointerdown',aim);
+for(const k of['ask','let','shut'])$(k).onclick=()=>act[k]&&act[k]();$('push').addEventListener('pointerdown',e=>{e.preventDefault();act.push&&act.push()});
+addEventListener('keydown',e=>{if(e.repeat)return;const k=e.code;if(k=='Space'||k=='KeyF'){if(!$('push').hidden){e.preventDefault();act.push&&act.push()}else if(!$('shut').hidden&&!$('acts').hidden){e.preventDefault();$('shut').click()}}if(k=='KeyE'&&!$('let').disabled&&!$('acts').hidden&&!$('let').hidden)$('let').click();if(k=='KeyQ'&&!$('acts').hidden&&!$('ask').hidden)$('ask').click()});
+const begin=at=>{S.init();start(at)};$('go').onclick=()=>begin();$('again').onclick=()=>begin(1);$('cont').onclick=()=>{const c=getCP();if(c)G={cp:c};begin(c?1:0)};$('new').onclick=()=>begin();$('mute').onclick=()=>{$('mute').textContent=S.mute()?'Zëri: po':'Zëri: jo'};$('cr').onclick=()=>$('crd').showModal();$('crx').onclick=()=>$('crd').close();
+cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();++run;S.hush();$('hud').hidden=$('end').hidden=true;$('menu').hidden=false;$('go').hidden=$('cont').hidden=true;$('fade').classList.remove('on');$('ld').hidden=false;$('ld').textContent='Telefoni e ndali lojën. Rifresko faqen për të vazhduar.';setTimeout(()=>location.reload(),1500)});
+addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(!S.c)return;document.hidden?S.c.suspend():S.c.resume()});
+(async()=>{const low=window.LOW??(navigator.deviceMemory?navigator.deviceMemory<=3:(navigator.hardwareConcurrency||4)<=2);Q.low=low;try{W=new World(cvs,low);await loadAnims();await W.load()}catch(e){console.error(e);clearInterval(ldI);$('ld').textContent='Ky telefon ose shfletues nuk e hap dot lojën 3D.';return}
+  window.__g={W,S,frame,get G(){return G},get cur(){return cur},get ins(){return ins},get act(){return act},get me(){return me},get near(){return near},start,menu,H,Z,make,movers};await menu();if(!window.__noraf)requestAnimationFrame(tick)})();

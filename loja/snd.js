@@ -1,0 +1,26 @@
+// Tingujt: incizime të vërteta + zërat shqip
+import {BASE} from './human.js';
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+export class Sound{
+  constructor(){this.on=true;this.L={};this.V={};this.vb={};this.fetching=(async()=>{const j=u=>fetch(BASE+u).then(r=>r.json()),b=u=>fetch(BASE+u).then(r=>r.arrayBuffer());[this.fx,this.vj]=await Promise.all([j('a/fx.json'),j('a/v.json')]);this.raw={fx:b('a/fx.mp3'),lp:b('a/lp.mp3')}})();this.fetching.catch(()=>{})}
+  async init(){if(this.c){this.c.resume();return this.rdy}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const A=window.AudioContext||window.webkitAudioContext,c=this.c=new A({latencyHint:'interactive'});c.resume();
+    const g=v=>{const n=c.createGain();n.gain.value=v;return n};this.master=g(this.on?1:0);const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.003;cp.release.value=.2;this.master.connect(cp).connect(c.destination);
+    const ir=(t,lo)=>{const n=c.sampleRate*t|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)*Math.exp(-i/c.sampleRate*6.9/t)-y)*lo;d[i]=y}}const v=c.createConvolver();v.buffer=b;return v};
+    this.rvK=ir(2.2,.35);this.rvC=ir(.35,.7);const rk=g(.55),rc=g(.35);this.rvK.connect(rk);this.rvC.connect(rc);
+    // korridori dëgjohet i mbytur kur dera është mbyllur
+    this.kor=g(1);this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=16000;this.kor.connect(this.lp);rk.connect(this.lp);this.kor.connect(this.rvK);this.lp.connect(this.master);this.cab=g(1);this.cab.connect(this.master);this.cab.connect(this.rvC);rc.connect(this.master);this.am=g(1);this.am.connect(this.master);
+    this.rdy=(async()=>{await this.fetching;const d=async k=>c.decodeAudioData(await this.raw[k]);[this.B,this.P]=await Promise.all([d('fx'),d('lp')]);for(const n of Object.keys(this.want||{}))this.loop(n,...this.want[n])})();return this.rdy}
+  muffle(k){if(!this.c||k===this.mk)return;this.mk=k;const t=this.c.currentTime;this.lp.frequency.setTargetAtTime(400*Math.pow(38,1-k),t,.08);this.kor.gain.setTargetAtTime(1-.45*k,t,.08)}
+  // o: g forca, r shpejtësia, p majtas/djathtas, k 1=korridor
+  play(n,o={}){if(!this.B)return 0;if(Array.isArray(n))n=pick(n);const e=this.fx.fx[n];if(!e)return 0;const c=this.c,s=c.createBufferSource(),g=c.createGain(),r=o.r||1;s.buffer=this.B;s.playbackRate.value=r;g.gain.value=o.g??1;let q=g;if(o.p){const p=c.createStereoPanner?.();if(p){p.pan.value=o.p;g.connect(p);q=p}}s.connect(g);q.connect(o.k?this.kor:this.cab);s.start(c.currentTime+(o.d||0),e[0],e[1]+.03);return e[1]/r}
+  var(b,n,o){return this.play(b+(1+Math.random()*n|0),o)}
+  loop(n,v,t=.5,r=1){(this.want??={})[n]=[v,t,r];if(!this.P)return;const c=this.c;let L=this.L[n];if(!L){if(!v)return;const e=this.fx.lp[n],s=c.createBufferSource(),g=c.createGain();s.buffer=this.P;s.loop=true;s.loopStart=e[0];s.loopEnd=e[0]+e[1];g.gain.value=0;s.connect(g).connect(this.am);s.start(0,e[0]+Math.random()*e[1]*.8);L=this.L[n]={s,g}}L.g.gain.setTargetAtTime(v,c.currentTime,t/3);L.s.playbackRate.setTargetAtTime(r,c.currentTime,t/3)}
+  hush(){for(const n in this.L)this.loop(n,0,.4)}
+  pre(id){return this.vb[id]||(this.vb[id]=fetch(BASE+'a/v_'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>this.c?this.c.decodeAudioData(b):b).catch(()=>null))}
+  line(id,k){const e=this.vj?.[id]?.[k];return e?{o:e[0],d:e[1],v:e[2],t:e[3]}:null}
+  // flet: kthen rreshtin me kohët e buzëve
+  async say(id,k,o={}){await this.fetching;const l=this.line(id,k);if(!l)return null;let b=await this.pre(id);if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)):null;if(b)this.vb[id]=Promise.resolve(b)}
+    if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}q.connect(g);g.connect(o.k?this.kor:this.cab);s.start(0,l.o,l.d+.06);this.vs=s}return l}
+  drop(id){delete this.vb[id]}
+  mute(){this.on=!this.on;if(this.master)this.master.gain.setTargetAtTime(this.on?1:0,this.c.currentTime,.03);return this.on}
+}
