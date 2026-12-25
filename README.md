@@ -1,4 +1,4 @@
-# Zbritja
+# Lugati
 
 Lojë horror 3D në shfletues, në shqip.
 

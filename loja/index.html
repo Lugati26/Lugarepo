@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="sq"><head><meta charset="utf-8"><title>Zbritja</title>
-<meta name="claude:search" content="Zbritja is a first-person 3D horror game in Albanian, set in a lift going down 24 floors during a zombie outbreak. The player is the lift operator, questions people who speak Albanian, checks them for bites and dead eyes, lets them in or shuts the door, and holds the door while zombies break it. Dark, realistic look. Also called a lift or elevator horror game, spot the impostor.">
+<html lang="sq"><head><meta charset="utf-8"><title>Lugati</title>
+<meta name="claude:search" content="Lugati is a first-person 3D horror game in Albanian, set in a lift going down 24 floors during a zombie outbreak. The player is the lift operator, questions people who speak Albanian, checks them for bites and dead eyes, lets them in or shuts the door, and holds the door while zombies break it. Dark, realistic look. Also called a lift or elevator horror game, spot the impostor.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700;800&display=swap">
 <style>
@@ -27,9 +27,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #acts button{min-height:58px;font-weight:700;font-size:19px;border-radius:7px;background:linear-gradient(#5d5a53,#3a3833);box-shadow:inset 0 1px 0 #ffffff45,inset 0 -2px 0 #0007,0 3px 9px #000a}
 #acts button:active{transform:translateY(2px)}#acts button:disabled{opacity:.42}#acts #shut{grid-column:1/-1;background:linear-gradient(#d8402a,#9c1d0f);min-height:64px;font-size:22px}
 #push{position:relative;margin:0 auto 4px;width:176px;height:176px;border-radius:50%;pointer-events:auto;background:radial-gradient(circle at 50% 35%,#e14c34,#8d190c 72%);box-shadow:0 0 0 7px #171310,0 0 0 9px #8f8777,0 10px 30px #000;font-weight:800;font-size:23px;line-height:1.05;touch-action:none}
-#push:active{transform:scale(.95)}#push.ok{background:radial-gradient(circle at 50% 35%,#fff,#b9b09a)}#push.ok span{color:#1a1410}#push.bad{background:radial-gradient(circle,#555,#222)}
-#ring{position:absolute;inset:0;border-radius:50%;pointer-events:none}.time #ring{border:6px solid #fff;transform:scale(calc(1 + var(--r,1)*.75));opacity:calc(1.15 - var(--r,1)*.7)}
-.mash #ring{inset:-16px;background:conic-gradient(#fff calc(var(--p,0)*360deg),#ffffff2b 0);-webkit-mask:radial-gradient(closest-side,transparent 91%,#000 92%);mask:radial-gradient(closest-side,transparent 91%,#000 92%)}
+#push:active{transform:scale(.95)}
+#ring{position:absolute;inset:0;border-radius:50%;pointer-events:none}.mash #ring{inset:-16px;background:conic-gradient(#fff calc(var(--p,0)*360deg),#ffffff2b 0);-webkit-mask:radial-gradient(closest-side,transparent 91%,#000 92%);mask:radial-gradient(closest-side,transparent 91%,#000 92%)}
 @media(max-height:480px){#push{width:128px;height:128px;font-size:18px}#acts{grid-template-columns:1fr 1fr 1.3fr}#acts #shut{grid-column:auto;min-height:58px}}
 </style>
 <div id="hud" hidden>
@@ -45,7 +44,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.lnk{min-height:48px;padding:0 18px;background:#2b2824;border-radius:7px;font-weight:700}.mut{color:var(--mut);font-size:15px}
 #end{background:linear-gradient(#050403b0,#050403ee 60%)}#end.win{background:linear-gradient(transparent 20%,#1c1008e6 70%)}.st{display:flex;gap:26px}.st b{display:block;font-size:40px;line-height:1;font-weight:800}
 </style>
-<div id="menu" class="scr"><h1>Zbritja</h1><p>Ti je operatori i liftit të fundit. Zbrit 24 kate dhe shpëto sa më shumë njerëz. Disa janë kafshuar tashmë, dhe zombitë dinë ta thyejnë derën.</p>
+<div id="menu" class="scr"><h1>Lugati</h1><p>Ti je operatori i liftit të fundit. Zbrit 24 kate dhe shpëto sa më shumë njerëz. Disa janë kafshuar tashmë, dhe zombitë dinë ta thyejnë derën.</p>
  <div class="row"><button id="cont" class="big" hidden></button><button id="go" class="big" hidden>Nise liftin</button><span id="ld">Po ngarkohet…</span><button id="mute" class="lnk">Zëri: po</button><button id="cr" class="lnk">Burimet</button></div><p class="mut" id="best"></p><p class="mut">Horror me gjak, tinguj të fortë dhe drita që dridhen. Më mirë me kufje.</p></div>
 <div id="end" class="scr" hidden><h2 id="et"></h2><p id="ew"></p><div class="st"><div><b id="es">0</b>të shpëtuar</div><div><b id="el">0</b>të humbur</div><div><b id="ek">0</b>të ndaluar</div></div><p class="mut" id="names"></p>
  <div class="row"><button id="again" class="big">Vazhdo</button><button id="new" class="lnk">Fillo nga e para</button></div></div>
