@@ -1,19 +1,19 @@
 // Njerëzit: gjeometri, lëkurë, sy, mimikë, lëvizje
 import * as T from 'three';
-export const TL=new T.TextureLoader(),BASE=new URL('.',import.meta.url).href;
+export const TL=new T.TextureLoader(),BASE=new URL('.',import.meta.url).href,U=u=>{const v=window.VER?.[u];return BASE+u+(v?'?v='+v:'')};
 const texC=new Map();
-export function tex(u,srgb=false,an=4){const k=u+srgb;let t=texC.get(k);if(!t){t=TL.load(BASE+u,q=>{const i=q.image;if(Q.low&&i.width>512){const c=document.createElement('canvas');c.width=i.width>>1;c.height=i.height>>1;c.getContext('2d').drawImage(i,0,0,c.width,c.height);q.image=c;q.needsUpdate=true}});t.flipY=true;t.anisotropy=an;if(srgb)t.colorSpace=T.SRGBColorSpace;texC.set(k,t);t.uses=0}return t}
+export function tex(u,srgb=false,an=4){const k=u+srgb;let t=texC.get(k);if(!t){t=TL.load(U(u),q=>{const i=q.image;if(Q.low&&i.width>512){const c=document.createElement('canvas');c.width=i.width>>1;c.height=i.height>>1;c.getContext('2d').drawImage(i,0,0,c.width,c.height);q.image=c;q.needsUpdate=true}});t.flipY=true;t.anisotropy=an;if(srgb)t.colorSpace=T.SRGBColorSpace;texC.set(k,t);t.uses=0}return t}
 export function freeTex(u){for(const k of[u+'true',u+'false']){const t=texC.get(k);if(t){t.dispose();texC.delete(k)}}}
 export const Q={low:false};const cT=new Map();
 export function ctex(u,srgb=false,an=4){let t=cT.get(u);if(t){t.uses++;return t}t=new T.Texture();t.flipY=false;t.anisotropy=an;t.uses=1;if(srgb)t.colorSpace=T.SRGBColorSpace;cT.set(u,t);t.userData={u};
-  t.ready=(async()=>{let b=PK.get(u);try{if(!b){const r=await fetch(BASE+u);if(!r.ok)throw Error(r.status);b=await r.blob()}const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(Q.low)o.resizeWidth=/_head\.webp|inf_[ab]/.test(u)?1024:512,o.resizeQuality='high';t.image=await createImageBitmap(b,o)}catch(e){t.image=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=b?URL.createObjectURL(b):BASE+u})}t.needsUpdate=true})();t.ready.catch(()=>{});return t}
+  t.ready=(async()=>{let b=PK.get(u);try{if(!b){const r=await fetch(U(u));if(!r.ok)throw Error(r.status);b=await r.blob()}const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(Q.low)o.resizeWidth=/_head\.webp|inf_[ab]/.test(u)?1024:512,o.resizeQuality='high';t.image=await createImageBitmap(b,o)}catch(e){t.image=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=b?URL.createObjectURL(b):BASE+u})}t.needsUpdate=true})();t.ready.catch(()=>{});return t}
 export const texList=(h,id)=>h.parts.flatMap(({k})=>k=='eye'?[]:k=='opacity'||k=='glasses'?[k]:[k,k+'_n',k+'_r']).map(x=>'t/'+id+'_'+x+'.webp');
 export function dropTex(t){if(--t.uses<=0&&t.userData.u){cT.delete(t.userData.u);t.dispose();t.image?.close?.()}}
 // një skedar për person: rreshti i parë gjeometria, pastaj teksturat e tij
 const PK=new Map(),b64=x=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(x);const a=atob(x),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return b};
 export const packed=u=>PK.has(u),unpack=id=>{for(const k of PK.keys())if(k.startsWith('t/'+id+'_'))PK.delete(k)};
 export async function getBin(u){
-  const r=await fetch(BASE+u);if(!r.ok)throw Error(u+' '+r.status);const L=(await r.text()).trim().split('\n');for(let i=1;i<L.length;i++){const k=L[i].indexOf(':');PK.set('t/'+L[i].slice(0,k)+'.webp',new Blob([b64(L[i].slice(k+1))],{type:'image/webp'}));if(i%3==0)await 0}
+  const r=await fetch(U(u));if(!r.ok)throw Error(u+' '+r.status);const L=(await r.text()).trim().split('\n');for(let i=1;i<L.length;i++){const k=L[i].indexOf(':');PK.set('t/'+L[i].slice(0,k)+'.webp',new Blob([b64(L[i].slice(k+1))],{type:'image/webp'}));if(i%3==0)await 0}
   return new Response(new Blob([b64(L[0])]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 export function parse(b){

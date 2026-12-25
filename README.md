@@ -18,3 +18,5 @@ Pastaj hape http://localhost:8000
 
 Faqe statike, pa build: ngarkoji të gjithë skedarët në çdo hosting (GitHub Pages, Cloudflare Pages, Hostinger etj.).
 Faqja është publike në https://lugati26.github.io/Lugarepo/ (nëse ndërrohet domeni, ndërro edhe `og:image` në `index.html`).
+
+Para çdo publikimi nise `python3 ver.py`: e rifreskon `loja/ver.json`, që loja ta marrë vetë versionin e ri sa herë hapet.

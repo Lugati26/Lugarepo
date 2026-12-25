@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {cabin,corridor,THEMES,DW,DH,CW,CD,CH} from './geo.js';
-import {tex,freeTex,BASE} from './human.js';
+import {tex,freeTex,U} from './human.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),cl=(x,a,b)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+Math.random()*(b-a),C=c=>new T.Color(c);
 // materialet: [tekstura, ngjyra, vrazhdësia, metali]
 const M0={dark:[0,'#1b1c1d',.7,.2],trim:[0,'#8d8f90',.34,.9],chrome:[0,'#b5b7b9',.16,1],white:[0,'#cfcdc4',.6,0],void:[0,'#050505',1,0],rubber:[0,'#161616',.8,0],frame:['frame','#ffffff',1,.75],exit:[0,'#000',.5,0,'exit']};
@@ -47,13 +47,13 @@ export class World{
     this.uK={uL:{value:[C(0),C(0),C(0)]},uLP:{value:[V(0,2.6,-1.9),V(0,2.6,-5.3),V(0,1.9,.6)]},uLS:{value:V(1,1,1)},uBox:{value:[V(-1.32,0,-12.4),V(1.32,2.72,-.34),V(0,1.35,-2.9)]}};
     this.pm=new T.PMREMGenerator(r);this.cache={};this.dt=1/60;this.size();addEventListener('resize',()=>this.size());
   }
-  async load(){this.lm=await(await fetch(BASE+'m/lm.json')).json();await this.cabin();this.post()}
+  async load(){this.lm=await(await fetch(U('m/lm.json'))).json();await this.cabin();this.post()}
   mat(T0,k,lmT,u,met){let d=T0[k]||T0[k.replace(/\d$/,'')]||[0,'#888',.6,0];const e=/^(tube|panel|bulb)\d$/.test(k)?'lamp'+k.at(-1):d[4],o={color:d[1],roughness:d[2],metalness:d[3]||0};
     if(e){const q=new T.MeshBasicMaterial({color:'#000'});if(e=='night'){q.map=DR['@night']();q.color.set('#fff')}if(e=='exit'){q.map=cv(256,115,(g,w,h)=>{g.fillStyle='#04742c';g.fillRect(0,0,w,h);g.fillStyle='#eafff0';g.font='900 64px sans-serif';g.textAlign='center';g.fillText('DALJA',w/2,80)});q.color.setScalar(1.6)}q.userData.e=e;return q}
     const m=new T.MeshStandardMaterial(o);if(d[0]){if(d[0][0]=='@')m.map=drawn[d[0]]||(drawn[d[0]]=DR[d[0]]());else{const n='t/e_'+d[0];m.map=tex(n+'.webp',true,8);m.normalMap=tex(n+'_n.webp',false,4);for(const x of[m.map,m.normalMap])x.wrapS=x.wrapT=T.RepeatWrapping}}
     m.lightMap=lmT;lit(m,u);return m}
   build(g,theme,lmT,u,grp){const G=g.geoms(),R=[];for(const k in G){if(k=='portal')continue;const m=this.mat(MAT[theme],k,lmT,u),x=new T.Mesh(G[k],m);x.name=k;x.receiveShadow=true;x.matrixAutoUpdate=false;grp.add(x);R.push(x)}return R}
-  lmTex(n){return new Promise(ok=>new T.TextureLoader().load(BASE+'t/l_'+n+'.webp',t=>{t.flipY=false;t.channel=1;t.generateMipmaps=false;t.minFilter=T.LinearFilter;ok(t)},undefined,()=>ok(null)))}
+  lmTex(n){return new Promise(ok=>new T.TextureLoader().load(U('t/l_'+n+'.webp'),t=>{t.flipY=false;t.channel=1;t.generateMipmaps=false;t.minFilter=T.LinearFilter;ok(t)},undefined,()=>ok(null)))}
   async cabin(){
     const g=cabin(),l=await this.lmTex('cab');this.uC.uLS.value.fromArray(this.lm.cab);this.cabM=this.build(g,'cab',l,this.uC,this.cab);
     // dyert: rrjetë që shtypet nga goditjet
