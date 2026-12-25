@@ -37,7 +37,8 @@ export function kapela(p,o={}){
 // gishtat: [e para, e dyta, e treta nyje, anash, (gishti i madh: kthimi)]
 const GI={cig:[[.10,.22,.25,.05,.30],[.16,.34,.22,0],[.24,.42,.28,0],[.50,.74,.46,0],[.62,.82,.48,-.01]],kuti:[[.05,.18,.22,.35,.55],[.42,.55,.35,.02],[.46,.60,.40,0],[.52,.66,.42,0],[.60,.70,.45,-.02]],
   shkr:[[-.08,.05,.42,.10,.42],[.92,1.18,.62,.02],[1.0,1.28,.70,0],[1.06,1.32,.72,0],[1.10,1.32,.75,-.02]],marr:[[.25,.35,.30,.30,.55],[.55,.60,.25,.03],[.62,.66,.32,0],[.72,.74,.40,0],[.80,.78,.42,0]],xhep:[[.1,.1,.1,0,0],[.12,.16,.1,0],[.12,.18,.1,0],[.14,.2,.1,0],[.16,.2,.1,0]],
-  kup:[[.10,.20,.20,.05,.35],[.26,.34,.22,.02],[.28,.36,.24,0],[.30,.38,.26,0],[.34,.40,.28,-.03]],qete:[[.08,.18,.20,.02,.22],[.20,.32,.20,.01],[.26,.38,.24,0],[.32,.42,.27,0],[.38,.44,.28,-.01]]};
+  kup:[[.10,.20,.20,.05,.35],[.26,.34,.22,.02],[.28,.36,.24,0],[.30,.38,.26,0],[.34,.40,.28,-.03]],gisht:[[.42,.62,.50,.10,.70],[.02,.07,.05,.02],[1.12,1.38,.80,0],[1.18,1.42,.80,0],[1.22,1.42,.80,-.02]],kapje:[[0,.10,.10,0,.15],[.12,1.18,.42,.03],[.14,1.26,.44,0],[.16,1.26,.44,0],[.18,1.20,.42,-.03]],kthetra:[[-.10,.25,.30,.10,.25],[.18,.62,.40,.05],[.22,.70,.42,0],[.26,.72,.42,-.02],[.30,.70,.40,-.05]],
+  qete:[[.08,.18,.20,.02,.22],[.20,.32,.20,.01],[.26,.38,.24,0],[.32,.42,.27,0],[.38,.44,.28,-.01]]};
 export function duart(p){
   const at=n=>V().setFromMatrixPosition(p.sk.boneInverses[p.bones.indexOf(p.b[n])].clone().invert()),rot=n=>Q().setFromRotationMatrix(p.sk.boneInverses[p.bones.indexOf(p.b[n])].clone().invert()),B=p.b;
   const m4=new T.Matrix4(),q1=Q(),q2=Q(),q3=Q(),rq=Q(),A=V(),D=V(),PL=V(),el=V(),hw=V(),ud=V(),fd=V();
@@ -51,15 +52,17 @@ export function duart(p){
     const pv=GI.marr.map(a=>[...a]),maj=()=>{const a=fk(FG[0],pv[0]).J,b=fk(FG[1],pv[1]).J;return[a[2].clone().lerp(a[3],.72),b[2].clone().lerp(b[3],.72),a[3].clone().sub(a[2]).normalize(),b[3].clone().sub(b[2]).normalize()]},gabim=()=>{const[a,b,u,v]=maj(),d=a.clone().sub(b),l=d.length();let e=((l-.0225)/.004)**2+(d.dot(t)/l)**2*3+(u.dot(v)-.45)**2*.6;[[0,0],[0,1],[0,3],[0,4],[1,0],[1,1],[1,2]].forEach(([k,j])=>e+=(pv[k][j]-GI.marr[k][j])**2*1.2);return e};
     {let e=gabim();for(let sp=.16;sp>.004;sp*=.6)for(let q=0;q<5;q++)for(const[k,j]of[[0,0],[0,1],[0,3],[0,4],[1,0],[1,1],[1,2]])for(const z of[-sp,sp]){pv[k][j]+=z;const n_=gabim();n_<e?e=n_:pv[k][j]-=z}}
     const pinch=(()=>{const[a,b]=maj();return a.add(b).multiplyScalar(.5)})(),pal=h0.clone().lerp(kn,.80).addScaledVector(n,.012),kut=(()=>{const L=[1,2,3].map(k=>fk(FG[k],GI.kuti[k]).J[2]);return L.reduce((a,b)=>a.add(b),V()).multiplyScalar(1/3).addScaledVector(n,.022)})(),shk=(()=>{const L=[1,2,3].map(k=>fk(FG[k],GI.shkr[k]).J[1]);return L.reduce((a,b)=>a.add(b),V()).multiplyScalar(1/3).addScaledVector(n,.016).addScaledVector(f,-.012)})();
-    const U=B[pre+'UpperArm'],F_=B[pre+'Forearm'],Hb=B[hN],u0=at(pre+'UpperArm'),e0=at(pre+'Forearm'),l1=u0.distanceTo(e0),l2=e0.distanceTo(h0),ub=e0.clone().sub(u0).normalize(),fb=h0.clone().sub(e0).normalize(),hb=V().crossVectors(ub,fb);if(hb.length()<.04)hb.crossVectors(ub,V(0,0,1));hb.normalize();
+    // dora rrafsh në derë: çdo nyje drejtohet në rrafshin e pëllëmbës, gishtat pak të hapur
+    const rr=FG.map(F=>{const b=[0,1,2].map(j=>{const e=F.P[j+1].clone().sub(F.P[j]).normalize();return Math.asin(cl(e.dot(n),-1,1))});return F.k?[.05-b[0],b[0]-b[1]-.02,b[1]-b[2]-.01,[0,.10,.02,-.07,-.17][F.k]]:[-.12,-.05,-.05,.20,-.10]}),nyje=(()=>{const L=[1,2,3,4].map(k=>fk(FG[k],GI.kapje[k]).J[1]);return L.reduce((a,b)=>a.add(b),V()).multiplyScalar(.25)})();
+    const U=B[pre+'UpperArm'],F_=B[pre+'Forearm'],Hb=B[hN],u0=at(pre+'UpperArm'),e0=at(pre+'Forearm'),L1=u0.distanceTo(e0),L2=e0.distanceTo(h0),ub=e0.clone().sub(u0).normalize(),fb=h0.clone().sub(e0).normalize(),hb=V().crossVectors(ub,fb);if(hb.length()<.04)hb.crossVectors(ub,V(0,0,1));hb.normalize();
     const bU=basis(hb,ub).invert().multiply(rot(pre+'UpperArm')),bF=basis(hb,fb).invert().multiply(rot(pre+'Forearm')),relH=rot(pre+'Forearm').invert().multiply(HB),HI=HB.clone().invert();
     const setW=(b,q,w)=>{b.parent.getWorldQuaternion(q3).invert().multiply(q);b.quaternion.slerp(q3,w);b.updateMatrixWorld(true)};
-    const Cl=B[pre+'Clavicle'],krahu=(W,q,pole,w)=>{U.getWorldPosition(A);if(Cl){const r=ss(.74,1.02,A.distanceTo(W)/(l1+l2))*.30*w;if(r>.002){Cl.getWorldPosition(PL);ud.copy(A).sub(PL).normalize();fd.copy(W).sub(PL).normalize();hw.crossVectors(ud,fd);if(hw.length()>.05){q1.setFromAxisAngle(hw.normalize(),Math.min(r,ud.angleTo(fd)));Cl.getWorldQuaternion(q2);setW(Cl,q2.premultiply(q1).clone(),1);U.getWorldPosition(A)}}}D.copy(W).sub(A);const d=cl(D.length(),.10,(l1+l2)*.992);D.normalize();PL.copy(pole).addScaledVector(D,-pole.dot(D)).normalize();const ca=cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1);el.copy(D).multiplyScalar(l1*ca).addScaledVector(PL,l1*Math.sqrt(1-ca*ca));ud.copy(el).normalize();fd.copy(D).multiplyScalar(d).sub(el).normalize();hw.crossVectors(ud,fd).normalize();
+    const Cl=B[pre+'Clavicle'],krahu=(W,q,pole,w)=>{const sc=p.root.scale.x,l1=L1*sc,l2=L2*sc;U.getWorldPosition(A);if(Cl){const r=ss(.74,1.02,A.distanceTo(W)/(l1+l2))*.30*w;if(r>.002){Cl.getWorldPosition(PL);ud.copy(A).sub(PL).normalize();fd.copy(W).sub(PL).normalize();hw.crossVectors(ud,fd);if(hw.length()>.05){q1.setFromAxisAngle(hw.normalize(),Math.min(r,ud.angleTo(fd)));Cl.getWorldQuaternion(q2);setW(Cl,q2.premultiply(q1).clone(),1);U.getWorldPosition(A)}}}D.copy(W).sub(A);const d=cl(D.length(),.10,(l1+l2)*.992);D.normalize();PL.copy(pole).addScaledVector(D,-pole.dot(D)).normalize();const ca=cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1);el.copy(D).multiplyScalar(l1*ca).addScaledVector(PL,l1*Math.sqrt(1-ca*ca));ud.copy(el).normalize();fd.copy(D).multiplyScalar(d).sub(el).normalize();hw.crossVectors(ud,fd).normalize();
       const uq=basis(hw,ud).multiply(bU),fq=basis(hw,fd).multiply(bF);q1.copy(fq).multiply(relH).invert().premultiply(q);const k=q1.x*fd.x+q1.y*fd.y+q1.z*fd.z;let an=2*Math.atan2(k,q1.w);if(an>Math.PI)an-=2*Math.PI;if(an<-Math.PI)an+=2*Math.PI;
       fq.premultiply(q2.setFromAxisAngle(fd,an*.62));uq.premultiply(q2.setFromAxisAngle(ud,an*.10));setW(U,uq,w);setW(F_,fq,w);setW(Hb,q,w)};
     const grup=onBone(p,hN);
     // gjendja: nga poza e vjetër (e ngrirë në hapësirën e trupit) te e reja
-    const h={i,s,n,f,t,h0,HB,grup,gC,gA,pinch,pal,kut,shk,fk,FG,GI:{...GI,cig:cg,marr:pv},k:null,u:1,du:.4,w:0,w0:0,w1:0,P:V(),q:Q(),pole:V(0,-1,0),Pf:V(),qf:Q(),pf:V(0,-1,0),fg:null,ff:null,gw:0,gw0:0,ark:0};
+    const h={i,s,n,f,t,h0,HB,grup,gC,gA,pinch,pal,nyje,u0,kut,shk,fk,FG,GI:{...GI,cig:cg,marr:pv,rrafsh:rr},k:null,u:1,du:.4,w:0,w0:0,w1:0,P:V(),q:Q(),pole:V(0,-1,0),Pf:V(),qf:Q(),pf:V(0,-1,0),fg:null,ff:null,gw:0,gw0:0,ark:0};
     // poza: {b kocka ose null (rrënja), c vendi, F kah gishtat, N kah pëllëmba, pole bërryli, g pika e dorës që bie te c, fg gishtat, wp() vend në botë}
     h.shko=(k,du=.45,ark=0)=>{h.Pf.copy(h.P);h.qf.copy(h.q);h.pf.copy(h.pole);h.w0=h.w;h.k=k;h.w1=k&&!k.vetGishtat?1:0;h.u=0;h.du=du;h.ark=ark;h.ff=h.cur;h.gw0=h.gw;h.fg=k&&k.fg||null};h.cur=GI.xhep;
     h.hap=dt=>{h.u=Math.min(1,h.u+dt/h.du);const u=ss(0,1,h.u);h.w=h.w0+(h.w1-h.w0)*u;h.gw=h.gw0+((h.fg?1:0)-h.gw0)*u;p.root.getWorldQuaternion(rq);
@@ -74,6 +77,24 @@ export function duart(p){
       Hb.updateMatrixWorld(true)};
     h.grip=k=>grup.localToWorld(h[k].clone());return h};
   const d=[mk(0),mk(1)],up=p.update.bind(p);d.para=[];d.pas=[];d.mes=[];p.update=(dt,c)=>{for(const f of d.para)f(dt);up(dt,c);p.root.updateMatrixWorld(true);for(const f of d.mes)f(dt);d[0].hap(dt);d[1].hap(dt);p.root.updateMatrixWorld(true);for(const f of d.pas)f(dt)};p.duar=d;return d}
+// ---- duart e tjera të lojës: kush e mban derën, zombi që e kap, gishti i Esatit
+const QETE={vetGishtat:1,fg:'qete'},buza=W=>(1-W.shut)*.62+W.gap*(.5+.5*W.shut);
+// të dy pëllëmbët rrafsh në fletën e derës; ndjekin fletën kur mbyllet, kur gropohet e kur dridhet
+export function mbajtja(p,W){const d=p.duar||duart(p),P=d.map(h=>({c:V(),F:V(h.s*.16,1,0).normalize(),N:V(0,0,1),pole:V(h.s*.75,-.75,-.15),g:'pal',fg:'rrafsh',w:V()}));let s=1;P.forEach((k,i)=>k.wp=()=>{const mb=i==(s>0?0:1),e=buza(W),a=Math.max(.25,Math.min(.38,e+.10)),x=s*(mb?a:Math.min(.53,a+.28)),y=(d[i].u0.y-(mb?.13:.05))*p.root.scale.x;return k.w.set(x,y,W.faqja(x,y)+.006)});
+  // kush pi cigare e lë në gojë sa e mban derën, pastaj e merr prapë në dorë
+  const pr=[],pas=(u,f)=>pr.push([u,f]),C=()=>p.shoket&&p.shoket.B==d&&p.shoket.cig.visible?p.shoket:null;d.para.push(dt=>{for(let i=pr.length;i--;)if((pr[i][0]-=dt)<=0)pr.splice(i,1)[0][1]()});let on=0;
+  return{ngjit(s_,u=.38){s=s_;on=1;const c=C();d[0].shko(P[0],u);if(c){d[1].shko(c.P.goja,.34);pas(.36,()=>{c.nëGojë();on&&d[1].shko(P[1],u)})}else d[1].shko(P[1],u+.07)},
+    lesho(u=.55){on=0;const c=C();d[0].shko(QETE,u);if(c){d[1].shko(c.P.goja,.45);pas(.47,()=>{if(on)return;c.nëDorë();d[1].shko(c.P.lir,.6)})}else d[1].shko(QETE,u)}}}
+// zombi: gishtat rreth buzës së fletëve kur e hap derën, ose një dorë që kërkon nëpër të çarë
+export function kapja(p,W){const d=p.duar||duart(p);let y=1.3,yT=1.3,t=0,on=0;const pr=[],pas=(u,f)=>pr.push([u,f]);
+  d.para.push(dt=>{t+=dt;y+=(yT-y)*(1-Math.exp(-dt*7));for(let i=pr.length;i--;)if((pr[i][0]-=dt)<=0)pr.splice(i,1)[0][1]()});
+  const K=d.map(h=>({c:V(),F:n1(h.s*.10,.06,1),N:V(h.s,0,0),pole:V(h.s*.9,.25,-.35),g:'nyje',fg:'kapje',w:V(),wp(){return this.w.set(h.s*(buza(W)-.013),y+(h.i?.07:0)+.012*Math.sin(t*(h.i?8:9)),-.050)}})),
+    G={c:V(),F:n1(.05,-.10,1),N:n1(1,.05,0),pole:V(-.6,-.7,-.2),g:'pal',fg:'kthetra',w:V(),wp(){const o=2*W.gap,k=cl((o-.05)/.09,0,1);return this.w.set(Math.min(0,-o/2+.034),y+.07*Math.sin(t*2.1)+.02*Math.sin(t*5.3),-.085+.17*k+.025*Math.sin(t*3.7))}},
+    G0={...G,fg:'xhep',wp(){return this.w.set(Math.min(0,-W.gap+.034),y,-.25)}}; // para se të hyjë: dora e drejtë, para vrimës
+  return{kap(Y){y=yT=Y;d.forEach((h,i)=>h.shko(K[i],.22))},fut(Y){yT=Y;if(on)return;on=1;y=Y;d[1].shko(G0,.18);pas(.20,()=>on&&d[1].shko(G,.26))},lesho(u=.25){if(on){on=0;d[1].shko(G0,.20);pas(.21,()=>on||d[1].shko(null,.2));d[0].k&&d[0].shko(null,u)}else d.forEach(h=>h.k&&h.shko(null,u))}}}
+// "mos em shti me sha": gishti tregues lart, dora e tundet përpara
+export function qortimi(p){const d=p.duar||duart(p),R=d[1];let t=0;const y=R.u0.y,G={c:V(-.12,y-.03,.33),F:V(0,1,0),N:n1(.93,-.05,.36),pole:V(-.55,-.85,-.1),fg:'gisht'};d.para.push(dt=>{t+=dt;if(R.k!=G)return;const a=Math.sin(t*15.5),f=.42+.26*a;G.F.set(.10,Math.cos(f),Math.sin(f));G.c.set(-.12+.008*a,y-.03-.012*a,.33+.028*a)});
+  return{ngrit(){t=0;R.shko(G,.26,.03);d[0].shko(QETE,.3)},ul(){d.forEach(h=>h.shko(QETE,.4))}}}
 // ---- vendi i gojës: vija mes buzëve, pak në cep
 export function goja(p,s=1){const P=p.h.parts.find(q=>q.k=='head').g.attributes.position;let nz=-9,ny=0;for(let i=0;i<P.count;i++)if(Math.abs(P.getX(i))<.02&&P.getY(i)>1.4&&P.getZ(i)>nz){nz=P.getZ(i);ny=P.getY(i)}
   const pr=[];for(let y=ny-.060;y<ny-.020;y+=.002){let z=-9;for(let i=0;i<P.count;i++)if(Math.abs(P.getX(i)-s*.010)<.007&&Math.abs(P.getY(i)-y)<.0022)z=Math.max(z,P.getZ(i));pr.push([y,z])}

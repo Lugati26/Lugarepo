@@ -197,12 +197,16 @@ export class Actor extends Human{
     {const ey=cl((tg?ty-(this.hy||0)-this.yaw:0)+this.sx0,-.42,.42),ep=cl((tg?tp-(this.hp||0)-this.pit:0)+this.sy0,-.26,.26),s=1-Math.exp(-dt*28);this.eyeY+=(ey-this.eyeY)*s;this.eyeP+=(ep-this.eyeP)*s;for(const k of['LEye','REye']){const b=B[k];b.quaternion.copy(b.userData.q0);this.rotE(b,this.eyeY,-this.eyeP)}}
     // duart drejt një pike
     for(let i=0;i<2;i++)if(this.reach[i]>.01)this.ik(i,this.rt[i],this.reach[i]);
-    // e mban derën me të dy duart: krahët para, pëllëmbët në derë, trupi i përkulur; godit = një dridhje nga goditja
-    if(this.shty||this.sk_>.01){const k=this.sk_=(this.sk_||0)+((this.shty?1:0)-(this.sk_||0))*(1-Math.exp(-dt*7)),g=this.gd_=this.godit?1:(this.gd_||0)*Math.exp(-dt*9);this.godit=0;this.lean=.20*k-.13*g*k;for(let i=0;i<2;i++){this.ik(i,_v4.copy(this.rt[i]).setZ(this.rt[i].z+.05*g),k);this.rotW(B[(i?'R_':'L_')+'Hand'],X,-1.05*k)}}
+    // e mban derën: trupi i përkulur, duart i vendos cifti.js; godit = një dridhje nga goditja
+    if(this.shty||this.sk_>.01){const k=this.sk_=(this.sk_||0)+((this.shty?1:0)-(this.sk_||0))*(1-Math.exp(-dt*7)),g=this.gd_=this.godit?1:(this.gd_||0)*Math.exp(-dt*9);this.godit=0;this.lean=.20*k-.13*g*k;this.lean+=.006*k*Math.sin(this.t*21)}
+    if(this.muri!=null)this.prit();
     // pulitja
     this.blinkT-=dt;if(this.blinkT<0&&this.blinks>0){this.blinkT=rnd(1.6,5)/this.blinks;if(Math.random()<.15)this.blinkT=.28;this.bl=.0001}if(this.bl>0){this.bl+=dt/.17;if(this.bl>=1)this.bl=0}
     this.mouth(dt);this.morph();
   }
+  // dera e mbyllur: as gishtat, as koka e atij jashtë nuk kalojnë përmes saj
+  prit(){const B=this.b,z=n=>B[n]?B[n].getWorldPosition(_v2).z:-9,sc=this.root.scale.x,o=z('Head')+.14*sc-this.muri;if(o>0){this.root.position.z-=o;this.root.updateMatrixWorld(true)}
+    for(let i=0;i<2;i++){const s=i?'R_':'L_';for(let q=0;q<4;q++){let m=Math.max(z(s+'Forearm')+.045*sc,z(s+'Hand')+.035*sc);for(let f=0;f<5;f++){const a=z(s+'Finger'+f+'1'),b=z(s+'Finger'+f+'2');m=Math.max(m,a+.014*sc,b+.014*sc,b+(b-a)*1.05+.010*sc)}const d=m-this.muri;if(d<=.001)break;B[s+'Hand'].getWorldPosition(_v4);_v4.z-=d+.002;this.ik(i,_v4,1)}}}
   rotE(b,y,p){b.parent.getWorldQuaternion(_q);this.root.getWorldQuaternion(_q2);_q.invert();B0.set(0,1,0).applyQuaternion(_q2).applyQuaternion(_q);
     // boshtet e kokës, jo të trupit
     this.b.Head.getWorldQuaternion(_q3);_q3.multiply(_q2.copy(this.b.Head.userData.w0).invert());const a=_v.set(0,1,0).applyQuaternion(_q3).applyQuaternion(_q),c=_v2.set(1,0,0).applyQuaternion(_q3).applyQuaternion(_q);b.quaternion.premultiply(_q2.setFromAxisAngle(a,y)).premultiply(_q2.setFromAxisAngle(c,p))}
