@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {cabin,corridor,THEMES,DW,DH,CW,CD,CH} from './geo.js';
-import {tex,freeTex,U} from './human.js';
+import {tex,foto,marr} from './human.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),cl=(x,a,b)=>x<a?a:x>b?b:x,rnd=(a,b)=>a+Math.random()*(b-a),C=c=>new T.Color(c);
 // materialet: [tekstura, ngjyra, vrazhdësia, metali]
 const M0={dark:[0,'#1b1c1d',.7,.2],trim:[0,'#8d8f90',.34,.9],chrome:[0,'#b5b7b9',.16,1],white:[0,'#cfcdc4',.6,0],void:[0,'#050505',1,0],rubber:[0,'#161616',.8,0],frame:['frame','#ffffff',1,.75],exit:[0,'#000',.5,0,'exit']};
@@ -47,13 +47,13 @@ export class World{
     this.uK={uL:{value:[C(0),C(0),C(0)]},uLP:{value:[V(0,2.6,-1.9),V(0,2.6,-5.3),V(0,1.9,.6)]},uLS:{value:V(1,1,1)},uBox:{value:[V(-1.32,0,-12.4),V(1.32,2.72,-.34),V(0,1.35,-2.9)]}};
     this.pm=new T.PMREMGenerator(r);this.cache={};this.dt=1/60;this.size();addEventListener('resize',()=>this.size());
   }
-  async load(){this.lm=await(await fetch(U('m/lm.json'))).json();await this.cabin();this.post()}
+  async load(){this.lm??=await marr('m/lm.json',3,'json');await this.cabin();this.post()}
   mat(T0,k,lmT,u,met){let d=T0[k]||T0[k.replace(/\d$/,'')]||[0,'#888',.6,0];const e=/^(tube|panel|bulb)\d$/.test(k)?'lamp'+k.at(-1):d[4],o={color:d[1],roughness:d[2],metalness:d[3]||0};
     if(e){const q=new T.MeshBasicMaterial({color:'#000'});if(e=='night'){q.map=DR['@night']();q.color.set('#fff')}if(e=='exit'){q.map=cv(256,115,(g,w,h)=>{g.fillStyle='#04742c';g.fillRect(0,0,w,h);g.fillStyle='#eafff0';g.font='900 64px sans-serif';g.textAlign='center';g.fillText('DALJA',w/2,80)});q.color.setScalar(1.6)}q.userData.e=e;return q}
     const m=new T.MeshStandardMaterial(o);if(d[0]){if(d[0][0]=='@')m.map=drawn[d[0]]||(drawn[d[0]]=DR[d[0]]());else{const n='t/e_'+d[0];m.map=tex(n+'.webp',true,8);m.normalMap=tex(n+'_n.webp',false,4);for(const x of[m.map,m.normalMap])x.wrapS=x.wrapT=T.RepeatWrapping}}
     m.lightMap=lmT;lit(m,u);return m}
   build(g,theme,lmT,u,grp){const G=g.geoms(),R=[];for(const k in G){if(k=='portal')continue;const m=this.mat(MAT[theme],k,lmT,u),x=new T.Mesh(G[k],m);x.name=k;x.receiveShadow=true;x.matrixAutoUpdate=false;grp.add(x);R.push(x)}return R}
-  lmTex(n){return new Promise(ok=>new T.TextureLoader().load(U('t/l_'+n+'.webp'),t=>{t.flipY=false;t.channel=1;t.generateMipmaps=false;t.minFilter=T.LinearFilter;ok(t)},undefined,()=>ok(null)))}
+  async lmTex(n){const t=new T.Texture(await foto('t/l_'+n+'.webp'));t.flipY=false;t.channel=1;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.needsUpdate=true;return t}
   async cabin(){
     const g=cabin(),l=await this.lmTex('cab');this.uC.uLS.value.fromArray(this.lm.cab);this.cabM=this.build(g,'cab',l,this.uC,this.cab);
     // dyert: rrjetë që shtypet nga goditjet
@@ -71,8 +71,8 @@ void main(){vec4 b=texture2DProj(tDiffuse,vUv);float d=n(vP*3.)*n(vP*11.),e=smoo
   // kap ambientin rreth një pike për pasqyrime
   probe(p,pre){const rt=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:false}),cc=new T.CubeCamera(.05,30,rt);cc.position.copy(p);const v=this.kor.visible,d=this.door,hid=[];this.door=1;this.leaves(0);this.s.traverse(o=>{if(o.userData.act||o===this.mirror&&o.visible){hid.push([o,o.visible]);o.visible=false}});pre&&pre();this.lights(1);this.s.add(cc);cc.updateMatrixWorld(true);this.s.updateMatrixWorld(true);cc.update(this.r,this.s);this.s.remove(cc);this.kor.visible=v;this.door=d;hid.forEach(([o,x])=>o.visible=x);const e=this.pm.fromCubemap(rt.texture).texture;rt.dispose();return e}
   async corridor(k){ // ndërton një korridor (një herë), pastaj e shfaq
-    let q=this.cache[k];if(!q){q=this.cache[k]={g:new T.Group()};q.p=(async()=>{const g=corridor(k),l=await this.lmTex(k);q.g.userData.k=k;q.M=this.build(g,k,l,this.uK,q.g);q.f=g.m.floor.l.slice(0,8);q.l=l;q.lamps=g.lamps;await this.ready(q.M)})()}await q.p;return q}
-  ready(M){return new Promise(ok=>{let n=0;const t0=performance.now(),f=()=>{const w=M.some(x=>['map','normalMap'].some(k=>x.material[k]&&!x.material[k].image));if(!w||performance.now()-t0>15000)ok();else setTimeout(f,60)};f()})}
+    let q=this.cache[k];if(!q){q=this.cache[k]={g:new T.Group()};q.p=(async()=>{const g=corridor(k),l=await this.lmTex(k);q.g.userData.k=k;q.M=this.build(g,k,l,this.uK,q.g);q.f=g.m.floor.l.slice(0,8);q.l=l;q.lamps=g.lamps;await this.ready(q.M)})();q.p.catch(()=>{if(this.cache[k]===q)delete this.cache[k]})}await q.p;return q}
+  ready(M){return new Promise((ok,no)=>{const t0=performance.now(),X=M.flatMap(x=>[x.material.map,x.material.normalMap]).filter(x=>x),f=()=>{if(X.some(x=>x.err))no(Error('tekstura'));else if(X.every(x=>x.image)||performance.now()-t0>25000)ok();else setTimeout(f,60)};f()})}
   async theme(k){const n=this.thn=(this.thn||0)+1,q=await this.corridor(k);await this.iku();if(n!==this.thn)return;this.kor.clear();this.kor.add(q.g);this.uK.uLS.value.fromArray(this.lm[k]);this.k=k;this.kq=q;
     this.kc=k=='bodrum'?['#ffc887','#ffc27c']:k=='banesa'?['#fff0d2','#ffe9c6']:['#eaf4ff','#e6f1ff'];this.kI=k=='bodrum'?1.55:k=='banesa'?.66:.60;
     if(!q.env){const kv=this.kor.visible,kp=this.kor.position.clone();this.kor.visible=true;this.kor.position.set(0,0,0);this.hall=1;q.env=this.probe(V(0,1.35,-2.9),()=>{this.cab.visible=false});this.cab.visible=true;this.kor.visible=kv;this.kor.position.copy(kp)}this.env=q.env;this.s.environment=q.env;this.s.environmentIntensity=.9;for(const m of q.M)if(m.material.isMeshStandardMaterial){m.material.envMap=q.env;m.material.envMapIntensity=1}
@@ -125,7 +125,7 @@ void main(){vec2 c=v-.5;float r2=dot(c*vec2(as,1.),c*vec2(as,1.))/(.25*max(1.,as
 vec3 n=(texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb)*.25;x=max(vec3(0.),x+(x-n)*.35);
 x+=texture2D(b1,u).rgb*.10+texture2D(b2,u).rgb*.16;x*=ex*(1.-.42*r2*r2-.12*r2);float l=dot(x,vec3(.3,.6,.1));x=mix(vec3(l),x,.93);x=aces(x);x=mix(x,x*vec3(1.25,.55,.5)+vec3(.05,0.,0.),hu*smoothstep(.15,1.,r2));
 float g=h(gl_FragCoord.xy+fract(tm)*917.)-.5,g2=h(floor(gl_FragCoord.xy*.5)+fract(tm*1.7)*531.)-.5;x+=(g*.55+g2*.6)*gr*(.006+.036*sqrt(max(0.,dot(x,vec3(.33))))*(1.-.6*dot(x,vec3(.33))));x=mix(x,vec3(1.,.93,.8),dw);x+=fl;gl_FragColor=vec4(pow(clamp(x,0.,1.),vec3(1./2.2)),1.);}`,{t:{value:null},b1:{value:null},b2:{value:null},tm:{value:0},ex:{value:1},gr:{value:1},as:{value:1},hu:{value:0},fl:{value:0},dw:{value:0},px:{value:new T.Vector2}});this.size()}
-  size(){const w=innerWidth,h=innerHeight,pr=this.pr??=Math.min(devicePixelRatio||1,this.low?1.25:1.6);this.r.setPixelRatio(1);const W=Math.max(2,Math.round(w*pr)),H=Math.max(2,Math.round(h*pr));this.r.setSize(W,H,false);this.r.domElement.style.width=w+'px';this.r.domElement.style.height=h+'px';this.c.aspect=w/h;this.fov=w/h<.75?70:w/h<1.2?60:50;this.c.updateProjectionMatrix();
+  size(){const w=innerWidth,h=innerHeight,pr=this.pr??=Math.min(devicePixelRatio||1,this.low?1.25:1.6);this.r.setPixelRatio(1);const W=Math.max(2,Math.round(w*pr)),H=Math.max(2,Math.round(h*pr));if(this.R&&this.R.width==W&&this.R.height==H&&this.c.aspect==w/h)return;this.r.setSize(W,H,false);this.r.domElement.style.width=w+'px';this.r.domElement.style.height=h+'px';this.c.aspect=w/h;this.fov=w/h<.75?70:w/h<1.2?60:50;this.c.updateProjectionMatrix();
     for(const k of['R','a','b','c2','d'])this[k]?.dispose?.();const o={type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false};this.R=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:this.low?2:4});this.a=new T.WebGLRenderTarget(W>>2,H>>2,o);this.b=new T.WebGLRenderTarget(W>>2,H>>2,o);this.c2=new T.WebGLRenderTarget(W>>4,H>>4,o);this.d=new T.WebGLRenderTarget(W>>4,H>>4,o)}
   pass(m,rt){this.q.material=m;this.r.setRenderTarget(rt);this.r.render(this.qs,this.qc)}
   frame(dt){

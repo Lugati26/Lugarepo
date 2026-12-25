@@ -1,9 +1,13 @@
 // Tingujt: incizime të vërteta + zërat shqip
 import {U} from './human.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+// nëse interneti këputet, provohet edhe tri herë me pushim gjithnjë më të gjatë
+const mer=async(u,k,n=3)=>{for(let i=0;;i++)try{const r=await fetch(U(u));if(!r.ok)throw Error(u+' '+r.status);return await r[k]()}catch(e){if(i>=n)throw e;await new Promise(o=>setTimeout(o,700*2**i))}};
 export class Sound{
-  constructor(){this.on=true;this.vo={};this.tk={};this.L={};this.V={};this.vb={};this.fetching=(async()=>{const j=u=>fetch(U(u)).then(r=>r.json()),b=u=>fetch(U(u)).then(r=>r.arrayBuffer());[this.fx,this.vj,this.wj]=await Promise.all([j('a/fx.json'),j('a/v.json'),j('a/w.json')]);this.raw={fx:b('a/fx.mp3'),lp:b('a/lp.mp3')}})();this.fetching.catch(()=>{})}
-  async init(){if(this.c){this.c.resume();return this.rdy}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const A=window.AudioContext||window.webkitAudioContext,c=this.c=new A({latencyHint:'interactive'});c.resume();
+  constructor(){this.on=true;this.vo={};this.tk={};this.L={};this.V={};this.vb={};this.merr()}
+  // fjalët dhe tingujt; po dështoi, thirrja tjetër e provon nga e para
+  merr(){if(this.fetching)return this.fetching;const f=this.fetching=(async()=>{[this.fx,this.vj,this.wj]=await Promise.all(['a/fx.json','a/v.json','a/w.json'].map(u=>mer(u,'json')));this.raw={fx:mer('a/fx.mp3','arrayBuffer',5),lp:mer('a/lp.mp3','arrayBuffer',5)};for(const k in this.raw)this.raw[k].catch(()=>{})})();f.catch(()=>{if(this.fetching===f)this.fetching=null});return f}
+  async init(){if(this.c){this.c.resume();return this.rdy||this.gati()}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const A=window.AudioContext||window.webkitAudioContext,c=this.c=new A({latencyHint:'interactive'});c.resume();
     const g=v=>{const n=c.createGain();n.gain.value=v;return n};this.master=g(this.on?1:0);const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.003;cp.release.value=.2;
     // kufizuesi i fundit: shumë tinguj njëherësh nuk guxojnë të krisin në telefon
     const lm=c.createDynamicsCompressor();lm.threshold.value=-7;lm.knee.value=0;lm.ratio.value=20;lm.attack.value=.001;lm.release.value=.09;this.out=g(1.1);this.master.connect(cp).connect(lm).connect(this.out).connect(c.destination);
@@ -11,26 +15,28 @@ export class Sound{
     this.rvK=ir(2.2,.35);this.rvC=ir(.35,.7);const rk=g(.55),rc=g(.35);this.rvK.connect(rk);this.rvC.connect(rc);
     // korridori dëgjohet i mbytur kur dera është mbyllur
     this.kor=g(1);this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=16000;this.kor.connect(this.lp);rk.connect(this.lp);this.kor.connect(this.rvK);this.lp.connect(this.master);this.cab=g(1);this.cab.connect(this.master);this.cab.connect(this.rvC);rc.connect(this.master);this.am=g(1);this.am.connect(this.master);
-    this.rdy=(async()=>{await this.fetching;const d=async k=>c.decodeAudioData(await this.raw[k]);[this.B,this.P]=await Promise.all([d('fx'),d('lp')]);this.zombat();for(const n of Object.keys(this.want||{}))this.loop(n,...this.want[n])})();return this.rdy}
+    return this.gati()}
+  // zbërthimi i tingujve; efektet dhe sfondi veç e veç, që njëri të mos e pengojë tjetrin
+  gati(){const c=this.c,r=this.rdy=(async()=>{await this.merr();const d=async k=>c.decodeAudioData((await this.raw[k]).slice(0));await Promise.all([d('fx').then(b=>{this.B=b;this.zombat()}),d('lp').then(b=>{this.P=b;for(const n of Object.keys(this.want||{}))this.loop(n,...this.want[n])})])})();r.catch(()=>{if(this.rdy===r)this.rdy=null;if(!this.B||!this.P)this.fetching=null});return r}
   muffle(k){if(!this.c||k===this.mk)return;this.mk=k;const t=this.c.currentTime;this.lp.frequency.setTargetAtTime(400*Math.pow(38,1-k),t,.08);this.kor.gain.setTargetAtTime(1-.45*k,t,.08)}
   // o: g forca, r shpejtësia, p majtas/djathtas, k 1=korridor
   play(n,o={}){if(!this.B)return 0;if(Array.isArray(n))n=pick(n);const e=this.fx.fx[n];return e?this.luaj(this.B,e,o):0}
   luaj(B,e,o){const c=this.c,s=c.createBufferSource(),g=c.createGain(),r=o.r||1;s.buffer=B;s.playbackRate.value=r;g.gain.value=o.g??1;let q=g;if(o.p){const p=c.createStereoPanner?.();if(p){p.pan.value=o.p;g.connect(p);q=p}}s.connect(g);q.connect(o.k?this.kor:this.cab);s.start(c.currentTime+(o.d||0),e[0],e[1]+.03);return e[1]/r}
   var(b,n,o){return this.play(b+(1+Math.random()*n|0),o)}
   // zombitë: 228 tinguj në tri skedarë që vijnë njëri pas tjetrit pa e vonuar nisjen
-  async zombat(){if(this.zb)return;this.zb=[];this.zu={};this.zh=[];const c=this.c;for(let i=0;i<(this.fx.zn||0);i++)for(let k=0;k<3;k++)try{const b=await fetch(U('a/z'+i+'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});let B;try{B=await new OfflineAudioContext(1,1,32000).decodeAudioData(b.slice(0))}catch{B=await c.decodeAudioData(b)}this.zb[i]=B;break}catch{await new Promise(q=>setTimeout(q,1500))}}
+  async zombat(){if(this.zb)return;this.zb=[];this.zu={};this.zh=[];const c=this.c;for(let i=0;i<(this.fx.zn||0);i++)for(let k=0;k<3;k++)try{const b=await mer('a/z'+i+'.mp3','arrayBuffer',1);let B;try{B=await new OfflineAudioContext(1,1,32000).decodeAudioData(b.slice(0))}catch{B=await c.decodeAudioData(b)}this.zb[i]=B;break}catch{await new Promise(q=>setTimeout(q,1500))}}
   // k: gz rrënkim, rz ulërimë, hz goditje me zë, kz kafshim, bz frymë, dz derë, sz thonj, mz mish. Asnjë s'përsëritet pa kaluar dy të tretat e të tjerëve, as dy nga i njëjti burim afër njëri-tjetrit
   zo(k,o={}){if(!this.B)return 0;const L=this.fx.zx?.[k],A=[];if(L)for(let i=0;i<L.length;i++)if(this.zb?.[L[i][0]])A.push(i);if(!A.length){const f={gz:['gr',7],rz:['ro',3],hz:['gr',7],bz:['br',3],dz:['bang',5],sz:['scr',4],mz:['me',3]}[k];return f?this.var(f[0],f[1],o):this.play(['sc_a','sc_b'],o)}
     const n=this.zu[k]=(this.zu[k]||0)+1,C=A.filter(i=>!(n-this.zu[k+i]<=A.length*.66)),D=C.filter(i=>!this.zh.includes(L[i][3])),i=pick(D.length?D:C),e=L[i];this.zu[k+i]=n;this.zh.push(e[3]);if(this.zh.length>9)this.zh.shift();this.zf=k+(i+1);return this.luaj(this.zb[e[0]],[e[1],e[2]],{...o,g:(o.g??1)*1.25})}
   loop(n,v,t=.5,r=1){(this.want??={})[n]=[v,t,r];if(!this.P)return;const c=this.c;let L=this.L[n];if(!L){if(!v)return;const e=this.fx.lp[n],s=c.createBufferSource(),g=c.createGain();s.buffer=this.P;s.loop=true;s.loopStart=e[0];s.loopEnd=e[0]+e[1];g.gain.value=0;s.connect(g).connect(this.am);s.start(0,e[0]+Math.random()*e[1]*.8);L=this.L[n]={s,g}}L.g.gain.setTargetAtTime(v,c.currentTime,t/3);L.s.playbackRate.setTargetAtTime(r,c.currentTime,t/3)}
-  hush(){this.cut();for(const n in this.L)this.loop(n,0,.4)}
+  hush(){this.cut();for(const n in this.want||{})this.loop(n,0,.4)}
   // w: skedari i dytë i zërit, me pyetjet dhe përgjigjet e shtuara
-  pre(id,w){const n=(w?'w_':'v_')+id;return this.vb[n]||(this.vb[n]=fetch(U('a/'+n+'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>this.c?this.c.decodeAudioData(b):b).catch(()=>{delete this.vb[n];return null}))}
+  pre(id,w){const n=(w?'w_':'v_')+id;return this.vb[n]||(this.vb[n]=mer('a/'+n+'.mp3','arrayBuffer',2).then(b=>this.c?this.c.decodeAudioData(b):b).catch(()=>{delete this.vb[n];return null}))}
   line(id,k){const a=this.vj?.[id]?.[k],e=a||this.wj?.[id]?.[k];return e?{o:e[0],d:e[1],v:e[2],t:e[3],s:e[4],a:e[5],w:!a}:null}
   // e ndal zërin e dikujt (ose të krejtve) butë, pa krismë
   cut(id){if(!id)this.rg?.ndal();for(const k of id?[id]:Object.keys({...this.vo,...this.tk})){this.tk[k]=(this.tk[k]||0)+1;const v=this.vo[k];delete this.vo[k];if(v&&this.c)try{const t=this.c.currentTime;v.g.gain.setTargetAtTime(0,t,.03);v.s.stop(t+.16)}catch{}}}
   // flet: kthen rreshtin me kohët e buzëve; i njëjti njeri s'flet dy herë njëkohësisht
-  async say(id,k,o={}){this.cut(id);const tk=this.tk[id];await this.fetching;const l=this.line(id,k);if(!l)return null;let b=await this.pre(id,l.w);if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)):null;if(b)this.vb[(l.w?'w_':'v_')+id]=Promise.resolve(b)}
+  async say(id,k,o={}){this.cut(id);const tk=this.tk[id];await this.merr();const l=this.line(id,k);if(!l)return null;let b=await Promise.race([this.pre(id,l.w),new Promise(o=>setTimeout(o,9000,null))]);/* zëri s'erdhi me kohë: mbeten titrat */if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)).catch(()=>null):null;if(b)this.vb[(l.w?'w_':'v_')+id]=Promise.resolve(b)}
     if(tk!==this.tk[id])return null;if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}q.connect(g);g.connect(o.k?this.kor:this.cab);s.start(0,l.o,l.d+.06);this.vs=s;this.vo[id]={s,g};if(!window.__noraf){const t0=c.currentTime,lat=()=>Math.min(.25,(c.outputLatency||0)+(c.baseLatency||0));let ex=0,pt=performance.now();l.now=()=>{const n=performance.now();if(c.state!='running')ex+=Math.min(.1,(n-pt)/1e3);pt=n;return c.currentTime-t0-lat()+ex}}}return l}
   // zilja e telefonit: dy tinguj që alternojnë shpejt + dridhja; në xhep dëgjohet e mbytur, hap() e nxjerr jashtë
   ring(){this.rg?.ndal();if(!this.c)return{hap(){},ndal(){}};const c=this.c,t0=c.currentTime+.05,o=c.createOscillator(),v=c.createOscillator(),a=c.createGain(),b=c.createGain(),f=c.createBiquadFilter(),g=c.createGain(),hp=c.createBiquadFilter();
