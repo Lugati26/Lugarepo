@@ -199,7 +199,7 @@ export class Actor extends Human{
   ik(i,tgt,w){ // krah me dy kocka
     const s=i?'R_':'L_',U=this.b[s+'UpperArm'],F=this.b[s+'Forearm'],H=this.b[s+'Hand'];const a=U.getWorldPosition(IA),b=F.getWorldPosition(IB),c=H.getWorldPosition(IC);const l1=a.distanceTo(b),l2=b.distanceTo(c);ID.copy(c).lerp(tgt,w).sub(a);const d=cl(ID.length(),.12,(l1+l2)*.985),dir=ID.normalize();
     // boshti i bërrylit: poshtë dhe jashtë
-    this.root.getWorldQuaternion(_q3);IE.set(i?-.55:.55,-.8,-.25).applyQuaternion(_q3);IE.addScaledVector(dir,-IE.dot(dir)).normalize();const ca=cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),sa=Math.sqrt(1-ca*ca);const el=_v3.copy(a).addScaledVector(dir,l1*ca).addScaledVector(IE,l1*sa);
+    this.root.getWorldQuaternion(_q3);(this.pole?IE.copy(this.pole):IE.set(i?-.55:.55,-.8,-.25)).applyQuaternion(_q3);IE.addScaledVector(dir,-IE.dot(dir)).normalize();const ca=cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),sa=Math.sqrt(1-ca*ca);const el=_v3.copy(a).addScaledVector(dir,l1*ca).addScaledVector(IE,l1*sa);
     aim(U,b.sub(a),_v.copy(el).sub(a));U.updateMatrixWorld(true);F.getWorldPosition(IB);H.getWorldPosition(IC);aim(F,IC.sub(IB),_v.copy(a).addScaledVector(dir,d).sub(IB));F.updateMatrixWorld(true);
   }
 }

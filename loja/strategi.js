@@ -39,3 +39,28 @@ export function printTex(){
   for(let y=0;y<5;y++)for(let x=0;x<5;x++){const X=x*204.8+102+R(24,-24),Y=y*204.8+102+R(24,-24),r=R(6.28),s=R(1.25,.95),f=M[(x*2+y*3+(x*y%2))%6],k0=sd;for(const dx of[-N,0,N])for(const dy of[-N,0,N]){if(Math.abs(X+dx-512)>640||Math.abs(Y+dy-512)>640)continue;sd=k0;c.save();c.translate(X+dx,Y+dy);c.rotate(r);c.scale(s,s);f();c.restore()}}
   c.fillStyle='#000';for(let i=0;i<2600;i++)c.fillRect(R(N),R(N),R(8,1),R(2.4,.6)); // si bojë e vjetruar
   const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
+// telefoni në vesh: pajisja ngjitet te koka, dora e gishtat e kapin; i=1 dora e djathtë
+export function telefoni(p,i){
+  const s=i?-1:1,pre=i?'R_':'L_',H=onBone(p,'Head'),P=p.h.parts.find(q=>q.k=='head').g.attributes.position,V=(x,y,z)=>new T.Vector3(x,y,z);
+  let top=-9;for(let j=0;j<P.count;j++)top=Math.max(top,P.getY(j));let ear=V(0,0,0),mx=0;for(let j=0;j<P.count;j++){const y=P.getY(j),x=P.getX(j)*s;if(y<top-.08&&y>top-.17&&x>mx){mx=x;ear.set(P.getX(j),y,P.getZ(j))}}
+  const bw=n=>p.sk.boneInverses[p.bones.indexOf(p.b[n])].clone().invert(),at=n=>V().setFromMatrixPosition(bw(n)),rot=n=>new T.Quaternion().setFromRotationMatrix(bw(n)),bas=(a,b)=>{const y=a.clone().normalize(),x=b.clone().addScaledVector(y,-b.dot(y)).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,V().crossVectors(x,y)))};
+  // telefoni: nga veshi kah goja, pak i hapur nga faqja
+  const g=new T.Group(),ax=V(s*-.10,.86,-.5).normalize(),out=V(s,0,0),c=ear.clone().addScaledVector(ax,-.054).addScaledVector(out,.010);g.position.copy(c);g.quaternion.copy(bas(ax,out));
+  const mk=(w,h,d,r,m)=>{const q=new T.Shape(),a=w/2,b=h/2;q.moveTo(-a+r,-b);q.lineTo(a-r,-b);q.quadraticCurveTo(a,-b,a,-b+r);q.lineTo(a,b-r);q.quadraticCurveTo(a,b,a-r,b);q.lineTo(-a+r,b);q.quadraticCurveTo(-a,b,-a,b-r);q.lineTo(-a,-b+r);q.quadraticCurveTo(-a,-b,-a+r,-b);const e=new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0012,bevelSegments:2,curveSegments:6});e.translate(0,0,-d/2);e.rotateY(Math.PI/2);const x=new T.Mesh(e,m);x.castShadow=true;x.frustumCulled=false;return x};
+  const body=new T.MeshStandardMaterial({color:'#17191d',roughness:.32,metalness:.6}),scr=new T.MeshStandardMaterial({color:'#000',emissive:'#7fa6d8',emissiveIntensity:.9}),gl=new T.MeshStandardMaterial({color:'#05060a',roughness:.08,metalness:.3});p.mats.push(body,scr,gl);
+  g.add(mk(.071,.147,.0065,.010,body));const sc=mk(.065,.140,.0003,.008,scr);sc.position.x=-.0045;g.add(sc);const cam=mk(.026,.030,.0012,.006,body);cam.position.set(.0052,.052,.017);g.add(cam);for(const y of[-.006,.007]){const l=new T.Mesh(new T.CylinderGeometry(.0052,.0052,.0018,16),gl);l.rotation.z=Math.PI/2;l.position.set(.0072,.052+y,.017);g.add(l)}H.add(g);g.visible=false;
+  // dora: pëllëmba kah faqja, gishtat lart e përpara rreth telefonit
+  const hN=pre+'Hand',h0=at(hN),mid=at(pre+'Finger2').sub(h0),acr=at(pre+'Finger1').sub(at(pre+'Finger4')),nrm=V().crossVectors(mid,acr).multiplyScalar(i?1:-1);
+  { // drejtimi i pëllëmbës: ana kah përkulen gishtat
+    const t0=at(pre+'Finger0').sub(h0);if(nrm.dot(t0)<0)nrm.negate()}
+  const f=V(s*-.05,.80,.60).normalize(),want=bas(f,V(-s,0,0)).multiply(bas(mid,nrm).invert()).multiply(rot(hN)),L=mid.length();
+  const wr=c.clone().addScaledVector(out,.034).addScaledVector(f,-L*.86).addScaledVector(ax,-.012);
+  const fg=[];for(let k=0;k<5;k++)for(const q of['','1','2']){const n=pre+'Finger'+k+q;if(p.b[n]){const b=p.b[n],par=b.parent.name;fg.push([b,rot(par).invert().multiply(rot(n)),k,q?+q:0,rot(par).invert()])}}
+  const cur=V().crossVectors(mid,nrm).normalize(),hB=rot('Head').invert(),q1=new T.Quaternion(),q2=new T.Quaternion(),v=V(),W=V(),up=p.update.bind(p);let w=0,on=0,pole=V(s*.45,-1,.45);
+  p.update=(dt,cam)=>{up(dt,cam);w=Math.min(1,Math.max(0,w+(on?dt:-dt)/.8));if(w<=0){g.visible=false;return}const e=w*w*(3-2*w);g.visible=w>.75;
+    const hd=p.b.Head,hh=p.b[hN];hd.updateWorldMatrix(true,true);W.copy(wr).applyMatrix4(H.matrixWorld);p.pole=pole;p.ik(i,W,e);p.pole=null;
+    hd.getWorldQuaternion(q1).multiply(hB).multiply(want);hh.parent.getWorldQuaternion(q2).invert();q2.multiply(q1);hh.quaternion.slerp(q2,e);
+    for(const [b,q0,k,j,pi] of fg){const a=k?[.30,.62,.45][j]+(k-2)*.05:[.12,.2,.25][j];v.copy(cur).applyQuaternion(pi);q1.setFromAxisAngle(v,a).multiply(q0);b.quaternion.slerp(q1,e)}
+    hh.updateMatrixWorld(true)};
+  const d0=p.dispose.bind(p);p.dispose=()=>{if(!p.gone)g.traverse(x=>x.geometry?.dispose());d0()};
+  return v=>{on=v}}

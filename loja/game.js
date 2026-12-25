@@ -1,7 +1,7 @@
 // Rrjedha e lojës
 import {lugati} from './lugati.js';
 import {zekri} from './zekri.js';
-import {strategi,printTex} from './strategi.js';
+import {strategi,printTex,telefoni} from './strategi.js';
 import * as T from 'three';
 import {Actor,getBin,parse,loadAnims,Q,texList,packed,unpack,BASE} from './human.js';
 import {World,THEMES} from './world.js';
@@ -82,10 +82,13 @@ async function strategiVjen(p,e){
 // takimi i dytë, brenda: lifti ngec mes kateve dhe Strategi flet derisa të niset prapë
 async function strategiNeLift(r){
   let q=ins.find(p=>p.id=='strategi');if(!q){q=await human({k:'H',id:'strategi'});chk(r);q.setEnv(W.env0,.9);const o=ins.length>1?ins.shift():null;o?.dispose();const s=ins[0]&&ins[0].root.position.x>0?-1:1;q.root.position.set(s*.6,0,.62);q.root.rotation.y=-s*.75;q.root.visible=true;q.face={...CALM};q.known=q.told=1;q.play('idle',0);ins.push(q)}
-  await Promise.all([S.pre('strategi'),S.pre('djali')]);await sleep(1);W.ride=0;S.loop('lift',0,.3);S.play('boom',{g:.6});S.play('crk1',{g:.5});W.shake=1;W.flick=.5;buzz(80);tip('Lifti ngeci mes kateve.');await sleep(1.1);W.flick=.06;S.loop('room',.05);W.yaw=q.root.position.x>0?-.62:.62;W.tI=6;q.look=null;await sleep(.7);
+  await Promise.all([S.pre('strategi'),S.pre('djali')]);await sleep(1);W.ride=0;S.loop('lift',0,.3);S.play('boom',{g:.6});S.play('crk1',{g:.5});W.shake=1;W.flick=.5;buzz(80);tip('Lifti ngeci mes kateve.');await sleep(1.1);W.flick=.06;S.loop('room',.05);
+  // flet në telefon; lojtari e kthen kokën, e sheh një herë dhe kthehet kah dera
+  const sx=q.root.position.x>0?1:-1,tel=q.tel??=telefoni(q,sx>0?1:0),larg=V(sx*.1,1.45,-1.2);tel(1);q.look=larg;q.face={...CALM,browDown:.3};await sleep(.7);
+  const shiko=t=>{const a=t>4&&t<8.4;W.yaw=a?-sx*.62:0;W.yawK=a?3.2:2.6;W.tI=a?6:15;q.look=t>5.6&&t<7.3?null:larg};
   const src=[],l=await S.say('strategi','biseda2',{g:1.15});src.push(S.vs);await S.say('djali','biseda2',{g:1});src.push(S.vs);
-  if(l){q.say(l);let t=0,n=-1,g=0;try{await until(dt=>{t=l.now?l.now():t+dt;const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Strategi':'Ti',s[3],Math.min(6,s[1]-s[0]+.4));q.play(s[2]?'talk2':'idle',.4);g=t}else if(n>=0&&l.s[n][2]&&t-g>7){g=t;q.play(pick(['talk','talk2','plead']),.6)}return t>=l.d+.1})}catch(x){src.forEach(s=>{try{s?.stop()}catch{}});throw x}}
-  q.play('idle',.5);q.look=V(0,1.6,1.3);W.yaw=0;S.play('crk2',{g:.4});W.shake=.6;W.ride=1;S.loop('lift',.6);S.loop('room',.16);tip('Lifti u nis prapë.',2.5);await sleep(.8)}
+  if(l){q.say(l);let t=0,n=-1,g=0;try{await until(dt=>{t=l.now?l.now():t+dt;shiko(t);const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Strategi':'Ti',s[3],Math.min(6,s[1]-s[0]+.4));q.play(s[2]?'talk2':'idle',.4);g=t}else if(n>=0&&l.s[n][2]&&t-g>7){g=t;q.play(pick(['talk','talk2','plead']),.6)}return t>=l.d+.1})}catch(x){src.forEach(s=>{try{s?.stop()}catch{}});throw x}}
+  tel(0);q.play('idle',.5);q.look=V(0,1.6,1.3);W.yaw=0;W.yawK=0;S.play('crk2',{g:.4});W.shake=.6;W.ride=1;S.loop('lift',.6);S.loop('room',.16);tip('Lifti u nis prapë.',2.5);await sleep(.8)}
 // njeriu hyn dhe zë vend në lift
 async function hyn(p,e){talk(null,pick(['in1','in2']),{gap:0}).catch(()=>{});const side=ins.length&&ins[ins.length-1].root.position.x>0?-1:1,old=ins.find(q=>Math.sign(q.root.position.x)==side);if(old){ins.splice(ins.indexOf(old),1);old.dispose()}
   p.halt=false;p.setEnv(W.env0,.9);await walk(p,side*.14,.1,'walk',1);await walk(p,side*.60,.62,'walk',1,-side*.75);p.play('idle',.4);p.look=V(0,1.6,1.3);cur=null;p.face={...CALM};p.known=1;ins.push(p);G.saved.push(e.id);G.hp=Math.min(100,G.hp+2);G.told=0;hud()}
