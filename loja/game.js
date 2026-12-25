@@ -1,5 +1,5 @@
 // Rrjedha e lojës
-import {gjeli} from './gjeli.js';
+import {lugati} from './lugati.js';
 import {zekri} from './zekri.js';
 import * as T from 'three';
 import {Actor,getBin,parse,loadAnims,Q,texList,packed,unpack,BASE} from './human.js';
@@ -9,7 +9,7 @@ const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a
 const H={puntori:['Besimi'],biznesi:['Arditi'],plaku:['Xha Rexhepi'],plaka:['Nana Hyrë',1],studenti:['Liridoni'],vrapuesja:['Vesa',1],gruaja:['Drita',1],roja:['Agroni'],infermierja:['Sara',1],shefi:['Fatmiri'],mjeku:['Dr. Iliri'],vajza:['Mira',1],blerimi:['Blerimi'],teuta:['Teuta',1],genci:['Genci'],valbona:['Valbona',1],faruku:['Faruku'],linda:['Linda',1],arberi:['Arbëri'],zekri:['Zekri']};
 // shenjat e infeksionit: zbehje, vena, kafshim, sy
 const SIGN={sy:[[.1,.1,0,1],'Sytë i kishte të zbardhur.'],vena:[[.25,1,0,.2],'Venat e zeza i dukeshin në qafë dhe në fytyrë.'],kafsh:[[.2,.25,1,.15],'Kishte një kafshim në qafë.'],lekura:[[1,.3,0,.2],'Lëkura ishte e hirtë, si e vdekur.']};
-const Z={z1:{n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:2,idle:'z_hunch'},z2:{n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:2,low:1,f:1},z3:{n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:3,idle:'z_angry',big:1},z4:{n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:2,idle:'z_creep',f:1},z5:{n:'Gjeli',m:'z3',c:'z_run',r:.82,v:4.6,hits:2,idle:'z_walk',say:3.2}},MD=id=>Z[id]?.m||(id=='zekri'?'genci':id);
+const Z={z1:{n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:2,idle:'z_hunch'},z2:{n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:2,low:1,f:1},z3:{n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:3,idle:'z_angry',big:1},z4:{n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:2,idle:'z_creep',f:1},z5:{n:'Lugati',m:'z3',c:'z_run',r:.82,v:4.6,hits:2,idle:'z_walk',say:3.2}},MD=id=>Z[id]?.m||(id=='zekri'?'genci':id);
 const PLAN='HmHBHmHHmBHHmHBmHHBmHmBH',N0=PLAN.length,NQ=4,TOPIC={who:['q1','q1b'],what:['q2','q2b'],bite:['q3','q3b']};for(const k of['di','ma','ve','fr','sh','ha','du','nu','ps','zh','ku','fy'])TOPIC[k]=['q_'+k];
 // pyetjet: zgjidhen ato që janë bërë më pak, që të mos përsëriten as mes njerëzve, as mes lojërave
 let QH={n:{},p:{},l:[]};try{const q=JSON.parse(localStorage.getItem('lugatiQ'));if(q&&q.n&&q.p&&Array.isArray(q.l))QH=q}catch{}
@@ -33,7 +33,7 @@ async function make(id,o={},r=run){const g=await geo(id);if(r!==run)throw new St
   for(const t of new Set(p.tx)){try{W.r.initTexture(t)}catch{}await new Promise(k=>setTimeout(k,window.__fast?0:12))}p.root.visible=true;try{await W.r.compileAsync(W.s,W.c)}catch{}if(r!==run){p.dispose();throw new Stop}p.root.visible=false;return p}
 const FEAR={browUp:.55,frown:.28,wide:.18,stretch:.12},CALM={browUp:.2,frown:.12},RAGE={jaw:.85,browDown:.9,sneer:.8,upUp:.7,lowDown:.7,stretch:.35,wide:.4},DEADF={jaw:.32,upUp:.3,lowDown:.35,sneer:.35,browDown:.5};
 function human(e){const f=H[e.id][1],k=e.k=='M';let o={f,...(e.id=='zekri'?{tint:'#e6c4ac',cloth:'#4a5a3c'}:{})};if(k){const w=G.i<8?.95:G.i<15?.72:.56,v=[.22,.1,0,.1];for(const s of e.sg)SIGN[s][0].forEach((x,i)=>v[i]=Math.max(v[i],x*w));o={f,inf:v,bp:v[2]>.3?(f?[-.065,1.445,.045,.085]:[-.075,1.515,.05,.09]):[0,0,0,0],blinks:0,twitch:G.i<8?1:.5,breath:0}}return make(MD(e.id),o).then(p=>{p.e=e;if(e.id=='zekri'){p.id='zekri';zekri(p);p.setEnv(null,1)}p.inft=k;p.face=k?{...CALM,...(G.i<8?{jaw:.06}:{})}:{...FEAR};if(!k&&(e.id=='vrapuesja'||e.id=='shefi'))p.pant=1;if(k&&G.i<15)p.tilt=rnd(.08,.2)*(Math.random()<.5?1:-1);return p})}
-function beast(e){return make(MD(e.id),{z:1,cut:1,blinks:0,twitch:.8,f:Z[e.id].f}).then(p=>{p.e=e;p.dead=1;p.face={...DEADF};p.jr=.25;if(Z[e.id].low)p.pm=1.5;if(e.id=='z5'){p.id='z5';gjeli(p);p.setEnv(null,1);p.twitch=.35;p.lookW=1}return p})}
+function beast(e){return make(MD(e.id),{...(e.id=='z5'?{tint:'#8f9a94',cloth:'#4b443b'}:{}),z:1,cut:1,blinks:0,twitch:.8,f:Z[e.id].f}).then(p=>{p.e=e;p.dead=1;p.face={...DEADF};p.jr=.25;if(Z[e.id].low)p.pm=1.5;if(e.id=='z5'){p.id='z5';lugati(p);p.setEnv(null,1);p.twitch=.35;p.lookW=1}return p})}
 const make1=e=>e.k=='B'?beast(e):human(e);
 const face=a=>Math.atan2(Math.sin(a),Math.cos(a));
 async function walk(p,x,z,clip='walk',rate=1,fc,run_){ // ec me shpejtësinë e vërtetë të lëvizjes
@@ -98,15 +98,15 @@ async function caller(p,e){
 }
 // i infektuari kthehet në zombi para syve
 async function turnZ(p,quick){if(p.dead)return;p.dead=1;p.sp=null;p.tilt=0;p.halt=true;S.var('ro',3,{k:p.root.position.z<-.1,g:1.1});p.twitch=3;p.fcS=9;p.face={...RAGE};p.jr=.15;p.play('z_angry',.2,1.6);let t=0;const d=quick?.35:.8;const u=p.inf.uTurn;W.flick=.4;W.shake=.4;await until(dt=>{t+=dt;u.value=cl(t/d,0,1);return t>=d});p.halt=false}
-// Gjeli: vjen ngadalë nga larg sa flet, pastaj vrapon
-async function gjelAttack(p,e){
+// Lugati: vjen ngadalë nga larg sa flet, pastaj vrapon
+async function lugatAttack(p,e){
   const b=Z.z5,P=p.root.position;let shut=0;P.set(0,0,-9.2);p.root.rotation.y=0;p.root.visible=true;p.look=null;p.lookW=1;p.face={jaw:.05,browDown:.6,wide:.3};p.play('z_idle',0,.8);p.root.updateMatrixWorld();W.flick=.08;W.hallT=.9;await S.pre('z5');await doors(0);
-  act.shut=()=>{if(shut)return;shut=1;btn([]);S.play('close',{g:.6})};btn(['shut']);tip('Gjeli! Mbylle derën para se ta kryejë fjalën!');
+  act.shut=()=>{if(shut)return;shut=1;btn([]);S.play('close',{g:.6})};btn(['shut']);tip('Lugati! Mbylle derën para se ta kryejë fjalën!');
   const l=await S.say('z5','hi',{k:1,g:1.5});if(l)p.say(l);p.play(b.idle,.3,1);const d=l?l.d:b.say;let t=0,sd=0;await until(dt=>{t+=dt;P.z+=.85*dt;sd+=.85*dt;if(sd>.6){sd=0;step(p,.85)}if(shut)W.door=Math.min(1,W.door+dt/.9);return t>=d});
   btn([]);S.loop('dread',.30,1);W.flick=.45;await assault(p,b.v,b.hits,b.n,!shut,!!shut);S.loop('dread',0,2)
 }
 async function attack(p,e){
-  if(e.id=='z5')return gjelAttack(p,e);
+  if(e.id=='z5')return lugatAttack(p,e);
   const b=Z[e.id],P=p.root.position;let shut=0;P.set(b.low?.1:rnd(-.3,.3),0,b.low?-7.4:-9.2);p.root.rotation.y=0;p.root.visible=true;p.look=null;p.lookW=.8;p.play(b.idle||b.c,0,b.low?1.4:1);p.root.updateMatrixWorld();S.loop('dread',.30,1);S.var('gr',4,{k:1,g:.9});await doors(0);act.shut=()=>shut=1;btn(['shut']);if(G.i<8)tip('Zombi! MBYLLE DERËN!');else talk(null,'z1').catch(()=>{});
   const w=rnd(1.1,2.4);let t=0;await until(dt=>{t+=dt;if(Math.random()<dt*.6)S.var('gr',7,{k:1,g:.7});return t>w||shut});btn([]);await assault(p,b.v,b.hits,b.n,!shut);S.loop('dread',0,2)
 }

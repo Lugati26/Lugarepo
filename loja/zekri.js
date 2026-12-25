@@ -1,6 +1,6 @@
 // Zekri: mustaqet
 import * as T from 'three';
-import {onBone} from './gjeli.js';
+import {onBone} from './lugati.js';
 export function zekri(p){
   const P=p.h.parts.find(q=>q.k=='head').g.attributes.position,geos=[],H=onBone(p,'Head');let nose=-9,ny=0;
   for(let i=0;i<P.count;i++)if(Math.abs(P.getX(i))<.02){if(P.getZ(i)>nose&&P.getY(i)>1.4){nose=P.getZ(i);ny=P.getY(i)}}
