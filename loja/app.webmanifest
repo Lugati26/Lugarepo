@@ -1,0 +1,40 @@
+{
+ "id": "./",
+ "name": "Lugati",
+ "short_name": "Lugati",
+ "description": "Lojë horror 3D në shqip: zbrit 24 kate me liftin e fundit.",
+ "lang": "sq",
+ "start_url": "./",
+ "scope": "../",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#050403",
+ "theme_color": "#050403",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "ikona/192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikona/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikona/m512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
