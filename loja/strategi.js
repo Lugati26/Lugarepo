@@ -63,4 +63,4 @@ export function telefoni(p,i){
     for(const [b,q0,k,j,pi] of fg){const a=k?[.30,.62,.45][j]+(k-2)*.05:[.12,.2,.25][j];v.copy(cur).applyQuaternion(pi);q1.setFromAxisAngle(v,a).multiply(q0);b.quaternion.slerp(q1,e)}
     hh.updateMatrixWorld(true)};
   const d0=p.dispose.bind(p);p.dispose=()=>{if(!p.gone)g.traverse(x=>x.geometry?.dispose());d0()};
-  return v=>{on=v}}
+  return (v,s)=>{on=v;if(s)w=v}}

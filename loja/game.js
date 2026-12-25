@@ -64,37 +64,38 @@ async function intro(){ // sheh veten në pasqyrë
 // klipi i Zekrit me dy zëra; lifti zbret një kat dhe dera s'hapet derisa të kryhet: i pari është lojtari, i dyti Zekri; goja i lëviz vetëm kur flet ai
 async function zekriRide(q){const r=run,l=await S.say(q.id,'ride',{g:1.35});if(r!==run||!l)return;q.say(l);let t=0,n=-1;await until(dt=>{t=l.now?l.now():t+dt;const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Zekri':'Ti',s[3],s[1]-s[0]+.5);q.play(s[2]&&s[1]-s[0]>.5?'talk2':'idle',.3)}return t>=l.d+.15})}
 async function zekriFlet(r){const q=ins[ins.length-1];q.told=G.told=1;W.ride=1;W.gap=0;S.loop('lift',.22);S.loop('room',.05);S.muffle(1);await sleep(.1);W.yaw=q.root.position.x>0?-.62:.62;W.tI=6;await sleep(.4);q.look=null;await zekriRide(q);S.loop('lift',.6);S.loop('room',.16);q.play('idle',.5);W.yaw=0;await sleep(.5)}
-// Strategi: vjen ngadalë nëpër korridor sa bisedon me lojtarin; goja i lëviz vetëm në pjesët e veta
+// Strategi: vjen ngadalë duke folur në telefon; lojtari vetëm e lë brenda ose e mbyll derën
 const S2=13; // kati 11: takimi i dytë
 async function strategiVjen(p,e){
-  const r=run,P=p.root.position,z0=-8.6,z1=-.9;P.set(.1,0,z0);p.root.rotation.y=0;p.root.visible=true;p.known=1;p.look=null;p.lookW=1;p.face={...CALM};p.play('idle',0);p.root.updateMatrixWorld();await Promise.all([S.pre('strategi'),S.pre('djali')]);await doors(0);S.loop('room',.05);
-  let c=null;act.let=()=>c='let';act.shut=()=>c='shut';act.ask=null;$('let').disabled=true;btn(['let','shut']);
-  const ky=e.s2?'biseda2':'biseda',src=[];const l=await S.say('strategi',ky,{k:1,g:1.5});src.push(S.vs);await S.say('djali',ky,{g:1});src.push(S.vs);if(r!==run||!l){src.forEach(x=>{try{x?.stop()}catch{}});chk(r);return}
-  p.say(l);const me_=l.s.filter(s=>!s[2]&&s[1]-s[0]>.4),free=l.d-me_.reduce((a,s)=>a+s[1]-s[0],0)-.6,v=Math.max((z1-z0)/free,e.s2?.55:0);let t=0,n=-1,go=null,sd=0;
-  const off=()=>src.forEach(x=>{try{x?.stop()}catch{}});
-  try{await until(dt=>{t=l.now?l.now():t+dt;const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Strategi':'Ti',s[3],s[1]-s[0]+.4)}
-    const listen=me_.some(s=>t>=s[0]-.05&&t<s[1]),w=!listen&&P.z<z1;if(w!==go){go=w;p.play(w?'walk':P.z>=z1?'talk2':'idle',.4,w?v/1.012:1)}if(w){P.z=Math.min(z1,P.z+v*dt);P.x*=1-dt*.15;sd+=v*dt;if(sd>.62){sd=0;step(p,v)}}return t>=l.d||c=='shut'})}catch(x){off();throw x}
-  if(c=='shut'){off();p.sp=null}else{near=1;W.zoom=1;W.tI=22;$('let').disabled=false;p.play('nerv',.5);let w=0;await until(dt=>(w+=dt)>25||c)}
+  const r=run,P=p.root.position,z0=-8.6,z1=-.9,afar=V(.75,1.2,2.4);P.set(.1,0,z0);p.root.rotation.y=0;p.root.visible=true;p.known=1;p.look=afar;p.lookW=1;p.face={...CALM,browDown:.3};p.play('idle',0);p.tel=telefoni(p,1);p.tel(1,1);p.root.updateMatrixWorld();await S.pre('strategi');await doors(0);S.loop('room',.05);
+  let c=null;act.let=()=>c='let';act.shut=()=>c='shut';act.ask=null;$('let').disabled=false;btn(['let','shut']);
+  const l=await S.say('strategi',e.s2?'biseda2':'biseda',{k:1,g:1.5}),src=S.vs,off=()=>{try{src?.stop()}catch{}};if(r!==run||!l){off();chk(r);return}
+  p.say(l);let t=0,n=-1,fund=0;
+  // biseda në telefon vazhdon vetë, edhe kur ai hyn në lift
+  const zeri=until(dt=>{if(fund)return 1;t=l.now?l.now():t+dt;const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub('Strategi',s[3],Math.min(6,s[1]-s[0]+.4))}return t>=l.d}).then(()=>{fund=1;p.tel(0)});zeri.catch(off);
+  const v=Math.max((z1-z0)/(l.d-.6),e.s2?.55:0);let go=null,sd=0,w=0;
+  await until(dt=>{const q=c=='let'?1.05:v,m=P.z<z1;if(go!==(m?q:0)){go=m?q:0;p.play(m?'walk':'talk2',.4,m?q/1.012:1)}if(m){P.z=Math.min(z1,P.z+q*dt);P.x*=1-dt*.15;sd+=q*dt;if(sd>.62){sd=0;step(p,q)}}else if(!near){near=1;W.zoom=1;W.tI=22}
+    if(fund&&!m&&p.look){p.look=null;p.play('nerv',.5)}if(fund&&!m)w+=dt;return c=='shut'||c=='let'&&!m||w>25});
   near=0;btn([]);W.zoom=0;S.loop('room',.16);
-  if(c=='let'){await hyn(p,e);await doors(1);S.muffle(1);S.loop('lift',.6);p.told=1;if(e.s2)G.lost=Math.max(0,G.lost-1);return}
-  p.halt=true;p.play('idle',.4);p.face={browUp:1,frown:.6};await doors(1,1);S.muffle(1);if(!e.s2)G.lost++;tip(e.s2?'Prapë e le jashtë Strategin.':'Strategi ishte njeri. E humbe.');await sleep(.4);S.var('hu',5,{k:1});S.var('ro',3,{k:1,g:.7});p.root.visible=false;await sleep(1.5)
+  if(c=='let'){await hyn(p,e);p.told=1;if(!fund)p.look=V(0,1.45,-1.2);await doors(1);S.muffle(1);if(!fund){W.tI=15;S.loop('lift',.22);await zeri;p.look=V(0,1.6,1.3)}S.loop('lift',.6);if(e.s2)G.lost=Math.max(0,G.lost-1);return}
+  fund=1;off();p.sp=null;p.halt=true;p.look=null;p.play('idle',.4);p.face={browUp:1,frown:.6};await doors(1,1);S.muffle(1);if(!e.s2)G.lost++;tip(e.s2?'Prapë e le jashtë Strategin.':'Strategi ishte njeri. E humbe.');await sleep(.4);S.var('hu',5,{k:1});S.var('ro',3,{k:1,g:.7});p.root.visible=false;await sleep(1.5)
 }
 // takimi i dytë, brenda: lifti ngec mes kateve dhe Strategi flet derisa të niset prapë
 async function strategiNeLift(r){
   let q=ins.find(p=>p.id=='strategi');if(!q){q=await human({k:'H',id:'strategi'});chk(r);q.setEnv(W.env0,.9);const o=ins.length>1?ins.shift():null;o?.dispose();const s=ins[0]&&ins[0].root.position.x>0?-1:1;q.root.position.set(s*.6,0,.62);q.root.rotation.y=-s*.75;q.root.visible=true;q.face={...CALM};q.known=q.told=1;q.play('idle',0);ins.push(q)}
-  await Promise.all([S.pre('strategi'),S.pre('djali')]);await sleep(1);W.ride=0;S.loop('lift',0,.3);S.play('boom',{g:.6});S.play('crk1',{g:.5});W.shake=1;W.flick=.5;buzz(80);tip('Lifti ngeci mes kateve.');await sleep(1.1);W.flick=.06;S.loop('room',.05);
+  await S.pre('strategi');await sleep(1);W.ride=0;S.loop('lift',0,.3);S.play('boom',{g:.6});S.play('crk1',{g:.5});W.shake=1;W.flick=.5;buzz(80);tip('Lifti ngeci mes kateve.');await sleep(1.1);W.flick=.06;S.loop('room',.05);
   // flet në telefon; lojtari e kthen kokën, e sheh një herë dhe kthehet kah dera
   const sx=q.root.position.x>0?1:-1,tel=q.tel??=telefoni(q,sx>0?1:0),larg=V(sx*.1,1.45,-1.2);tel(1);q.look=larg;q.face={...CALM,browDown:.3};await sleep(.7);
-  const shiko=t=>{const a=t>4&&t<8.4;W.yaw=a?-sx*.62:0;W.yawK=a?3.2:2.6;W.tI=a?6:15;q.look=t>5.6&&t<7.3?null:larg};
-  const src=[],l=await S.say('strategi','biseda2',{g:1.15});src.push(S.vs);await S.say('djali','biseda2',{g:1});src.push(S.vs);
-  if(l){q.say(l);let t=0,n=-1,g=0;try{await until(dt=>{t=l.now?l.now():t+dt;shiko(t);const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Strategi':'Ti',s[3],Math.min(6,s[1]-s[0]+.4));q.play(s[2]?'talk2':'idle',.4);g=t}else if(n>=0&&l.s[n][2]&&t-g>7){g=t;q.play(pick(['talk','talk2','plead']),.6)}return t>=l.d+.1})}catch(x){src.forEach(s=>{try{s?.stop()}catch{}});throw x}}
+  const shiko=t=>{const a=t>1.2&&t<5.6;W.yaw=a?-sx*.62:0;W.yawK=a?3.2:2.6;W.tI=a?6:15;q.look=t>2.8&&t<4.5?null:larg};
+  const src=[],l=await S.say('strategi','biseda2',{g:1.15});src.push(S.vs);
+  if(l){q.say(l);let t=0,n=-1,g=0;try{await until(dt=>{t=l.now?l.now():t+dt;shiko(t);const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub('Strategi',s[3],Math.min(6,s[1]-s[0]+.4));q.play('talk2',.4);g=t}else if(t-g>7){g=t;q.play(pick(['talk','talk2','plead']),.6)}return t>=l.d+.1})}catch(x){src.forEach(s=>{try{s?.stop()}catch{}});throw x}}
   tel(0);q.play('idle',.5);q.look=V(0,1.6,1.3);W.yaw=0;W.yawK=0;S.play('crk2',{g:.4});W.shake=.6;W.ride=1;S.loop('lift',.6);S.loop('room',.16);tip('Lifti u nis prapë.',2.5);await sleep(.8)}
 // njeriu hyn dhe zë vend në lift
-async function hyn(p,e){talk(null,pick(['in1','in2']),{gap:0}).catch(()=>{});const side=ins.length&&ins[ins.length-1].root.position.x>0?-1:1,old=ins.find(q=>Math.sign(q.root.position.x)==side);if(old){ins.splice(ins.indexOf(old),1);old.dispose()}
+async function hyn(p,e){if(e.id!='strategi')talk(null,pick(['in1','in2']),{gap:0}).catch(()=>{});const side=ins.length&&ins[ins.length-1].root.position.x>0?-1:1,old=ins.find(q=>Math.sign(q.root.position.x)==side);if(old){ins.splice(ins.indexOf(old),1);old.dispose()}
   p.halt=false;p.setEnv(W.env0,.9);await walk(p,side*.14,.1,'walk',1);await walk(p,side*.60,.62,'walk',1,-side*.75);p.play('idle',.4);p.look=V(0,1.6,1.3);cur=null;p.face={...CALM};p.known=1;ins.push(p);G.saved.push(e.id);G.hp=Math.min(100,G.hp+2);G.told=0;hud()}
 async function stop(r){
   let e=G.deck[G.i];const fl=N0-G.i,dy=G.i==S2&&!G.s2;if(dy&&!G.saved.includes('strategi')){G.s2=1;G.deck=[...G.deck];e=G.deck[G.i]={k:'H',id:'strategi',s2:1}}W.ride=1;W.yaw=0;S.loop('lift',.6);S.muffle(1);W.gap=G.hp<45?(45-G.hp)/45*.045:0;W.tI=15;
-  const k=themeAt(G.i),mk=(async()=>{await W.theme(k);return make1(e)})();mk.catch(()=>{});if(e.id=='strategi'){S.pre('strategi');S.pre('djali')}else if(e.k!='B'){S.pre(e.id);S.pre(e.id,1)}else if(Z[e.id].say)S.pre(e.id);S.pre('ti',1);const nx=G.test?null:G.deck[G.i+1];if(nx){mk.then(()=>geo(MD(nx.id))).then(async g=>{if(nx.id=='strategi'){S.pre('strategi');S.pre('djali')}else if(nx.k!='B'){S.pre(nx.id);S.pre(nx.id,1)}else if(Z[nx.id].say)S.pre(nx.id);for(const u of texList(g,MD(nx.id))){if(r!==run)return;if(!packed(u))await fetch(BASE+u).then(q=>q.blob())}}).catch(()=>{});if(themeAt(G.i+1)!=k)W.corridor(themeAt(G.i+1)).catch(()=>{})}
+  const k=themeAt(G.i),mk=(async()=>{await W.theme(k);return make1(e)})();mk.catch(()=>{});if(e.id=='strategi')S.pre('strategi');else if(e.k!='B'){S.pre(e.id);S.pre(e.id,1)}else if(Z[e.id].say)S.pre(e.id);S.pre('ti',1);const nx=G.test?null:G.deck[G.i+1];if(nx){mk.then(()=>geo(MD(nx.id))).then(async g=>{if(nx.id=='strategi')S.pre('strategi');else if(nx.k!='B'){S.pre(nx.id);S.pre(nx.id,1)}else if(Z[nx.id].say)S.pre(nx.id);for(const u of texList(g,MD(nx.id))){if(r!==run)return;if(!packed(u))await fetch(BASE+u).then(q=>q.blob())}}).catch(()=>{});if(themeAt(G.i+1)!=k)W.corridor(themeAt(G.i+1)).catch(()=>{})}
   if(dy&&!G.s2){G.s2=1;await strategiNeLift(r)}
   else if(ins.length&&ins[ins.length-1].id=='zekri'&&!ins[ins.length-1].told)await zekriFlet(r);
   else if(ins.length&&!G.told&&!ins[ins.length-1].told){const q=ins[ins.length-1];q.told=G.told=1;await sleep(.8);W.yaw=q.root.position.x>0?-.62:.62;W.tI=6;await sleep(.75);q.look=null;await talk(q,'ride',{clip:'talk2',g:1});q.play('idle',.5);
