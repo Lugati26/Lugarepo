@@ -1,6 +1,8 @@
 // Gjeli: lafsha, sqepi, mjekrat dhe puplat që i shtohen një zombi
 import * as T from 'three';
 const V=(x,y,z)=>new T.Vector3(x,y,z),rnd=(a,b)=>a+Math.random()*(b-a);
+// grup në hapësirën e trupit që lëviz me kockën
+export const onBone=(p,n)=>{const b=p.b[n],g=new T.Group();g.matrixAutoUpdate=false;g.matrix.copy(p.sk.boneInverses[p.bones.indexOf(b)]);b.add(g);return g};
 export function gjeli(p){
   const hd=p.h.parts.find(q=>q.k=='head').g.attributes.position,geos=[],mats=[];
   // përmasat e kokës në pozën bazë
@@ -9,8 +11,7 @@ export function gjeli(p){
   const flesh=mat({roughness:.5,side:T.DoubleSide,vertexColors:true}),horn=mat({roughness:.62,side:T.DoubleSide,vertexColors:true}),fe=mat({roughness:.95,side:T.DoubleSide,vertexColors:true});
   // pisllëk, gjak dhe të çara, të ngjyrosura në kulme
   const ns=(x,y,z)=>Math.sin(x*210+Math.sin(z*160)*2)*Math.sin(y*190+x*90)*Math.sin(z*230+y*70),paint=(g,f)=>{const P=g.attributes.position,C=new Float32Array(P.count*3);for(let i=0;i<P.count;i++)C.set(f(P.getX(i),P.getY(i),P.getZ(i)),i*3);g.setAttribute('color',new T.BufferAttribute(C,3));return g},mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,k)));
-  // grupi rri në hapësirën e trupit, por lëviz me kockën
-  const on=n=>{const b=p.b[n],i=p.bones.indexOf(b),g=new T.Group();g.matrixAutoUpdate=false;g.matrix.copy(p.sk.boneInverses[i]);b.add(g);return g};
+  const on=n=>onBone(p,n);
   const add=(g,geo,m)=>{geos.push(geo);const x=new T.Mesh(geo,m);x.castShadow=x.receiveShadow=true;x.frustumCulled=false;g.add(x);return x};
   const H=on('Head'),J=on('MJaw');
   // lafsha: pesë dhëmbë mishi nga balli deri te zverku

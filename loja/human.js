@@ -65,7 +65,7 @@ export function skinShader(m,u){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n#ifdef INFECT\nvarying vec3 vBP;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef INFECT\nvBP=position;\n#endif');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uSkin;uniform vec3 uTint;float skM=0.;vec3 gN0;\n#ifdef INFECT'+INF+'#endif')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uSkin;uniform vec3 uTint,uCloth;float skM=0.;vec3 gN0;\n#ifdef INFECT'+INF+'#endif')
      .replace('#include <normal_fragment_maps>',`gN0=normal;
 #include <normal_fragment_maps>
 #if defined(INFECT)&&defined(IHEAD)&&defined(USE_NORMALMAP_TANGENTSPACE)
@@ -78,7 +78,7 @@ export function skinShader(m,u){
 #endif`)
      .replace('#include <roughnessmap_fragment>',`float roughnessFactor=roughness;
 #ifdef USE_ROUGHNESSMAP
- vec4 orm=texture2D(roughnessMap,vRoughnessMapUv);roughnessFactor*=orm.g;skM=orm.b*uSkin;diffuseColor.rgb*=mix(vec3(1.),uTint,skM);
+ vec4 orm=texture2D(roughnessMap,vRoughnessMapUv);roughnessFactor*=orm.g;skM=orm.b*uSkin;diffuseColor.rgb*=mix(uCloth,uTint,skM);
 #ifdef MHEAD
  if(vMapUv.x<.21&&vMapUv.y>.596){diffuseColor.rgb*=vec3(.42,.34,.33);roughnessFactor=max(roughnessFactor,.62);}
 #endif
@@ -115,7 +115,7 @@ export class Human{
     this.sk=new T.Skeleton(this.bones,M.map(m=>m.clone().invert()));this.mesh={};this.mats=[];this.tx=[];this.mo=Object.fromEntries(h.mn.map((n,i)=>[n,i]));this.w=new Float32Array(h.mn.length);
     const d='t/'+id+'_';this.inf={uInf:{value:new T.Vector4(...(o.inf||[0,0,0,0]))},uTurn:{value:0},uBP:{value:new T.Vector4(...(o.bp||[0,0,0,0]))}};if(o.inf)Object.assign(this.inf,{iA:{value:ctex('t/inf_a.webp')},iB:{value:ctex('t/inf_b.webp',true)},iN:{value:ctex('t/inf_n.webp')}});if(o.inf)this.tx.push(this.inf.iA.value,this.inf.iB.value,this.inf.iN.value);
     for(const p of h.parts){
-      const k=p.k,m=new T.MeshStandardMaterial({envMapIntensity:o.env??.6}),u={uSkin:{value:1},uTint:{value:new T.Color(o.tint||'#fff')},...this.inf};m.defines={STANDARD:'',...(k=='head'?{MHEAD:''}:{}),...(o.inf?{INFECT:'',...(k=='head'?{IHEAD:''}:k=='eye'?{IEYE:''}:{})}:{})};
+      const k=p.k,m=new T.MeshStandardMaterial({envMapIntensity:o.env??.6}),u={uSkin:{value:1},uTint:{value:new T.Color(o.tint||'#fff')},uCloth:{value:new T.Color(k=='body'&&o.cloth||'#fff')},...this.inf};m.defines={STANDARD:'',...(k=='head'?{MHEAD:''}:{}),...(o.inf?{INFECT:'',...(k=='head'?{IHEAD:''}:k=='eye'?{IEYE:''}:{})}:{})};
       if(k=='eye'){m.map=ctex(d+'head.webp',true);m.roughness=.07;m.envMapIntensity=1.4;m.userData.eye=1;if(o.inf)skinShader(m,u)}
       else if(k=='opacity'||k=='glasses'){m.map=ctex(d+k+'.webp',true);m.roughness=.62;m.side=T.DoubleSide;m.alphaTest=.5}
       else{m.map=ctex(d+k+'.webp',true,8);m.normalMap=ctex(d+k+'_n.webp');m.roughnessMap=ctex(d+k+'_r.webp');m.roughness=1;if(o.cut&&k=='head')m.alphaTest=.5;m.normalScale.set(1,-1);skinShader(m,u)}
