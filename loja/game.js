@@ -1,7 +1,7 @@
 // Rrjedha e lojës
 import {lugati} from './lugati.js';
 import {zekri} from './zekri.js';
-import {strategi} from './strategi.js';
+import {strategi,printTex} from './strategi.js';
 import * as T from 'three';
 import {Actor,getBin,parse,loadAnims,Q,texList,packed,unpack,BASE} from './human.js';
 import {World,THEMES} from './world.js';
@@ -33,7 +33,7 @@ const geo=id=>{let g=geoC.get(id);if(!g){g=getBin('m/'+id+'.txt').then(parse);g.
 async function make(id,o={},r=run){const g=await geo(id);if(r!==run)throw new Stop;const p=new Actor(g,id,o);p.id=id;p.root.userData.act=1;p.root.visible=false;p.root.position.set(0,0,-30);W.s.add(p.root);p.setEnv(null,1);await Promise.race([p.ready(),new Promise(k=>setTimeout(k,12000))]);if(r!==run){p.dispose();throw new Stop}
   for(const t of new Set(p.tx)){try{W.r.initTexture(t)}catch{}await new Promise(k=>setTimeout(k,window.__fast?0:12))}p.root.visible=true;try{await W.r.compileAsync(W.s,W.c)}catch{}if(r!==run){p.dispose();throw new Stop}p.root.visible=false;return p}
 const FEAR={browUp:.55,frown:.28,wide:.18,stretch:.12},CALM={browUp:.2,frown:.12},RAGE={jaw:.85,browDown:.9,sneer:.8,upUp:.7,lowDown:.7,stretch:.35,wide:.4},DEADF={jaw:.32,upUp:.3,lowDown:.35,sneer:.35,browDown:.5};
-function human(e){const f=H[e.id][1],k=e.k=='M';let o={f,...({zekri:{tint:'#e6c4ac',cloth:'#4a5a3c'},strategi:{tint:'#d9b79c',cloth:'#33333a'}}[e.id]||{})};if(k){const w=G.i<8?.95:G.i<15?.72:.56,v=[.22,.1,0,.1];for(const s of e.sg)SIGN[s][0].forEach((x,i)=>v[i]=Math.max(v[i],x*w));o={f,inf:v,bp:v[2]>.3?(f?[-.065,1.445,.045,.085]:[-.075,1.515,.05,.09]):[0,0,0,0],blinks:0,twitch:G.i<8?1:.5,breath:0}}return make(MD(e.id),o).then(p=>{p.e=e;const own={zekri,strategi}[e.id];if(own){p.id=e.id;own(p);p.setEnv(null,1)}p.inft=k;p.face=k?{...CALM,...(G.i<8?{jaw:.06}:{})}:{...FEAR};if(!k&&(e.id=='vrapuesja'||e.id=='shefi'))p.pant=1;if(k&&G.i<15)p.tilt=rnd(.08,.2)*(Math.random()<.5?1:-1);return p})}
+function human(e){const f=H[e.id][1],k=e.k=='M';let o={f,...({zekri:{tint:'#e6c4ac',cloth:'#4a5a3c'},strategi:{tint:'#d9b79c',cloth:'#1d1d22'}}[e.id]||{})};if(e.id=='strategi')o.print=printTex();if(k){const w=G.i<8?.95:G.i<15?.72:.56,v=[.22,.1,0,.1];for(const s of e.sg)SIGN[s][0].forEach((x,i)=>v[i]=Math.max(v[i],x*w));o={f,inf:v,bp:v[2]>.3?(f?[-.065,1.445,.045,.085]:[-.075,1.515,.05,.09]):[0,0,0,0],blinks:0,twitch:G.i<8?1:.5,breath:0}}return make(MD(e.id),o).then(p=>{p.e=e;const own={zekri,strategi}[e.id];if(own){p.id=e.id;p.print=o.print;own(p);p.setEnv(null,1)}p.inft=k;p.face=k?{...CALM,...(G.i<8?{jaw:.06}:{})}:{...FEAR};if(!k&&(e.id=='vrapuesja'||e.id=='shefi'))p.pant=1;if(k&&G.i<15)p.tilt=rnd(.08,.2)*(Math.random()<.5?1:-1);return p})}
 function beast(e){return make(MD(e.id),{...(e.id=='z5'?{tint:'#8f9a94',cloth:'#4b443b'}:{}),z:1,cut:1,blinks:0,twitch:.8,f:Z[e.id].f}).then(p=>{p.e=e;p.dead=1;p.face={...DEADF};p.jr=.25;if(Z[e.id].low)p.pm=1.5;if(e.id=='z5'){p.id='z5';lugati(p);p.setEnv(null,1);p.twitch=.35;p.lookW=1}return p})}
 const make1=e=>e.k=='B'?beast(e):human(e);
 const face=a=>Math.atan2(Math.sin(a),Math.cos(a));
