@@ -169,7 +169,7 @@ export class Actor extends Human{
     if(this.twitch){this.twT-=dt;if(this.twT<0){this.twT=rnd(.5,3.4)/this.twitch;this.tw=1;this.ta=rnd(-1,1);this.tb=rnd(-.5,1)}this.tw*=Math.exp(-dt*7);const q=this.tw*Math.sin(this.t*46)*.5+this.tw*.7;this.rotW(B.Neck,Z,q*.26*this.ta);this.rotW(B.Head,Y,q*.2*this.tb);this.rotW(B.R_Clavicle,Z,q*.12)}
     if(this.tilt)this.rotW(B.Head,Z,this.tilt);
     // vështrimi
-    const tg=this.look||cam;let ty=0,tp=0;if(tg&&this.lookW){B.Head.getWorldPosition(_v2);this.root.getWorldQuaternion(_q2);_v3.copy(tg).sub(_v2).applyQuaternion(_q2.invert());ty=Math.atan2(_v3.x,_v3.z);tp=Math.atan2(_v3.y-.09,Math.hypot(_v3.x,_v3.z));if(Math.abs(ty)>1.9)ty=0;
+    const tg=this.eyeOn||this.look||cam;let ty=0,tp=0;if(tg&&this.lookW){B.Head.getWorldPosition(_v2);this.root.getWorldQuaternion(_q2);_v3.copy(tg).sub(_v2).applyQuaternion(_q2.invert());ty=Math.atan2(_v3.x,_v3.z);tp=Math.atan2(_v3.y-.09,Math.hypot(_v3.x,_v3.z));if(Math.abs(ty)>1.9)ty=0;
       // drejtimi i kokës nga klipi
       B.Head.getWorldQuaternion(_q);_v.set(0,0,1).applyQuaternion(_q3.copy(this.b.Head.userData.w0).invert()).applyQuaternion(_q).applyQuaternion(_q2);const hy=Math.atan2(_v.x,_v.z),hp=Math.asin(cl(_v.y,-1,1));this.hy=hy;this.hp=hp;
       const dy=cl(ty-hy,-1.05,1.05)*this.lookW,dp=cl(tp-hp,-(this.pm||.6),this.pm||.6)*this.lookW,s=1-Math.exp(-dt*(this.lookS||5));this.yaw+=(dy*.82-this.yaw)*s;this.pit+=(dp*.7-this.pit)*s;}
@@ -199,7 +199,7 @@ export class Actor extends Human{
   ik(i,tgt,w){ // krah me dy kocka
     const s=i?'R_':'L_',U=this.b[s+'UpperArm'],F=this.b[s+'Forearm'],H=this.b[s+'Hand'];const a=U.getWorldPosition(IA),b=F.getWorldPosition(IB),c=H.getWorldPosition(IC);const l1=a.distanceTo(b),l2=b.distanceTo(c);ID.copy(c).lerp(tgt,w).sub(a);const d=cl(ID.length(),.12,(l1+l2)*.985),dir=ID.normalize();
     // boshti i bërrylit: poshtë dhe jashtë
-    this.root.getWorldQuaternion(_q3);(this.pole?IE.copy(this.pole):IE.set(i?-.55:.55,-.8,-.25)).applyQuaternion(_q3);IE.addScaledVector(dir,-IE.dot(dir)).normalize();const ca=cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),sa=Math.sqrt(1-ca*ca);const el=_v3.copy(a).addScaledVector(dir,l1*ca).addScaledVector(IE,l1*sa);
+    this.root.getWorldQuaternion(_q3);IE.set(i?-.55:.55,-.8,-.25).applyQuaternion(_q3);IE.addScaledVector(dir,-IE.dot(dir)).normalize();const ca=cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),sa=Math.sqrt(1-ca*ca);const el=_v3.copy(a).addScaledVector(dir,l1*ca).addScaledVector(IE,l1*sa);
     aim(U,b.sub(a),_v.copy(el).sub(a));U.updateMatrixWorld(true);F.getWorldPosition(IB);H.getWorldPosition(IC);aim(F,IC.sub(IB),_v.copy(a).addScaledVector(dir,d).sub(IB));F.updateMatrixWorld(true);
   }
 }

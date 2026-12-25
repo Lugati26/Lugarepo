@@ -1,7 +1,8 @@
 // Rrjedha e lojës
 import {lugati} from './lugati.js';
 import {zekri} from './zekri.js';
-import {strategi,printTex,telefoni} from './strategi.js';
+import {strategi,printTex} from './strategi.js';
+import {telefoni} from './telefoni.js';
 import * as T from 'three';
 import {Actor,getBin,parse,loadAnims,Q,texList,packed,unpack,U} from './human.js';
 import {World,THEMES} from './world.js';
@@ -72,7 +73,7 @@ async function strategiVjen(p,e){
   const l=await S.say('strategi',e.s2?'biseda2':'biseda',{k:1,g:1.5}),src=S.vs,off=()=>{try{src?.stop()}catch{}};if(r!==run||!l){off();chk(r);return}
   p.say(l);let t=0,n=-1,fund=0;
   // biseda në telefon vazhdon vetë, edhe kur ai hyn në lift
-  const zeri=until(dt=>{if(fund)return 1;t=l.now?l.now():t+dt;const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Strategi':'Në telefon',s[3],Math.min(6,s[1]-s[0]+.4))}return t>=l.d}).then(()=>{fund=1;p.tel(0)});zeri.catch(off);
+  const zeri=until(dt=>{if(fund)return 1;t=l.now?l.now():t+dt;const i=l.s.findLastIndex(s=>t>=s[0]-.03);if(i>n){n=i;const s=l.s[i];sub(s[2]?'Strategi':'Në telefon',s[3],Math.min(6,s[1]-s[0]+.4))}return t>=l.d}).then(()=>{fund=1;if(c!='shut')p.tel(0)});zeri.catch(off);
   const v=Math.max((z1-z0)/(l.d-.6),e.s2?.55:0);let go=null,sd=0,w=0;
   await until(dt=>{const q=c=='let'?1.05:v,m=P.z<z1;if(go!==(m?q:0)){go=m?q:0;p.play(m?'walk':'talk2',.4,m?q/1.012:1)}if(m){P.z=Math.min(z1,P.z+q*dt);P.x*=1-dt*.15;sd+=q*dt;if(sd>.62){sd=0;step(p,q)}}else if(!near){near=1;W.zoom=1;W.tI=22}
     if(fund&&!m&&p.look){p.look=null;p.play('nerv',.5)}if(fund&&!m)w+=dt;return c=='shut'||c=='let'&&!m||w>25});
