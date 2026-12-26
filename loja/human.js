@@ -146,7 +146,7 @@ export class Human{
       else{m.map=ctex(d+k+'.webp',true,8,o.v);m.normalMap=ctex(d+k+'_n.webp',false,4,o.v);m.roughnessMap=ctex(d+k+'_r.webp',false,4,o.v);m.roughness=1;if(o.cut&&k=='head')m.alphaTest=.5;m.normalScale.set(1,-1);skinShader(m,u)}
       for(const q of['map','normalMap','roughnessMap'])if(m[q])this.tx.push(m[q]);m.userData.u=u;const x=new T.SkinnedMesh(p.g,m);x.frustumCulled=false;x.bind(this.sk,new T.Matrix4());x.castShadow=x.receiveShadow=true;if(p.m)x.morphTargetInfluences=Array(p.m.length).fill(0);
       this.root.add(x);this.mesh[k]=x;this.mats.push(m);
-      if(k=='opacity'){const m2=m.clone();m2.alphaTest=.02;m2.transparent=true;m2.depthWrite=false;const y=new T.SkinnedMesh(p.g,m2);y.frustumCulled=false;y.bind(this.sk,new T.Matrix4());y.receiveShadow=true;y.renderOrder=2;if(p.m)y.morphTargetInfluences=x.morphTargetInfluences;this.root.add(y);this.mats.push(m2);this.mesh.opacity2=y}
+      if(k=='opacity'){const ud=m.userData;m.userData={};const m2=m.clone();m.userData=ud;m2.alphaTest=.02;m2.transparent=true;m2.depthWrite=false;const y=new T.SkinnedMesh(p.g,m2);y.frustumCulled=false;y.bind(this.sk,new T.Matrix4());y.receiveShadow=true;y.renderOrder=2;if(p.m)y.morphTargetInfluences=x.morphTargetInfluences;this.root.add(y);this.mats.push(m2);this.mesh.opacity2=y}
     }
   }
   morph(){for(const k in this.mesh){const i=this.mesh[k].morphTargetInfluences;if(i)for(let j=0;j<this.w.length;j++)i[j]=this.w[j]}}

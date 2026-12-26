@@ -9,7 +9,7 @@ export const MD=id=>Z[id]?.m||({zekri:'genci',strategi:'arberi',hamiti:'puntori'
 // VEQ: secili ka skenën ose kohën e vet; VET: një skedar zëri, pa pyetje
 export const VEQ=['zekri','strategi','puntori','xhaviti','esati'],ME_TJETRIN=['hamiti'],VET=new Set(['strategi','xhaviti','esati']),N0=24,NP=13;
 // sa kate për çdo lloj: H njeri i shëndoshë (një herë vijnë dy bashkë), F e fsheh kafshimin, M i infektuar, B zombi, D dalje në korridor, J zë prapa derës; dr: kate pa rrymë
-export const NQ={H:10,F:2,M:7,B:5,D:0,J:0,dr:0};
+export const NQ={H:10,F:2,M:5,B:5,D:0,J:2,dr:2};
 export const KRAHET={hamiti:'xhaviti',xhaviti:'hamiti'};
 
 // ---------- rastësia: e zakonshme, ose e njëjtë për krejt lojtarët (loja e ditës)
@@ -39,11 +39,13 @@ export const tekstK=(z,s,ve)=>ve=='nata'?'Njollë e kuqe '+VK[z]+(s||z=='qafa'||
 // ---------- radha e kateve: çdo lojë del ndryshe. a: radha e vjetër, n: sa kate janë kaluar (ato nuk preken), R: rastësia, gj: sa shpesh gënjejnë, M: sa nga secili lloj
 export function radha(a=[],n=0,R=Math.random,gj=.5,M=NQ){
   const met=a.slice(0,n),left=a.slice(n),old=left.filter(e=>e.again),kush=e=>!/[DJ]/.test(e.k),used=new Set([...met,...old].filter(kush).map(e=>e.id)),pool=perziej(Object.keys(H).filter(id=>!VEQ.includes(id)&&!ME_TJETRIN.includes(id)&&!used.has(id)),R);
-  const nr=k=>left.filter(e=>e.k==k&&!e.again&&!VEQ.includes(e.id)).length,mb=k=>left.filter(e=>e.k==k).map(e=>({...e})),sp=a.length?left.filter(e=>VEQ.includes(e.id)&&!e.again).map(e=>e.id):VEQ,Z4=perziej(['z1','z2','z3','z4'],R),nB=M.B-1;
+  const nr=k=>left.filter(e=>e.k==k&&!e.again&&!VEQ.includes(e.id)).length,past=({dr,kl,...e})=>e,mb=k=>left.filter(e=>e.k==k).map(past),sp=a.length?left.filter(e=>VEQ.includes(e.id)&&!e.again).map(e=>e.id):VEQ,Z4=perziej(['z1','z2','z3','z4'],R),nB=M.B-1;
   const h=a.length?nr('H'):M.H-VEQ.length,f=a.length?nr('F'):M.F,m=a.length?nr('M'):M.M;
+  // zërat prapa derës: zakonisht njëri i vërtetë e tjetri i rremë, me radhë të rastit
+  const t0=R()*2|0;
   const E=[...pool.splice(0,h).map(id=>({k:'H',id})),...pool.splice(0,f).map(id=>({k:'F',id})),...pool.splice(0,m).map(id=>({k:'M',id})),
-    ...(a.length?mb('B').filter(e=>!e.again):['z5',...Z4.slice(0,nB)].map(id=>({k:'B',id}))),...(a.length?mb('D'):Array.from({length:M.D},(_,i)=>({k:'D',id:'dalja',z:Z4[(nB+i)%4]}))),...(a.length?mb('J'):Array.from({length:M.J},()=>({k:'J',id:'z7',t:R()<.62?2:1}))),
-    ...old.map(e=>({...e})),...sp.map(id=>({k:'H',id,...(id=='strategi'?{s2:R()<.5?1:0}:{})}))];
+    ...(a.length?mb('B').filter(e=>!e.again):['z5',...Z4.slice(0,nB)].map(id=>({k:'B',id}))),...(a.length?mb('D'):Array.from({length:M.D},(_,i)=>({k:'D',id:'dalja',z:Z4[(nB+i)%4]}))),...(a.length?mb('J'):Array.from({length:M.J},(_,i)=>({k:'J',id:'z7',t:(i+t0)%2+1}))),
+    ...old.map(past),...sp.map(id=>({k:'H',id,...(id=='strategi'?{s2:R()<.5?1:0}:{})}))];
   // kati i parë një njeri i zakonshëm; Strategi me kohë që lifti të ngecë pas tij; Besimi kur dera ka nevojë; kush e fsheh kafshimin me kohë që të ndryshojë; pa tri të njëjta rresht
   const prish=c=>{let g=0;const vd={D:[],F:[],J:[]};c.forEach((e,j)=>{const i=n+j,p=c[j-1]||(j==0?met[n-1]:null),q=c[j-2]||(j==1?met[n-1]:met[n-2]);vd[e.k]?.push(i);
     if(p&&p.k==e.k&&/[BDFJ]/.test(e.k))g+=3;if(p&&q&&p.k==e.k&&q.k==e.k)g++;if(p&&/[BDJ]/.test(e.k)&&/[BDJ]/.test(p.k)&&(q&&/[BDJ]/.test(q.k)||/[DJ]/.test(e.k+p.k)&&e.k!=p.k&&e.k+p.k!='BD'))g++;
@@ -55,9 +57,9 @@ export function radha(a=[],n=0,R=Math.random,gj=.5,M=NQ){
   // krejt çka ndikon në vendim caktohet këtu, që loja e ditës të jetë e njëjtë për të gjithë
   d.forEach((e,j)=>{const i=n+j;if(e.k=='M'){if(!e.again)e.sg=perziej(Object.keys(SIGN),R).slice(0,i<10||R()<.5?2:1);e.gj=i>11&&R()<gj?1:0}if(e.k=='F'&&!e.vk){e.vk=nje(FSHEH[e.id],R);e.an=R()<.5?1:0}if(e.k=='H'&&NJOLLA[e.id]&&e.nj==null){e.nj=e.id=='puntori'||R()<.72?1:0;e.an=R()<.5?1:0}});
   // katet pa rrymë: njëri nga mesi, tjetri kah fundi
-  if(!a.length&&M.dr){let L=[];const A=perziej(d.map((e,i)=>i).filter(i=>i>4&&i<N0-1&&/[HBM]/.test(d[i].k)&&!VEQ.includes(d[i].id)&&d[i].id!='z5'),R);for(const kr of[6,3,0]){L=[];for(const i of A)if(L.length<M.dr&&L.every(x=>Math.abs(x-i)>kr))L.push(i);if(L.length==M.dr)break}for(const i of L)d[i].dr=1}
+  const sa=(k,m)=>a.length?left.filter(e=>e[k]).length:m,ndr=sa('dr',M.dr),nkl=sa('kl',M.F?2:0);if(ndr){let L=[];const A=perziej(d.map((e,i)=>i).filter(i=>i+n>4&&i+n<N0-1&&/[HBM]/.test(d[i].k)&&!VEQ.includes(d[i].id)&&d[i].id!='z5'),R);for(const kr of[6,3,0]){L=[];for(const i of A)if(L.length<ndr&&L.every(x=>Math.abs(x-i)>kr))L.push(i);if(L.length==ndr)break}for(const i of L)d[i].dr=1}
   // edhe të shëndoshët kolliten nganjëherë (kl 1: vetëm dëgjohet, 2: pyetet menjëherë), që kolla të mos jetë gjithmonë shenjë
-  if(!a.length&&M.F){const A=perziej([...Array(16).keys()],R).map(x=>x+6),x=A[0],y=A.find(y=>Math.abs(y-x)>5)??A[1];for(const i of[x,y])d[i].kl=R()<.5?1:2}
+  if(nkl){const A=perziej([...Array(16).keys()],R).map(x=>x+6-n).filter(x=>x>=0&&x<d.length),x=A[0],y=nkl>1?A.find(y=>Math.abs(y-x)>5)??A[1]:null;for(const i of[x,y])if(d[i])d[i].kl=R()<.5?1:2}
   const q=[...met,...d];return q.length==N0?q:a}
 
 // ---------- memoria e telefonit

@@ -33,13 +33,13 @@ export function drita(L){
     // fillon kontrolli i një personi; dal: sa larg është nga lojtari
     nis(x,dal=2.28){p=x;k={};gj={};t=tk=zb=0;sh=0;W.insD=dal;box.classList.add('on');$('drt').textContent='';for(const e of PJ){e.style.opacity='';e.classList.remove('kq')}},
     ndal(){p=null;sh=0;W.insp=0;box.classList.remove('on')},
-    shtyp(x){sh=x&&p?1:0;if(sh&&L.G.bat<=0&&!zb){zb=1;tip('Bateria u zbraz. Shikoje pa dritë.',3)}},
+    shtyp(x){sh=x&&p?1:0;if(sh&&W.terr&&!W.torchOn)L.TR.drita(1);if(sh&&L.G.bat<=0&&!zb){zb=1;tip('Bateria u zbraz. Shikoje pa dritë.',3)}},
     // gjendja e baterisë dhe ndihmës së parë te këndi
     fresko(){const G=L.G,b=Math.ceil(G.bat??100);if(b!=bv){bv=b;$('btt').textContent=b+'%';$('btn').style.width=Math.max(0,b)+'%';$('bt').classList.toggle('low',b<25);$('bt').setAttribute('aria-label','Bateria '+b+'%')}if((G.kuti||0)!=kv){kv=G.kuti||0;$('kt').hidden=!kv;$('ktn').textContent=kv}},
-    hap(dt){const G=L.G;if(!G.on)return;const on=sh&&p&&!p.gone&&G.bat>0;W.insp=on?1:0;
+    hap(dt){const G=L.G;if(!G.on)return;if(W.terr&&W.torchOn&&G.bat>0){G.bat=Math.max(0,G.bat-dt*.75*L.ve().bat*(L.ka('studenti')?.5:1));if(!G.bat)tip('Bateria u zbraz.',3)}const on=sh&&p&&!p.gone&&G.bat>0;W.insp=on?1:0;
       if(on){G.bat=Math.max(0,G.bat-dt*1.2*L.ve().bat*(L.ka('studenti')?.5:1));if(!G.bat){sh=0;S.play('click',{g:.6});tip('Bateria u zbraz.',3)}}
       // bateria e zbrazët: drita e zakonshme mbetet e dobët dhe dridhet
-      dr+=((G.bat>0?1:.42+.18*Math.sin(W.t*9)*Math.sin(W.t*3.1))-dr)*Math.min(1,dt*6);W.batK=dr;D.fresko();if(!on||(W.insK||0)<.6)return;
+      dr+=((G.bat>0?1:(.42+.18*Math.sin(W.t*9)*Math.sin(W.t*3.1))*(W.terr?.55:1))-dr)*Math.min(1,dt*6);W.batK=dr;D.fresko();if(!on||(W.insK||0)<.6)return;
       o.copy(W.torch.position);d.copy(W.torch.target.position).sub(o).normalize();
       for(const n in PT){let m=9,a=null;for(const b of PT[n]){p.b[b].getWorldPosition(q);if(n=='koke')q.y+=.09;m=Math.min(m,kend(q));if(a)m=Math.min(m,kend(q2.copy(a).lerp(q,.5)));a=(a||V()).copy(q)}if(m<(n=='koke'?.075:.09)&&(k[n]||0)<1){k[n]=Math.min(1,(k[n]||0)+dt/.32);const e=PJ.find(e=>e.dataset.p==n);if(e&&!e.classList.contains('kq'))e.style.opacity=.16+.7*k[n]}
         if(n=='koke'&&p.e.k=='M'&&G.ve=='lehte'){tk=m<.075?tk+dt:0;const s=p.e.sg.find(s=>s!='kafsh');if(tk>.9&&s&&!gj.koke){gj.koke=1;gjeti('koke',SIGN[s][2])}}}
