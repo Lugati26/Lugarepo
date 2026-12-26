@@ -20,7 +20,7 @@ export function njolla(p,z,an,ng){
 // opsionet e figurës sipas katit: F e fsheh kafshimin, H mund ta ketë një njollë të pafajshme
 export const mkOps=e=>e.k=='F'?{mk:1,inf:[0,0,1,0]}:e.nj&&NJOLLA[e.id]?{mk:1}:null;
 export const mkVendos=(p,e)=>{if(e.k=='F')njolla(p,e.vk,e.an,e.sh?'fashe':'gjak');else if(e.nj&&NJOLLA[e.id])njolla(p,NJOLLA[e.id][0],e.an,NJOLLA[e.id][1]);else if(e.k=='M'&&e.sg.includes('kafsh'))njolla(p,'qafa',0)};
-export const mkTeksti=(e,ve)=>e.k=='F'?e.sh?'Plaga është e pastruar':tekstK(e.vk,e.id,ve):e.k=='M'?SIGN.kafsh[2]:NJOLLA[e.id][2];
+export const mkTeksti=(e,ve)=>e.k=='F'?e.sh?'Plaga është e pastruar':tekstK(e.vk,ve):e.k=='M'?SIGN.kafsh[2]:NJOLLA[e.id][2];
 export const mkKu=e=>e.k=='F'?VK[e.vk]:e.k=='M'?VK.qafa:VK[NJOLLA[e.id][0]];
 
 export function drita(L){

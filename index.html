@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lugati — lojë horror në shfletues</title>
+<title>LUGATI — lojë horror në shfletues</title>
 <meta name="description" content="Lifti i fundit po zbret nga kati 24. Në çdo kat dikush pret. Lojë horror 3D në shqip, luhet falas në shfletues.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lugati26.github.io/Lugarepo/">
 <meta property="og:locale" content="sq_AL">
-<meta property="og:title" content="Lugati">
+<meta property="og:title" content="LUGATI">
 <meta property="og:description" content="Disa janë kafshuar tashmë. Kë do ta lësh brenda?">
-<meta property="og:image" content="https://lugati26.github.io/Lugarepo/img/lidhja.jpg">
+<meta property="og:image" content="https://lugati26.github.io/Lugarepo/img/lidhja.jpg?2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050403">
@@ -59,6 +59,7 @@ figcaption{display:grid;gap:6px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;align-items:baseline}
 dt{font:400 28px/1 VT323,"Courier New",monospace;color:var(--hi)}
 .end{display:grid;gap:22px;justify-items:start}
+.end p{max-width:62ch}
 footer{margin-top:clamp(64px,10vw,112px);padding:24px 0 max(32px,env(safe-area-inset-bottom));background:#0d1510;color:var(--mut);font-size:15px}
 @media(max-width:760px){.hap,.dy{grid-template-columns:minmax(0,1fr)}.hap{gap:40px}.end .go,.kam .go{width:100%}.tv{font-size:22px}}
 @media(min-aspect-ratio:1/1){.kam::after{background:linear-gradient(#0000 55%,#070b09b3 86%,var(--bg)),linear-gradient(90deg,#070b09cc,#070b0966 34%,#0000 58%),repeating-linear-gradient(#0000 0 2px,#0004 2px 3px)}.kam img{object-position:60% 35%}.kati{left:auto;right:20px}.ora{left:max(20px,50vw - 560px);right:auto;text-align:left}h1{font-size:clamp(96px,15.5vw,250px)}}
@@ -83,26 +84,37 @@ footer{margin-top:clamp(64px,10vw,112px);padding:24px 0 max(32px,env(safe-area-i
   <section>
     <h2>Si luhet</h2>
     <div class="hap">
-      <figure><img src="img/shiko.webp" width="720" height="1034" loading="lazy" alt="Një burrë i ndriçuar me dritë dore: sytë i ka të zbardhur dhe në qafë ka një kafshim"><figcaption><h3>Shikoje</h3><p>Drejtoje dritën te sytë, qafa dhe lëkura. Pyete kush është, çka ndodhi dhe a e kanë kafshuar.</p></figcaption></figure>
-      <figure><img src="img/vendos.webp" width="720" height="1034" loading="lazy" alt="Një grua e moshuar para liftit, me butonat Lëre brenda dhe Mbylle derën"><figcaption><h3>Vendos</h3><p>Njeriun e shëndoshë lëre brenda. Të infektuarit mbylle derën. Mos vono: errësira nuk pret.</p></figcaption></figure>
-      <figure><img src="img/dera.webp" width="720" height="1034" loading="lazy" alt="Një zombi e ka kapur derën e liftit; dy njerëzit brenda e shtyjnë bashkë me ty"><figcaption><h3>Mbaje derën</h3><p>Po u vonove, e kapin me duar: shtype shpejt ose mbaje shtypur. Ata që i ke futur brenda e shtyjnë bashkë me ty.</p></figcaption></figure>
+      <figure><img src="img/shiko.webp" width="720" height="1034" loading="lazy" alt="Një burrë i ndriçuar me dritë dore: sytë i ka të zbardhur dhe në qafë ka një kafshim"><figcaption><h3>Shikoje</h3><p>Drejtoje dritën te sytë, qafa dhe lëkura, dhe pyete çka ndodhi. Disa e fshehin kafshimin: mbaje shtypur mbi trup dhe kërkoje.</p></figcaption></figure>
+      <figure><img src="img/vendos.webp" width="720" height="1034" loading="lazy" alt="Një grua e moshuar para liftit, me butonat Lëre brenda dhe Mbylle derën"><figcaption><h3>Vendos</h3><p>Njeriun e shëndoshë lëre brenda, të infektuarit mbylle derën. Vendet në lift janë pak, dhe secili ka aftësinë e vet.</p></figcaption></figure>
+      <figure><img src="img/dera.webp" width="720" height="1034" loading="lazy" alt="Një zombi e ka kapur derën gjysmë të hapur; roja dhe një grua e shtyjnë bashkë me ty"><figcaption><h3>Mbaje derën</h3><p>Po u vonove, e kapin me duar: shtype shpejt ose mbaje shtypur. Ata që i ke futur brenda e shtyjnë bashkë me ty.</p></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Rrugës poshtë</h2>
+    <div class="hap">
+      <figure><img src="img/kolla.webp" width="720" height="1034" loading="lazy" alt="Një grua në lift, me butonat Ndihma e parë, Lëre dhe Nxirre në katin tjetër"><figcaption><h3>Dikush kollitet</h3><p>Ndonjëri në lift mund të jetë i kafshuar. Kontrolloje, shëroje ose nxirre para se të kthehet në zombi.</p></figcaption></figure>
+      <figure><img src="img/zeri.webp" width="720" height="1034" loading="lazy" alt="Dera e mbyllur dhe kartela e Blerimit: Jam Blerimi, shef, taksisti. Hape!"><figcaption><h3>Zëri prapa derës</h3><p>Ta thotë emrin dhe të lutet ta hapësh. Mund të jetë vërtet ai. Mund të jetë krijesa që ia ka marrë zërin.</p></figcaption></figure>
+      <figure><img src="img/korridori.webp" width="720" height="1034" loading="lazy" alt="Drita e dorës mbi një kuti të gjelbër të ndihmës së parë në dysheme me gjak"><figcaption><h3>Dalja në korridor</h3><p>Bateria, ndihma e parë dhe veglat janë jashtë. Merri dhe kthehu para se të arrijnë zombitë.</p></figcaption></figure>
     </div>
   </section>
 
   <section class="dy">
     <div>
       <h2>Në telefon</h2>
-      <p>Rrëshqit gishtin për ta drejtuar dritën. Krejt tjerat janë me butona.</p>
-      <p>Mund ta shtosh edhe si aplikacion: në menynë e lojës shtype “Në telefon” dhe loja hapet në krejt ekranin.</p>
-      <p>Loja ruhet vetë çdo 4 kate. Kur kthehesh, shtype “Vazhdo”.</p>
+      <p>Rrëshqit gishtin për ta drejtuar dritën, mbaje shtypur për ta kontrolluar trupin. Krejt tjerat janë me butona.</p>
+      <p>Mund ta shtosh edhe si aplikacion: në menynë e lojës shtype “Instalo” dhe loja hapet në krejt ekranin.</p>
+      <p>Loja ruhet vetë çdo 4 kate, përveç te “Nata e fundit”. Kur kthehesh, shtype “Vazhdo”.</p>
     </div>
     <div>
       <h2>Në kompjuter</h2>
       <dl>
-        <dt>Miu</dt><dd>Drejton dritën</dd>
+        <dt>Miu</dt><dd>Drejton dritën. Mbaje shtypur për ta kontrolluar trupin.</dd>
         <dt>Q</dt><dd>Pyete</dd>
         <dt>E</dt><dd>Lëre brenda</dd>
         <dt>Space ose F</dt><dd>Mbylle derën, pastaj shtyje</dd>
+        <dt>1 deri 9</dt><dd>Zgjedh njërin nga butonat</dd>
+        <dt>L</dt><dd>Fik ose ndez dritën kur s’ka rrymë</dd>
         <dt>P</dt><dd>Pauzë</dd>
       </dl>
     </div>
@@ -110,8 +122,9 @@ footer{margin-top:clamp(64px,10vw,112px);padding:24px 0 max(32px,env(safe-area-i
 
   <section class="end">
     <h2>A i shpëton të 13 njerëzit?</h2>
+    <p>Janë tri vështirësi dhe 15 funde. Loja e ditës është e njëjtë për krejt lojtarët: luaje një herë dhe dërgoja rezultatin shokëve.</p>
     <a class="go" href="loja/">Nise liftin</a>
-    <p class="mut">Horror me gjak, tinguj të fortë dhe drita që dridhen. Më mirë me kufje. Nisja shkarkon rreth 7 MB; gjatë lojës shkarkohet edhe më shumë.</p>
+    <p class="mut">Horror me gjak, tinguj të fortë dhe drita që dridhen. Më mirë me kufje. Nisja shkarkon rreth 8 MB; gjatë lojës shkarkohet edhe më shumë.</p>
   </section>
 </main>
 
