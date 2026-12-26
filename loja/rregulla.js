@@ -5,11 +5,11 @@ export const KUSH={puntori:'Mirëmbajtësi i dyerve',biznesi:'Punon në zyrën 1
 // shenjat e infeksionit: zbehje, vena, kafshim, sy
 export const SIGN={sy:[[.1,.1,0,1],'Sytë i kishte të zbardhur.','Sytë i ka të zbardhur'],vena:[[.25,1,0,.2],'Venat e zeza i dukeshin në qafë dhe në fytyrë.','Vena të zeza në fytyrë'],kafsh:[[.2,.25,1,.15],'Kishte një kafshim në qafë.','Kafshim në qafë'],lekura:[[1,.3,0,.2],'Lëkura ishte e hirtë, si e vdekur.','Lëkura e hirtë']};
 export const Z={z1:{d:5,n:'Vrapuesi',c:'z_run',r:.66,v:3.7,hits:2,idle:'z_hunch'},z2:{d:4,n:'Zvarranikja',c:'z_crawl',r:3.1,v:2.1,hits:2,low:1,f:1},z3:{d:6,n:'Kasapi',c:'z_walk',r:2.1,v:1.75,hits:3,idle:'z_angry',big:1},z4:{d:5,n:'E zeza e katit',c:'z_run',r:.6,v:3.3,hits:2,idle:'z_creep',f:1},z5:{d:5,n:'Lugati',m:'z3',c:'z_run',r:.82,v:4.6,hits:2,say:3.2},z6:{d:3,n:'Zombi i çalë',m:'z1',c:'z_drag',r:1.35,v:.56,hits:2,idle:'z_drag',vet:1},z7:{d:4,n:'Jehona',m:'z4',c:'z_run',r:.6,v:3.2,hits:2,idle:'z_creep',f:1,vet:1}};
-export const MD=id=>Z[id]?.m||({zekri:'genci',strategi:'arberi',hamiti:'puntori',xhaviti:'plaku',esati:'blerimi'}[id]||id),MS=e=>e.k=='D'?[]:e.id=='xhaviti'?['plaku','puntori']:e.id=='esati'?['blerimi','z1']:[MD(e.id)];
+export const MD=id=>Z[id]?.m||({zekri:'genci',strategi:'arberi',hamiti:'puntori',xhaviti:'plaku',esati:'blerimi'}[id]||id),DYTI={z1:'z2',z2:'z1',z3:'z1',z4:'z2'},MS=e=>e.k=='D'?[MD(e.z),MD(DYTI[e.z])]:e.id=='xhaviti'?['plaku','puntori']:e.id=='esati'?['blerimi','z1']:[MD(e.id)];
 // VEQ: secili ka skenën ose kohën e vet; VET: një skedar zëri, pa pyetje
 export const VEQ=['zekri','strategi','puntori','xhaviti','esati'],ME_TJETRIN=['hamiti'],VET=new Set(['strategi','xhaviti','esati']),N0=24,NP=13;
 // sa kate për çdo lloj: H njeri i shëndoshë (një herë vijnë dy bashkë), F e fsheh kafshimin, M i infektuar, B zombi, D dalje në korridor, J zë prapa derës; dr: kate pa rrymë
-export const NQ={H:10,F:2,M:5,B:5,D:0,J:2,dr:2};
+export const NQ={H:10,F:2,M:4,B:4,D:2,J:2,dr:2};
 export const KRAHET={hamiti:'xhaviti',xhaviti:'hamiti'};
 
 // ---------- rastësia: e zakonshme, ose e njëjtë për krejt lojtarët (loja e ditës)
@@ -44,7 +44,7 @@ export function radha(a=[],n=0,R=Math.random,gj=.5,M=NQ){
   // zërat prapa derës: zakonisht njëri i vërtetë e tjetri i rremë, me radhë të rastit
   const t0=R()*2|0;
   const E=[...pool.splice(0,h).map(id=>({k:'H',id})),...pool.splice(0,f).map(id=>({k:'F',id})),...pool.splice(0,m).map(id=>({k:'M',id})),
-    ...(a.length?mb('B').filter(e=>!e.again):['z5',...Z4.slice(0,nB)].map(id=>({k:'B',id}))),...(a.length?mb('D'):Array.from({length:M.D},(_,i)=>({k:'D',id:'dalja',z:Z4[(nB+i)%4]}))),...(a.length?mb('J'):Array.from({length:M.J},(_,i)=>({k:'J',id:'z7',t:(i+t0)%2+1}))),
+    ...(a.length?mb('B').filter(e=>!e.again):['z5',...Z4.slice(0,nB)].map(id=>({k:'B',id}))),...(a.length?mb('D'):Array.from({length:M.D},(_,i)=>({k:'D',id:'dalja',z:Z4[(nB+i)%4],s:perziej(['bat','kuti','vegla'],R)}))),...(a.length?mb('J'):Array.from({length:M.J},(_,i)=>({k:'J',id:'z7',t:(i+t0)%2+1}))),
     ...old.map(past),...sp.map(id=>({k:'H',id,...(id=='strategi'?{s2:R()<.5?1:0}:{})}))];
   // kati i parë një njeri i zakonshëm; Strategi me kohë që lifti të ngecë pas tij; Besimi kur dera ka nevojë; kush e fsheh kafshimin me kohë që të ndryshojë; pa tri të njëjta rresht
   const prish=c=>{let g=0;const vd={D:[],F:[],J:[]};c.forEach((e,j)=>{const i=n+j,p=c[j-1]||(j==0?met[n-1]:null),q=c[j-2]||(j==1?met[n-1]:met[n-2]);vd[e.k]?.push(i);
