@@ -62,6 +62,11 @@ function sub(g,nOf){
 // Mishi: kanali i kuq përhapet më larg, si te lëkura e vërtetë. Infeksioni: zbehje, vena, kafshim, sy
 const INF=`
 uniform vec4 uInf;uniform float uTurn;uniform vec4 uBP;uniform sampler2D iA,iB,iN;varying vec3 vBP;float iW=0.;
+#ifdef MK
+uniform vec3 uBA,uBB;uniform vec4 uBK;
+#else
+const vec3 uBA=vec3(.085,.006,.005),uBB=vec3(.016,.0022,.002);const vec4 uBK=vec4(0.);
+#endif
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return vn(p)*.5+vn(p*2.1+7.)*.27+vn(p*4.3+3.)*.15+vn(p*9.1)*.08-.5;}
@@ -105,17 +110,17 @@ export function skinShader(m,u){
  vec3 ia=texture2D(iA,vMapUv).rgb;vec4 ib=texture2D(iB,vMapUv);
  c*=1.-skM*ia.g*(.5*uInf.x+.45*uTurn)*vec3(.72,1.,.98);c*=mix(vec3(1.),vec3(.5,.36,.34),skM*ia.b*(.25*uInf.x+.6*uTurn));
  float v=min(1.,ia.r*(uInf.y*1.05+uTurn*.6));c*=mix(vec3(1.),vec3(.13,.12,.25),skM*v*.85);iW=skM*v*.5;
- float bz=step(1.-vMapUv.y,.485)*step(vMapUv.x,.47),al=max(0.,(ib.a-.035)/.965)*mix(uTurn,uInf.z,bz);al=smoothstep(.12,.6,al);c=mix(c,ib.rgb*(1.+n*.4),al*.96);roughnessFactor=mix(roughnessFactor,.27,al);skM*=1.-al;iW=max(iW,al);
+ float bz=step(1.-vMapUv.y,.485)*step(vMapUv.x,.47),al=max(0.,(ib.a-.035)/.965)*mix(uTurn,uInf.z*(1.-uBK.y),bz);al=smoothstep(.12,.6,al);c=mix(c,ib.rgb*(1.+n*.4),al*.96);roughnessFactor=mix(roughnessFactor,.27,al);skM*=1.-al;iW=max(iW,al);
  #endif
  if(uBP.w>0.){vec3 d=vBP-uBP.xyz;
   #ifdef KEMBE
   d.x=abs(vBP.x)-uBP.x;
   #endif
-  d.y*=d.y<0.?.5:1.7;float f=1.-length(d)/uBP.w+n*.75+fb(vBP*vec3(34.,4.,34.))*.5,a=smoothstep(0.,.14,f)*smoothstep(0.,.2,uInf.z);
+  d.y*=mix(d.y<0.?.5:1.7,1.,uBK.z);float l=length(d)/uBP.w,f=1.-l+(n*.75+fb(vBP*vec3(34.,4.,34.))*.5)*(1.-.88*uBK.z),a=smoothstep(0.,.14-.09*uBK.z,f)*smoothstep(0.,.2,uInf.z);c*=mix(vec3(1.),vec3(1.02,.50,.46),skM*uBK.x*smoothstep(2.3,.9,l+n)*.85);
   #ifdef IHEAD
   a*=smoothstep(1.50,1.44,vBP.y);
   #endif
-  c=mix(c,mix(vec3(.085,.006,.005),vec3(.016,.0022,.002),smoothstep(.1,.8,f+n))*(1.+n*.5),a*.95);roughnessFactor=mix(roughnessFactor,.66,a);skM*=1.-a;}
+  c=mix(c,mix(uBA,uBB,smoothstep(.1,.8,f+n*(1.-uBK.z)))*(1.+n*.5*(1.-.7*uBK.z)),a*.95);roughnessFactor=mix(roughnessFactor,.66+.24*uBK.z,a);skM*=1.-a;}
  #ifndef IHEAD
  {float f=uTurn*1.5-1.5+smoothstep(.42,.7,abs(vBP.x))*1.1+n*.9,a=smoothstep(0.,.2,f);c=mix(c,mix(vec3(.085,.006,.005),vec3(.016,.0022,.002),smoothstep(.1,.7,f)),a*.9);roughnessFactor=mix(roughnessFactor,.4,a);}
  #endif
@@ -133,9 +138,9 @@ export class Human{
     this.bones=h.names.map(n=>{const b=new T.Bone();b.name=n;return b});this.b={};
     h.names.forEach((n,i)=>{const b=this.bones[i],p=h.par[i],L=p<0?M[i].clone():M[p].clone().invert().multiply(M[i]);L.decompose(b.position,b.quaternion,b.scale);b.userData.q0=b.quaternion.clone();b.userData.p0=b.position.clone();b.userData.w0=new T.Quaternion().setFromRotationMatrix(M[i]);p<0?this.root.add(b):this.bones[p].add(b);this.b[n]=b});
     this.sk=new T.Skeleton(this.bones,M.map(m=>m.clone().invert()));this.mesh={};this.mats=[];this.tx=[];this.mo=Object.fromEntries(h.mn.map((n,i)=>[n,i]));this.w=new Float32Array(h.mn.length);
-    const d='t/'+id+'_';this.inf={uInf:{value:new T.Vector4(...(o.inf||[0,0,0,0]))},uTurn:{value:0},uBP:{value:new T.Vector4(...(o.bp||[0,0,0,0]))}};const kb=o.kembe;if(o.inf&&!kb)Object.assign(this.inf,{iA:{value:ctex('t/inf_a.webp')},iB:{value:ctex('t/inf_b.webp',true)},iN:{value:ctex('t/inf_n.webp')}});if(o.inf&&!kb)this.tx.push(this.inf.iA.value,this.inf.iB.value,this.inf.iN.value);
+    const d='t/'+id+'_';this.inf={uInf:{value:new T.Vector4(...(o.inf||[0,0,0,0]))},uTurn:{value:0},uBP:{value:new T.Vector4(...(o.bp||[0,0,0,0]))}};const nj=o.mk,kb=o.kembe||nj&&!o.inf;/* njolla pa infeksion: vetëm te trupi */if(nj){if(!o.inf)this.inf.uInf.value.z=1;Object.assign(this.inf,{uBA:{value:new T.Vector3(.085,.006,.005)},uBB:{value:new T.Vector3(.016,.0022,.002)},uBK:{value:new T.Vector4(0,1,0,0)}})}if(o.inf&&!kb)Object.assign(this.inf,{iA:{value:ctex('t/inf_a.webp')},iB:{value:ctex('t/inf_b.webp',true)},iN:{value:ctex('t/inf_n.webp')}});if(o.inf&&!kb)this.tx.push(this.inf.iA.value,this.inf.iB.value,this.inf.iN.value);
     for(const p of h.parts){
-      const k=p.k,m=new T.MeshStandardMaterial({envMapIntensity:o.env??.6}),u={uSkin:{value:1},uTint:{value:new T.Color(o.tint||'#fff')},uCloth:{value:new T.Color(k=='body'&&o.cloth||'#fff')},...this.inf,...(k=='body'&&o.print?{uPr:{value:o.print}}:{})};m.defines={STANDARD:'',...(k=='body'&&o.print?{PRINT:''}:{}),...(k=='head'?{MHEAD:''}:{}),...(kb?k=='body'?{INFECT:'',KEMBE:''}:{}:o.inf?{INFECT:'',...(k=='head'?{IHEAD:''}:k=='eye'?{IEYE:''}:{})}:{})};
+      const k=p.k,m=new T.MeshStandardMaterial({envMapIntensity:o.env??.6}),u={uSkin:{value:1},uTint:{value:new T.Color(o.tint||'#fff')},uCloth:{value:new T.Color(k=='body'&&o.cloth||'#fff')},...this.inf,...(k=='body'&&o.print?{uPr:{value:o.print}}:{})};m.defines={STANDARD:'',...(k=='body'&&o.print?{PRINT:''}:{}),...(k=='head'?{MHEAD:''}:{}),...(nj&&(k=='body'||o.inf)?{MK:''}:{}),...(kb?k=='body'?{INFECT:'',...(o.kembe?{KEMBE:''}:{})}:{}:o.inf?{INFECT:'',...(k=='head'?{IHEAD:''}:k=='eye'?{IEYE:''}:{})}:{})};
       if(k=='eye'){m.map=ctex(d+'head.webp',true,4,o.v);m.roughness=.07;m.envMapIntensity=1.4;m.userData.eye=1;if(o.inf&&!kb)skinShader(m,u)}
       else if(k=='opacity'||k=='glasses'){m.map=ctex(d+k+'.webp',true,4,o.v);m.roughness=.62;m.side=T.DoubleSide;m.alphaTest=.5}
       else{m.map=ctex(d+k+'.webp',true,8,o.v);m.normalMap=ctex(d+k+'_n.webp',false,4,o.v);m.roughnessMap=ctex(d+k+'_r.webp',false,4,o.v);m.roughness=1;if(o.cut&&k=='head')m.alphaTest=.5;m.normalScale.set(1,-1);skinShader(m,u)}
