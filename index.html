@@ -6,52 +6,74 @@
 <title>Lugati — lojë horror në shfletues</title>
 <meta name="description" content="Lifti i fundit po zbret nga kati 24. Në çdo kat dikush pret. Lojë horror 3D në shqip, luhet falas në shfletues.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://lugati26.github.io/Lugarepo/">
+<meta property="og:locale" content="sq_AL">
 <meta property="og:title" content="Lugati">
 <meta property="og:description" content="Disa janë kafshuar tashmë. Kë do ta lësh brenda?">
-<meta property="og:image" content="https://lugati26.github.io/Lugarepo/img/kryesore.jpg">
+<meta property="og:image" content="https://lugati26.github.io/Lugarepo/img/lidhja.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050403">
 <link rel="manifest" href="loja/app.webmanifest">
 <link rel="icon" type="image/png" href="loja/ikona/192.png"><link rel="apple-touch-icon" href="loja/ikona/180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lugati"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700&family=VT323&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#050403;--panel:#14110e;--ink:#ece6d8;--mut:#b3ab9b;--red:#d23420;--amber:#ff8a4a}
+:root{color-scheme:dark;--bg:#070b09;--panel:#17251c;--g:#cfe8d6;--hi:#eafff1;--mut:#9db4a5;--red:#ff5a48}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.5 "Saira Semi Condensed","Arial Narrow",sans-serif}
-img{display:block;max-width:100%;height:auto}
-.w{width:min(1040px,100% - 40px);margin:0 auto}
-h1,h2,h3{font-weight:800;line-height:1;margin:0}
-p{margin:0}
-.hero{position:relative;min-height:92vh;display:flex;align-items:flex-end;background:url(img/kryesore.jpg) center/cover;isolation:isolate}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 25%,#050403e6 74%,var(--bg))}
-.hero .w{padding-bottom:40px;display:grid;gap:16px;justify-items:start}
-h1{font-size:clamp(68px,18vw,150px);text-shadow:0 4px 30px #000}
-.hero p{max-width:42ch;font-size:20px;text-shadow:0 1px 8px #000}
-.go{display:inline-flex;align-items:center;min-height:62px;padding:0 40px;border-radius:7px;color:#fff;text-decoration:none;font-weight:800;font-size:23px;background:linear-gradient(#d8402a,#9c1d0f);box-shadow:inset 0 1px 0 #ffffff55,0 6px 20px #000}
-.go:hover{filter:brightness(1.12)}
-a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body{margin:0;background:var(--bg);color:var(--g);font:500 18px/1.5 "Saira Semi Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+img{display:block;width:100%;height:auto}
+p,h1,h2,h3,figure,dl,dd{margin:0}
+h1,h2,h3,.tv{font-family:VT323,"Courier New",monospace;font-weight:400;color:var(--hi)}
+h2{font-size:clamp(46px,8vw,72px);line-height:.9}
+h3{font-size:36px;line-height:1}
+.w{width:min(1120px,100% - 40px);margin:0 auto}
 .mut{color:var(--mut);font-size:16px}
-section{padding:64px 0 0}
-h2{font-size:clamp(32px,6vw,48px);margin-bottom:24px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:0;margin:0;list-style:none}
-.steps li{background:var(--panel);border-top:3px solid var(--red);padding:20px}
-.steps h3{font-size:24px;margin-bottom:8px}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
-figure{margin:0}
-figure img{border:1px solid #ffffff1f;width:100%}
-figcaption{padding-top:8px;color:var(--mut);font-size:16px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:0;max-width:640px}
-dt{color:var(--amber);font-weight:700}
-dd{margin:0}
-.end{text-align:center;display:grid;justify-items:center;gap:14px}
-footer{margin-top:72px;border-top:1px solid #ffffff1a;padding:24px 0 max(32px,env(safe-area-inset-bottom));color:var(--mut);font-size:15px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:66px;padding:0 44px 3px;background:var(--g);color:#07110b;text-decoration:none;font:400 38px/1 VT323,"Courier New",monospace}
+.go:hover,.go:active{background:#fff}
+a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+
+/* kamera e sigurisë mbush ekranin e parë */
+.kam{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:92vh;min-height:min(100svh,1100px)}
+.kam picture{position:absolute;inset:0;z-index:-3}
+.kam img{height:100%;object-fit:cover;object-position:50% 30%}
+.kam::before{content:"";position:absolute;inset:-70px;z-index:-2;background:var(--nz);opacity:.10;animation:nz .5s steps(1) infinite}
+@keyframes nz{0%{transform:none}20%{transform:translate(31px,-47px)}40%{transform:translate(-53px,22px)}60%{transform:translate(17px,59px)}80%{transform:translate(-38px,-29px)}}
+.kam::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 38%,#070b09d9 72%,var(--bg)),repeating-linear-gradient(#0000 0 2px,#0004 2px 3px)}
+.tv{position:absolute;top:max(14px,env(safe-area-inset-top));font-size:26px;line-height:1.05;white-space:pre-line;text-shadow:1px 1px #000,0 0 6px #000}
+.kati{left:20px}.ora{right:20px;text-align:right}
+.ora i{font-style:normal;color:var(--red)}.ora i::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:50%;background:currentColor;animation:inc 1.6s steps(1) infinite}@keyframes inc{50%{opacity:.15}}
+.kam .w{padding:0 0 max(34px,env(safe-area-inset-bottom));display:grid;gap:14px;justify-items:start}
+h1{font-size:clamp(116px,34vw,240px);line-height:.72;margin:0 0 .11em -4px;text-shadow:4px 0 #ff2d2d80,-4px 0 #26d0ff70}
+.kam p:not(.tv){max-width:44ch;text-shadow:0 1px 6px #000}
+.kam .fj{font-size:20px;line-height:1.4;color:var(--hi)}
+
+section{padding-top:clamp(64px,10vw,112px)}
+.hap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:30px}
+figure{display:grid;gap:10px;align-content:start}
+figure img{background:#0b110d}
+figcaption{display:grid;gap:6px}
+.dy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.dy>div{background:var(--panel);padding:26px 26px 28px;display:grid;gap:16px;align-content:start}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;align-items:baseline}
+dt{font:400 28px/1 VT323,"Courier New",monospace;color:var(--hi)}
+.end{display:grid;gap:22px;justify-items:start}
+footer{margin-top:clamp(64px,10vw,112px);padding:24px 0 max(32px,env(safe-area-inset-bottom));background:#0d1510;color:var(--mut);font-size:15px}
+@media(max-width:760px){.hap,.dy{grid-template-columns:minmax(0,1fr)}.hap{gap:40px}.end .go,.kam .go{width:100%}.tv{font-size:22px}}
+@media(min-aspect-ratio:1/1){.kam::after{background:linear-gradient(#0000 55%,#070b09b3 86%,var(--bg)),linear-gradient(90deg,#070b09cc,#070b0966 34%,#0000 58%),repeating-linear-gradient(#0000 0 2px,#0004 2px 3px)}.kam img{object-position:60% 35%}.kati{left:auto;right:20px}.ora{left:max(20px,50vw - 560px);right:auto;text-align:left}h1{font-size:clamp(96px,15.5vw,250px)}}
+@media(max-height:460px){h1{font-size:104px}.kam .fj{font-size:17px}.kam .w{gap:9px;padding-bottom:16px}.go{min-height:52px;font-size:32px}.kam .mut{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style>
 </head>
 <body>
-<header class="hero">
+<header class="kam">
+  <picture><source media="(min-aspect-ratio:1/1)" srcset="img/hero-w.webp" width="1920" height="1080"><img src="img/hero-t.webp" width="860" height="1560" fetchpriority="high" alt="Pamje nga kamera e sigurisë: gjashtë zombi në korridorin e spitalit e shikojnë kamerën drejt"></picture>
+  <p class="tv kati" aria-hidden="true">Kati 13</p>
+  <p class="tv ora" id="ora" aria-hidden="true"></p>
   <div class="w">
     <h1>Lugati</h1>
-    <p>Lifti i fundit po zbret nga kati 24. Në çdo kat dikush pret. Disa janë kafshuar tashmë, dhe zombitë dinë ta thyejnë derën.</p>
+    <p class="fj">Lifti i fundit po zbret nga kati 24. Në çdo kat dikush pret. Disa janë kafshuar tashmë, dhe zombitë dinë ta thyejnë derën.</p>
     <a class="go" href="loja/">Luaj tani</a>
     <p class="mut">Falas, pa instalim. Në telefon ose kompjuter.</p>
   </div>
@@ -60,38 +82,43 @@ footer{margin-top:72px;border-top:1px solid #ffffff1a;padding:24px 0 max(32px,en
 <main class="w">
   <section>
     <h2>Si luhet</h2>
-    <ol class="steps">
-      <li><h3>Shikoje</h3><p>Drejtoje dritën te sytë, qafa dhe lëkura. Pyete kush është, çka ndodhi dhe a e kanë kafshuar.</p></li>
-      <li><h3>Vendos</h3><p>Njeriun e shëndoshë lëre brenda. Të infektuarit mbylle derën. Mos vono: errësira nuk pret.</p></li>
-      <li><h3>Mbaje derën</h3><p>Po e mbylle me kohë, dera mban vetë. Po u vonove, e kapin me duar: shtype shpejt ose mbaje shtypur.</p></li>
-    </ol>
-  </section>
-
-  <section>
-    <h2>Pamje nga loja</h2>
-    <div class="shots">
-      <figure><img src="img/luaj.jpg" width="1280" height="720" loading="lazy" alt="Butonat Pyete, Lëre brenda dhe Mbylle derën gjatë lojës"><figcaption>Ti vendos kush hyn.</figcaption></figure>
-      <figure><img src="img/krijesa.jpg" width="1280" height="720" loading="lazy" alt="Një zombi i përgjakur në korridorin e spitalit"><figcaption>Disa as nuk mundohen të shtiren.</figcaption></figure>
+    <div class="hap">
+      <figure><img src="img/shiko.webp" width="720" height="1034" loading="lazy" alt="Një burrë i ndriçuar me dritë dore: sytë i ka të zbardhur dhe në qafë ka një kafshim"><figcaption><h3>Shikoje</h3><p>Drejtoje dritën te sytë, qafa dhe lëkura. Pyete kush është, çka ndodhi dhe a e kanë kafshuar.</p></figcaption></figure>
+      <figure><img src="img/vendos.webp" width="720" height="1034" loading="lazy" alt="Një grua e moshuar para liftit, me butonat Lëre brenda dhe Mbylle derën"><figcaption><h3>Vendos</h3><p>Njeriun e shëndoshë lëre brenda. Të infektuarit mbylle derën. Mos vono: errësira nuk pret.</p></figcaption></figure>
+      <figure><img src="img/dera.webp" width="720" height="1034" loading="lazy" alt="Një zombi e ka kapur derën e liftit; dy njerëzit brenda e shtyjnë bashkë me ty"><figcaption><h3>Mbaje derën</h3><p>Po u vonove, e kapin me duar: shtype shpejt ose mbaje shtypur. Ata që i ke futur brenda e shtyjnë bashkë me ty.</p></figcaption></figure>
     </div>
   </section>
 
-  <section>
-    <h2>Kontrollet</h2>
-    <dl>
-      <dt>Drita</dt><dd>Miu, ose rrëshqit gishtin në ekran</dd>
-      <dt>Q</dt><dd>Pyete</dd>
-      <dt>E</dt><dd>Lëre brenda</dd>
-      <dt>Space / F</dt><dd>Mbylle dhe shtyje derën</dd>
-    </dl>
+  <section class="dy">
+    <div>
+      <h2>Në telefon</h2>
+      <p>Rrëshqit gishtin për ta drejtuar dritën. Krejt tjerat janë me butona.</p>
+      <p>Mund ta shtosh edhe si aplikacion: në menynë e lojës shtype “Në telefon” dhe loja hapet në krejt ekranin.</p>
+      <p>Loja ruhet vetë çdo 4 kate. Kur kthehesh, shtype “Vazhdo”.</p>
+    </div>
+    <div>
+      <h2>Në kompjuter</h2>
+      <dl>
+        <dt>Miu</dt><dd>Drejton dritën</dd>
+        <dt>Q</dt><dd>Pyete</dd>
+        <dt>E</dt><dd>Lëre brenda</dd>
+        <dt>Space ose F</dt><dd>Mbylle derën, pastaj shtyje</dd>
+        <dt>P</dt><dd>Pauzë</dd>
+      </dl>
+    </div>
   </section>
 
   <section class="end">
-    <h2>A i shpëton të 13-tit?</h2>
+    <h2>A i shpëton të 13 njerëzit?</h2>
     <a class="go" href="loja/">Nise liftin</a>
-    <p class="mut">Horror me tinguj të fortë dhe drita që dridhen. Më mirë me kufje. Nisja shkarkon rreth 7 MB; gjatë lojës shkarkohet edhe më shumë.</p>
+    <p class="mut">Horror me gjak, tinguj të fortë dhe drita që dridhen. Më mirë me kufje. Nisja shkarkon rreth 7 MB; gjatë lojës shkarkohet edhe më shumë.</p>
   </section>
 </main>
 
 <footer><div class="w">Figurat: Microsoft Rocketbox (MIT). Grafika 3D: three.js (MIT). Burimet e plota janë te butoni “Burimet” në lojë.</div></footer>
+<script>
+{const D=document,z=D.createElement('canvas'),x=z.getContext('2d');z.width=z.height=128;const I=x.createImageData(128,128);for(let i=0;i<I.data.length;i+=4){I.data[i]=I.data[i+1]=I.data[i+2]=Math.random()*200;I.data[i+3]=255}x.putImageData(I,0,0);D.querySelector('.kam').style.setProperty('--nz','url('+z.toDataURL()+')');
+const n=v=>String(v).padStart(2,'0'),ora=()=>{const d=new Date;D.getElementById('ora').innerHTML=n(d.getDate())+'.'+n(d.getMonth()+1)+'.'+d.getFullYear()+'\n'+n(d.getHours())+':'+n(d.getMinutes())+':'+n(d.getSeconds())+'\n<i>Incizim</i>'};ora();setInterval(ora,1000)}
+</script>
 </body>
 </html>
