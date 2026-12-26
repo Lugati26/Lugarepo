@@ -69,8 +69,8 @@ float fb(vec3 p){return vn(p)*.5+vn(p*2.1+7.)*.27+vn(p*4.3+3.)*.15+vn(p*9.1)*.08
 export function skinShader(m,u){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n#if defined(INFECT)||defined(PRINT)\nvarying vec3 vBP;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#if defined(INFECT)||defined(PRINT)\nvBP=position;\n#endif');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uSkin;uniform vec3 uTint,uCloth;float skM=0.;vec3 gN0;\n#ifdef PRINT\nuniform sampler2D uPr;\n#ifndef INFECT\nvarying vec3 vBP;\n#endif\n#endif\n#ifdef INFECT'+INF+'#endif')
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n#if defined(INFECT)||defined(PRINT)\nvarying vec3 vBP;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef MHEAD\n{vec2 q=(uv-vec2(.069,.8125))/vec2(.034,.045);float k=1.-smoothstep(.55,1.05,dot(q,q));transformed.yz-=vec2(.0045,.004)*k;}\n#endif\n#if defined(INFECT)||defined(PRINT)\nvBP=position;\n#endif');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uSkin;uniform vec3 uTint,uCloth;float skM=0.,gM=1.;vec3 gN0;\n#ifdef PRINT\nuniform sampler2D uPr;\n#ifndef INFECT\nvarying vec3 vBP;\n#endif\n#endif\n#ifdef INFECT'+INF+'#endif')
      .replace('#include <normal_fragment_maps>',`gN0=normal;
 #include <normal_fragment_maps>
 #if defined(INFECT)&&defined(IHEAD)&&defined(USE_NORMALMAP_TANGENTSPACE)
@@ -93,7 +93,9 @@ export function skinShader(m,u){
 #endif
  }
 #ifdef MHEAD
- if(vMapUv.x<.21&&vMapUv.y>.596){diffuseColor.rgb*=vec3(.42,.34,.33);roughnessFactor=max(roughnessFactor,.62);}
+ // goja: gjuha rozë, dhëmbët pak të hijezuar, thellësia e errët; shkëlqimi hiqet te lights_physical (gM), se ai e bënte gjuhën të bardhë
+ if(vMapUv.x<.21&&vMapUv.y>.596){vec2 q=(vMapUv-vec2(.069,.8125))/vec2(.034,.045);float tn=1.-smoothstep(.85,1.15,dot(q,q)),wh=smoothstep(.05,.22,diffuseColor.g)*(1.-tn);
+  diffuseColor.rgb*=mix(mix(vec3(.42,.34,.33),vec3(.60,.55,.47),wh),vec3(3.3,2.0,1.8),tn);roughnessFactor=.6;gM=mix(.12,.45,wh);skM*=1.-wh;}
 #endif
 #endif
 #ifdef INFECT
@@ -119,6 +121,7 @@ export function skinShader(m,u){
  #endif
  diffuseColor.rgb=c;}
 #endif`)
+     .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=gM;material.specularF90*=gM;')
      .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );','float dotNL=saturate(dot(geometryNormal,directLight.direction));vec3 nR=normalize(mix(geometryNormal,gN0,.75*skM)),nG=normalize(mix(geometryNormal,gN0,.35*skM));vec3 wr=vec3(.21,.09,.05)*skM;vec3 sN=clamp((vec3(dot(nR,directLight.direction),dot(nG,directLight.direction),dot(geometryNormal,directLight.direction))+wr)/(1.+wr),0.,1.);')
       .replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );','reflectedLight.directDiffuse += sN*directLight.color * BRDF_Lambert( material.diffuseColor );'));
   };
