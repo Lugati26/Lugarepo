@@ -2,19 +2,20 @@
 import * as T from 'three';
 export const BASE=new URL('.',import.meta.url).href,U=u=>{const v=window.VER?.[u];return BASE+u+(v?'?v='+v:'')};
 const texC=new Map();
-// imazhi i një teksture; po u këput interneti provohet edhe tri herë
-export const foto=async(u,n=3)=>{for(let i=0;;i++)try{return await new Promise((ok,no)=>{const m=new Image();m.crossOrigin='anonymous';m.onload=()=>ok(m);m.onerror=()=>no(Error(u));m.src=U(u)})}catch(e){if(i>=n)throw e;await new Promise(k=>setTimeout(k,700*2**i))}};
-export function tex(u,srgb=false,an=4){const k=u+srgb;let t=texC.get(k);if(!t){t=new T.Texture();foto(u).then(i=>{if(Q.low&&i.width>512){const c=document.createElement('canvas');c.width=i.width>>1;c.height=i.height>>1;c.getContext('2d').drawImage(i,0,0,c.width,c.height);i=c}t.image=i;t.needsUpdate=true}).catch(()=>{t.err=1;if(texC.get(k)===t)texC.delete(k)});t.flipY=true;t.anisotropy=an;if(srgb)t.colorSpace=T.SRGBColorSpace;texC.set(k,t);t.uses=0}return t}
+// shkarkim që nuk ngec: po s'erdhi asgjë 20 sekonda ndalet dhe provohet prapë, me pushim gjithnjë më të gjatë. k: text, json, blob, arrayBuffer
+export const marr=async(u,k='text',n=3)=>{for(let i=0;;i++){const a=new AbortController();let t;const rri=()=>{clearTimeout(t);t=setTimeout(()=>a.abort(),2e4)};try{rri();const r=await fetch(U(u),{signal:a.signal});if(!r.ok)throw Error(u+' '+r.status);if(!r.body)return await r[k]();const R=r.body.getReader(),L=[];for(let q;rri(),!(q=await R.read()).done;)L.push(q.value);const b=new Blob(L,{type:r.headers.get('content-type')||''});return k=='blob'?b:k=='json'?JSON.parse(await b.text()):await b[k]()}catch(e){if(i>=n)throw e;await new Promise(o=>setTimeout(o,700*2**i))}finally{clearTimeout(t)}}};
+export const foto=async(u,n)=>{const q=URL.createObjectURL(await marr(u,'blob',n));try{return await new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>no(Error(u));m.src=q})}finally{setTimeout(()=>URL.revokeObjectURL(q),2e4)}};
+export function tex(u,srgb=false,an=4){const k=u+srgb;let t=texC.get(k);if(!t){t=new T.Texture();const merre=()=>foto(u).then(i=>{if(Q.low&&i.width>512){const c=document.createElement('canvas');c.width=i.width>>1;c.height=i.height>>1;c.getContext('2d').drawImage(i,0,0,c.width,c.height);i=c}t.err=0;t.image=i;t.needsUpdate=true}).catch(()=>{t.err=1;if(texC.get(k)===t)texC.delete(k);setTimeout(merre,6e3)});merre();t.flipY=true;t.anisotropy=an;if(srgb)t.colorSpace=T.SRGBColorSpace;texC.set(k,t);t.uses=0}return t}
 export const Q={low:false};const cT=new Map();
 export function ctex(u,srgb=false,an=4){let t=cT.get(u);if(t){t.uses++;return t}t=new T.Texture();t.flipY=false;t.anisotropy=an;t.uses=1;if(srgb)t.colorSpace=T.SRGBColorSpace;cT.set(u,t);t.userData={u};
-  t.ready=(async()=>{let b=PK.get(u);try{if(!b)b=await marr(u,2,'blob');const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(Q.low)o.resizeWidth=/_head\.webp|inf_[ab]/.test(u)?1024:512,o.resizeQuality='high';t.image=await createImageBitmap(b,o)}catch(e){t.image=await new Promise((ok,no)=>{const i=new Image(),q=b&&URL.createObjectURL(b);i.onload=()=>{ok(i);q&&setTimeout(()=>URL.revokeObjectURL(q),2e4)};i.onerror=no;i.src=q||U(u)})}t.needsUpdate=true})();t.ready.catch(()=>{});return t}
+  t.ready=(async()=>{let b=PK.get(u);try{if(!b)b=await marr(u,'blob',2);const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(Q.low)o.resizeWidth=/_head\.webp|inf_[ab]/.test(u)?1024:512,o.resizeQuality='high';t.image=await createImageBitmap(b,o)}catch(e){t.image=await new Promise((ok,no)=>{const i=new Image(),q=b&&URL.createObjectURL(b);i.onload=()=>{ok(i);q&&setTimeout(()=>URL.revokeObjectURL(q),2e4)};i.onerror=no;i.src=q||U(u)})}t.needsUpdate=true})();t.ready.catch(()=>{});
+  // sapo fotoja hyn në kartelën grafike, kopja e saj në memorie nuk duhet më
+  t.onUpdate=()=>{const i=t.image;t.onUpdate=null;if(i?.close){t.image={width:i.width,height:i.height};i.close()}};return t}
 export const texList=(h,id)=>h.parts.flatMap(({k})=>k=='eye'?[]:k=='opacity'||k=='glasses'?[k]:[k,k+'_n',k+'_r']).map(x=>'t/'+id+'_'+x+'.webp');
 export function dropTex(t){if(--t.uses<=0&&t.userData.u){cT.delete(t.userData.u);t.dispose();t.image?.close?.()}}
 // një skedar për person: rreshti i parë gjeometria, pastaj teksturat e tij
 const PK=new Map(),b64=x=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(x);const a=atob(x),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return b};
 export const packed=u=>PK.has(u),unpack=id=>{for(const k of PK.keys())if(k.startsWith('t/'+id+'_'))PK.delete(k)};
-// nëse interneti këputet, provon edhe dy herë para se të dorëzohet
-export const marr=async(u,n=2,k='text')=>{try{const r=await fetch(U(u));if(!r.ok)throw Error(u+' '+r.status);return await r[k]()}catch(e){if(!n)throw e;await new Promise(o=>setTimeout(o,900));return marr(u,n-1,k)}};
 export async function getBin(u){
   const L=(await marr(u)).trim().split('\n');for(let i=1;i<L.length;i++){const k=L[i].indexOf(':');PK.set('t/'+L[i].slice(0,k)+'.webp',new Blob([b64(L[i].slice(k+1))],{type:'image/webp'}));if(i%3==0)await 0}
   return new Response(new Blob([b64(L[0])]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
