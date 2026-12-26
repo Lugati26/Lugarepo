@@ -3,22 +3,22 @@
 import {Z} from './rregulla.js';
 const $=i=>document.getElementById(i);
 export function terri(L){
-  const{W,S,sleep,until,talk,tip,zo,rnd,V,ka,buzz,btn}=L,b=$('dl');let on=0,n=0,ndez=0;
+  const{W,S,sleep,until,talk,tip,zo,rnd,V,ka,buzz,btn}=L,b=$('dl');let on=0,n=0,ndez=0,arb=0;
   const teksti=()=>{b.hidden=!on;b.textContent=W.torchOn?'Fike dritën':'Ndize dritën'};
   const pyetja=()=>S.line('ti','dr2')?.t||'Kush është aty?';
   const TR={
     get on(){return on},
     // sa sekonda ka qenë ndezur drita në këtë kat
-    get ndez(){return ndez},
+    get ndez(){return arb?99:ndez},
     drita(v){if(!on)return;W.torchOn=(v??!W.torchOn)?1:0;S.play('click',{g:.6});teksti()},
     hap(dt){if(on&&W.torchOn)ndez+=dt},
     // rryma ndalet sapo të ndalet lifti
     async ndalet(r){
-      const k=++n,G=L.G;W.flick=.75;S.var('fl',2,{g:1});await sleep(.55);on=1;ndez=0;W.flick=0;W.powerT=0;W.hallT=0;W.terr=1;W.torchOn=0;teksti();S.play('snap',{g:1});S.loop('buzz',0,.1);S.loop('boil',0,.3);S.loop('room',.05,.6);S.loop('dread',.10,2);W.redT=.30;W.shake=.35;buzz(45);
+      const k=++n,G=L.G;W.flick=.75;S.var('fl',2,{g:1});await sleep(.55);on=1;ndez=arb=0;W.flick=0;W.powerT=0;W.hallT=0;W.terr=1;W.torchOn=0;teksti();S.play('snap',{g:1});S.loop('buzz',0,.1);S.loop('boil',0,.3);S.loop('room',.05,.6);S.loop('dread',.10,2);W.redT=.30;W.shake=.35;buzz(45);
       await sleep(.75);W.torchOn=1;S.play('click',{g:.6});teksti();await talk(null,'dr1',{gap:.1});
       if(ka('hamiti')){const q=L.ins.find(p=>p.e.id=='hamiti');S.play('click',{g:.4});W.zj={p:q?V(q.root.position.x*.78,1.22,.22):V(-.42,1.25,.15),k:0};until(dt=>{if(k!==n||!on||!W.zj)return 1;W.zj.k=Math.min(15,W.zj.k+dt*20)}).catch(()=>{});if(!G.kshQ){G.kshQ=1;tip('Qinani e ndezi shkrepsën.',3)}}
       else if(!G.kshT){G.kshT=1;tip('Dëgjo kush po vjen. Drita i nxit zombitë dhe harxhon baterinë.',6)}
-      if(ka('arberi'))sleep(rnd(5,7)).then(()=>{if(k===n&&on)TR.kthe('Arbëri e ktheu rrymën.')}).catch(()=>{})},
+      if(ka('arberi'))sleep(rnd(5,7)).then(()=>{if(k===n&&on){arb=1;TR.kthe('Arbëri e ktheu rrymën.')}}).catch(()=>{})},
     // rryma kthehet: vetë kur mbyllet dera, ose nga Arbëri
     kthe(t){if(!on)return;on=0;n++;W.terr=0;W.zj=null;W.powerT=1;W.hallT=1;W.redT=0;W.flick=.05;W.torchOn=1;teksti();S.var('fl',2,{g:.7});S.loop('buzz',.05);S.loop('room',.16);S.loop('dread',0,1.5);if(t)tip(t,3.5)},
     pastro(){on=0;n++;W.terr=0;teksti()},

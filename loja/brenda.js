@@ -26,12 +26,12 @@ export function brenda(L){
     await kthehu(p,fsh);W.tI=15}
   // ndihma e parë: plaga pastrohet dhe lidhet; te dikush i shëndoshë shkon kot
   async function sheroj(id,p,r){const G=L.G,I=G.inf[id];G.kuti--;L.hud();await talk(null,'nd1',{gap:.1});S.play('sm2',{g:.8});if(!I){await talk(p,'kl',{gap:0});tip('Nuk kishte kafshim. Ndihma e parë shkoi kot.',4);return}
-    if((I.st||0)<3)await talk(p,'rf',{gap:.1});sheruar(id,p);let t=0;const u=p.inf.uInf.value,a=[u.x,u.y,u.w];until(dt=>{t+=dt;const k=1-cl(t/1.6,0,1);u.x=a[0]*k;u.y=a[1]*k;u.w=a[2]*k;return t>1.6}).catch(()=>{});p.twitch=0;p.pant=0;p.face={browUp:.4,smile:.35};await sleep(.5);await talk(p,'fm',{gap:.2});tip(emri(id)+' u shërua.',3.5)}
+    if((I.st||0)<3)await talk(p,'rf',{gap:.1});sheruar(id,p);(G.fal??=[]).push(id);L.arrit('mjeku');let t=0;const u=p.inf.uInf.value,a=[u.x,u.y,u.w];until(dt=>{t+=dt;const k=1-cl(t/1.6,0,1);u.x=a[0]*k;u.y=a[1]*k;u.w=a[2]*k;return t>1.6}).catch(()=>{});p.twitch=0;p.pant=0;p.face={browUp:.4,smile:.35};await sleep(.5);await talk(p,'fm',{gap:.2});tip(emri(id)+' u shërua.',3.5)}
   function sheruar(id,p){const G=L.G,e=L.hyrja(id),I=G.inf[id];delete G.inf[id];e.sh=1;(G.sher??=[]).push(id);G.nx=G.nx.filter(x=>x!=id);if(I)G.h=G.h.slice(0,I.i0)+'1'+G.h.slice(I.i0+1);if(p?.nj)njolla(p,e.vk,e.an,'fashe')}
   // kthehet në zombi: drita fiket dhe del para lojtarit
   async function kthehet(id,r){let p=L.ins.find(q=>q.e.id==id);if(p)L.ins.splice(L.ins.indexOf(p),1),L.dalin.add(p);S.play('fa1',{g:.6});if(!p)p=await L.figura(id,r);pamja(p,3);const x=p.root.position.x;kollitu(id,p).catch(()=>{});await sleep(1.1);W.yaw=x>0?-.55:.55;W.tI=7;await sleep(.9);zo(p,'gz',{g:.9});p.halt=true;p.twitch=3;p.face={jaw:.6,browDown:.8,wide:.4};await sleep(.8);L.D.ndal();
     S.play('snap');W.powerT=0;W.torchOn=0;W.ride=0;S.loop('lift',0,.3);S.loop('buzz',0,.1);W.yaw=0;await sleep(1.0);S.play('hb',{g:1});zo(p,'bz',{k:0,g:1.2});await sleep(1.0);p.dead=1;p.inf.uTurn.value=1;p.reach=[0,0];p.lean=0;p.root.position.set(0,0,.15);p.root.rotation.y=0;L.dalin.delete(p);L.cur=p;
-    await L.kill(p,emri(id)+' e kishte fshehur kafshimin dhe u kthye në lift.','lifti')}
+    await L.kill(p,emri(id)+' e kishte fshehur kafshimin.','lifti')}
   // thirret në çdo zbritje, para katit e
   async function rruga(e,r){const G=L.G,I=G.inf;for(const id in I)if(!ka(id))delete I[id];
     if(G.ndih){const id=G.ndih;G.ndih=null;if(ka(id)&&G.kuti>0){S.pre(id,2);S.pre('ti',2);await sleep(.5);const{p,fsh}=await para(id,r);p.vs=p.root.position.x>0?1:-1;await walk(p,0,.10,'walk',1,0);W.yaw=0;W.tI=9;p.play('idle',.4);await sheroj(id,p,r);await kthehu(p,fsh);W.tI=15;return 1}}

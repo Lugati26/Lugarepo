@@ -44,5 +44,5 @@ export function drita(L){
       for(const n in PT){let m=9,a=null;for(const b of PT[n]){p.b[b].getWorldPosition(q);if(n=='koke')q.y+=.09;m=Math.min(m,kend(q));if(a)m=Math.min(m,kend(q2.copy(a).lerp(q,.5)));a=(a||V()).copy(q)}if(m<(n=='koke'?.075:.09)&&(k[n]||0)<1){k[n]=Math.min(1,(k[n]||0)+dt/.32);const e=PJ.find(e=>e.dataset.p==n);if(e&&!e.classList.contains('kq'))e.style.opacity=.16+.7*k[n]}
         if(n=='koke'&&p.e.k=='M'&&G.ve=='lehte'){tk=m<.075?tk+dt:0;const s=p.e.sg.find(s=>s!='kafsh');if(tk>.9&&s&&!gj.koke){gj.koke=1;gjeti('koke',SIGN[s][2])}}}
       if(p.nj&&!gj.nj){v.copy(p.nj.l).applyMatrix4(p.nj.b.matrixWorld);q.copy(v);t=kend(q)<.08?t+dt:Math.max(0,t-dt);if(t>.4){gj.nj=1;p.e.gjet=1;const j=PJESA[p.nj.z];gjeti(j=='trup'?j:j+(p.nj.an?'R':'L'),mkTeksti(p.e,G.ve))}}}};
-  function gjeti(n,txt){const e=PJ.find(e=>e.dataset.p==n);if(e){e.classList.add('kq');e.style.opacity=1}S.play('hb',{g:1});buzz(35);$('drt').textContent=txt;D.kur?.(p)}
+  function gjeti(n,txt){const e=PJ.find(e=>e.dataset.p==n);if(e){e.classList.add('kq');e.style.opacity=1}S.play('hb',{g:1});buzz(35);$('drt').textContent=txt;if(p.e.k=='F'&&!p.e.sh)L.arrit('syri')}
   return D}

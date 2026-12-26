@@ -36,9 +36,9 @@ export const NJOLLA={puntori:['para','vaj','Njollë e zezë në krah'],plaka:['d
 export const VK={dora:'në dorë',menga:'në mëngë',para:'në krah',krahu:'afër supit',barku:'në brinjë',kofsha:'në kofshë',kerciri:'në kërci',qafa:'në qafë'};
 export const tekstK=(z,s,ve)=>ve=='nata'?'Njollë e kuqe '+VK[z]+(s||z=='qafa'||z=='barku'?'':''):(z=='menga'||z=='barku'||z=='kofsha'?'Gjak ':'Kafshim ')+VK[z];
 
-// ---------- radha e kateve: çdo lojë del ndryshe. a: radha e vjetër, n: sa kate janë kaluar (ato nuk preken), R: rastësia, gj: sa shpesh gënjejnë, M: sa nga secili lloj
-export function radha(a=[],n=0,R=Math.random,gj=.5,M=NQ){
-  const met=a.slice(0,n),left=a.slice(n),old=left.filter(e=>e.again),kush=e=>!/[DJ]/.test(e.k),used=new Set([...met,...old].filter(kush).map(e=>e.id)),pool=perziej(Object.keys(H).filter(id=>!VEQ.includes(id)&&!ME_TJETRIN.includes(id)&&!used.has(id)),R);
+// ---------- radha e kateve: çdo lojë del ndryshe. a: radha e vjetër, n: sa kate janë kaluar (ato nuk preken), R: rastësia, gj: sa shpesh gënjejnë, M: sa nga secili lloj, jo: kush është takuar tashmë (edhe ata që hynë prapa derës, para katit të vet)
+export function radha(a=[],n=0,R=Math.random,gj=.5,M=NQ,jo=[]){
+  const met=a.slice(0,n),left=a.slice(n),old=left.filter(e=>e.again),kush=e=>!/[DJ]/.test(e.k),used=new Set([...met,...old].filter(kush).map(e=>e.id).concat(jo)),pool=perziej(Object.keys(H).filter(id=>!VEQ.includes(id)&&!ME_TJETRIN.includes(id)&&!used.has(id)),R);
   const nr=k=>left.filter(e=>e.k==k&&!e.again&&!VEQ.includes(e.id)).length,past=({dr,kl,...e})=>e,mb=k=>left.filter(e=>e.k==k).map(past),sp=a.length?left.filter(e=>VEQ.includes(e.id)&&!e.again).map(e=>e.id):VEQ,Z4=perziej(['z1','z2','z3','z4'],R),nB=M.B-1;
   const h=a.length?nr('H'):M.H-VEQ.length,f=a.length?nr('F'):M.F,m=a.length?nr('M'):M.M;
   // zërat prapa derës: zakonisht njëri i vërtetë e tjetri i rremë, me radhë të rastit
@@ -69,7 +69,7 @@ export const veshtirsia=v=>{if(v&&VE[v])shkruaj('lugatiV',v);const x=lexo('lugat
 
 // ---------- fundet e lojës: titulli dhe si gjendet (i shihet lojtarit te lista)
 export const FUND={krejt:['Asnjë derë e mbyllur','Shpëtoji krejt të 13 njerëzit.'],mire:['Ia dole','Shpëtoji së paku 8 njerëz.'],humbje:['Ia dole, po me humbje','Dil i gjallë me pak njerëz.'],vetem:['Zbrite vetëm','Dil pa askënd.'],
- pas:['Ata pas derës','Lëri jashtë 5 ose më shumë njerëz të shëndoshë.'],falje:['Gënjeshtra e falur','Shëroje dikë që e ka fshehur kafshimin dhe nxirre jashtë.'],shkallet:['Takimi te dalja','Së paku 3 veta të shpëtojnë nga shkallët.'],infekt:['Infeksioni doli jashtë','Dil bashkë me dikë që është kafshuar.'],
+ pas:['Ata pas derës','Lëri jashtë 5 ose më shumë njerëz të shëndoshë.'],falje:['Gënjeshtra e falur','Shëroje dikë që e ka fshehur kafshimin dhe nxirre jashtë.'],shkallet:['Takimi te dalja','Së paku 5 veta të shpëtojnë nga shkallët.'],infekt:['Infeksioni doli jashtë','Dil bashkë me dikë që është kafshuar.'],
  dera:['Dera u thye','Dera nuk mban më.'],hyri:['Hyri brenda','Zombi hyn para se të mbyllet dera.'],brenda:['E le brenda','Lëre brenda dikë që shihet se është infektuar.'],lifti:['U kthye në lift','Dikush në lift bëhet zombi.'],jehona:['Zëri i rremë','Hapja derën Jehonës.'],korridori:['Nuk u ktheve me kohë','Mbetu jashtë, në korridor.'],terri:['Në terr','Zombi të zë pa rrymë.']};
 // ---------- shenjat që fitohen
 export const SHENJA={jashte:['Askush jashtë','Kryeje lojën pa e lënë jashtë asnjë njeri të shëndoshë.'],dera90:['Dera mbi 90%','Arrije katin zero me derën mbi 90%.'],krejt:['Të trembëdhjetët','Shpëtoji krejt të 13 njerëzit.'],syri:['Syri i mprehtë','Gjeje një kafshim të fshehur me prozhektor.'],mjeku:['Me kohë','Shëroje dikë para se të bëhet zombi.'],kolla:['Kolla e parë','Nxirre dikë të kafshuar nga lifti para se të ndryshojë.'],terr:['Pa dritë','Kaloje një kat pa rrymë me prozhektor të fikur.'],jehona:['Veshi i mirë','Njihe zërin e rremë dhe mos ia hap derën.'],kthimi:['Rasti i dytë','Hapja derën dikujt që e pate lënë jashtë.'],duar:['Duar plot','Merri krejt sendet në një dalje.'],shkallet:['Rruga tjetër','Tre veta të shpëtojnë nga shkallët në një lojë.'],pyetje:['Pa fjalë','Zbrit 8 kate pa bërë asnjë pyetje.'],nata:['Nata e fundit','Dil i gjallë në vështirësinë “Nata e fundit”.'],dite:['Tri ditë rresht','Luaje lojën e ditës tri ditë rresht.'],fundet:['Shumë funde','Shihi 8 funde të ndryshme.']};
@@ -81,6 +81,7 @@ export const fito=k=>{const a=fitimet();if(a[k]||!SHENJA[k])return false;a[k]=Da
 export const sot=(t=Date.now())=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Belgrade',year:'numeric',month:'2-digit',day:'2-digit'}).format(t)}catch{return new Date(t+36e5).toISOString().slice(0,10)}};
 export const data=(d,v)=>{const[y,m,x]=d.split('-');return v?x.replace(/^0/,'')+' '+['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'][m-1]:x+'.'+m+'.'+y};
 export const dita=()=>{const x=lexo('lugatiD',null),d=sot();return x&&x.d==d?x:null};
-export const ruajDiten=o=>{const p=lexo('lugatiD',null),d=sot();if(p&&p.d==d)return p;const dje=sot(Date.now()-864e5),rr=p&&p.d==dje?(p.rr||1)+1:1,q={...o,d,rr};shkruaj('lugatiD',q);return q};
+// numërohet vetëm loja e parë e ditës; rr: sa ditë rresht
+export const ruajDiten=o=>{const p=lexo('lugatiD',null),d=o.d||sot();if(p&&p.d>=d)return p.d==d?p:{...o,rr:1};const dje=new Date(Date.parse(d+'T12:00:00Z')-864e5).toISOString().slice(0,10),rr=p&&p.d==dje?(p.rr||1)+1:1,q={...o,d,rr};shkruaj('lugatiD',q);return q};
 // 24 katet në tri rreshta: vendim i mirë, gabim, kati pa u arritur
 export const rezultati=(q,url)=>{const s=[...q.h].map(c=>c=='1'?'🟩':c=='0'?'🟥':'⬛'),R=[0,8,16].map(i=>s.slice(i,i+8).join('')).join('\n');return'LUGATI, loja e ditës '+data(q.d)+'\n'+(q.w?q.n+' nga '+NP+' të shpëtuar, dera '+q.hp+'%':'U ndala në katin '+q.k)+'\n'+R+'\n'+url};
