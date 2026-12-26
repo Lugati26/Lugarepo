@@ -1,6 +1,7 @@
 // Tingujt: incizime të vërteta + zërat shqip
 import {marr as mer} from './human.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const SI={celiku:'roja'},si=id=>SI[id]||id; // Çeliku flet me zërin e rojës të kaluar nëpër tub metali
 export class Sound{
   constructor(){this.on=true;this.vo={};this.tk={};this.L={};this.V={};this.vb={};this.merr()}
   // fjalët dhe tingujt; po dështoi, thirrja tjetër e provon nga e para
@@ -29,15 +30,21 @@ export class Sound{
   loop(n,v,t=.5,r=1){(this.want??={})[n]=[v,t,r];if(!this.P)return;const c=this.c;let L=this.L[n];if(!L){if(!v)return;const e=this.fx.lp[n],s=c.createBufferSource(),g=c.createGain();s.buffer=this.P;s.loop=true;s.loopStart=e[0];s.loopEnd=e[0]+e[1];g.gain.value=0;s.connect(g).connect(this.am);s.start(0,e[0]+Math.random()*e[1]*.8);L=this.L[n]={s,g}}L.g.gain.setTargetAtTime(v,c.currentTime,t/3);L.s.playbackRate.setTargetAtTime(r,c.currentTime,t/3)}
   hush(){this.cut();for(const n in this.want||{})this.loop(n,0,.4)}
   // w: skedari i dytë i zërit, me pyetjet dhe përgjigjet e shtuara
-  pre(id,w){const n=(w?'w_':'v_')+id;return this.vb[n]||(this.vb[n]=mer('a/'+n+'.mp3','arrayBuffer',2).then(b=>this.c?this.c.decodeAudioData(b):b).catch(()=>{delete this.vb[n];return null}))}
+  pre(id,w){id=si(id);const n=(w?'w_':'v_')+id;return this.vb[n]||(this.vb[n]=mer('a/'+n+'.mp3','arrayBuffer',2).then(b=>this.c?this.c.decodeAudioData(b):b).catch(()=>{delete this.vb[n];return null}))}
   // zëri i dikujt para se të hapet dera; dera nuk pret më shumë se 12 sekonda
   gatit(id){return Promise.race([this.pre(id),new Promise(o=>setTimeout(o,12e3,null))])}
-  line(id,k){const a=this.vj?.[id]?.[k],e=a||this.wj?.[id]?.[k];return e?{o:e[0],d:e[1],v:e[2],t:e[3],s:e[4],a:e[5],w:!a}:null}
+  line(id,k){id=si(id);const a=this.vj?.[id]?.[k],e=a||this.wj?.[id]?.[k];return e?{o:e[0],d:e[1],v:e[2],t:e[3],s:e[4],a:e[5],w:!a}:null}
   // e ndal zërin e dikujt (ose të krejtve) butë, pa krismë
   cut(id){if(!id)this.rg?.ndal();for(const k of id?[id]:Object.keys({...this.vo,...this.tk})){this.tk[k]=(this.tk[k]||0)+1;const v=this.vo[k];delete this.vo[k];if(v&&this.c)try{const t=this.c.currentTime;v.g.gain.setTargetAtTime(0,t,.03);v.s.stop(t+.16)}catch{}}}
   // flet: kthen rreshtin me kohët e buzëve; i njëjti njeri s'flet dy herë njëkohësisht
-  async say(id,k,o={}){this.cut(id);const tk=this.tk[id];await this.merr();const l=this.line(id,k);if(!l)return null;let b=await Promise.race([this.pre(id,l.w),new Promise(o=>setTimeout(o,9000,null))]);/* zëri s'erdhi me kohë: mbeten titrat */if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)).catch(()=>null):null;if(b)this.vb[(l.w?'w_':'v_')+id]=Promise.resolve(b)}
-    if(tk!==this.tk[id])return null;if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}q.connect(g);g.connect(o.k?this.kor:this.cab);s.start(0,l.o,l.d+.06);this.vs=s;this.vo[id]={s,g};if(!window.__noraf){const t0=c.currentTime,lat=()=>Math.min(.25,(c.outputLatency||0)+(c.baseLatency||0));let ex=0,pt=performance.now();l.now=()=>{const n=performance.now();if(c.state!='running')ex+=Math.min(.1,(n-pt)/1e3);pt=n;return c.currentTime-t0-lat()+ex}}}return l}
+  async say(id,k,o={}){this.cut(id);const tk=this.tk[id];await this.merr();const l=this.line(id,k);if(!l)return null;let b=await Promise.race([this.pre(id,l.w),new Promise(o=>setTimeout(o,9000,null))]);/* zëri s'erdhi me kohë: mbeten titrat */if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)).catch(()=>null):null;if(b)this.vb[(l.w?'w_':'v_')+si(id)]=Promise.resolve(b)}
+    if(tk!==this.tk[id])return null;if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}if(SI[id])q=this.tub(s);q.connect(g);g.connect(o.k?this.kor:this.cab);s.start(0,l.o,l.d+.06);this.vs=s;this.vo[id]={s,g};if(!window.__noraf){const t0=c.currentTime,lat=()=>Math.min(.25,(c.outputLatency||0)+(c.baseLatency||0));let ex=0,pt=performance.now();l.now=()=>{const n=performance.now();if(c.state!='running')ex+=Math.min(.1,(n-pt)/1e3);pt=n;return c.currentTime-t0-lat()+ex}}}return l}
+  // zëri nga kazani: modulim i ulët dhe jehonë e shkurtër tubi
+  tub(s){const c=this.c,m=c.createGain(),o=c.createOscillator(),og=c.createGain(),d=c.createDelay(.05),fb=c.createGain(),lp=c.createBiquadFilter(),x=c.createGain();m.gain.value=.75;o.frequency.value=43;og.gain.value=.35;d.delayTime.value=.0085;fb.gain.value=.55;lp.type='lowpass';lp.frequency.value=3200;x.gain.value=.95;o.connect(og).connect(m.gain);s.connect(m);m.connect(lp);m.connect(d);d.connect(fb).connect(d);d.connect(lp);lp.connect(x);o.start();s.addEventListener('ended',()=>{o.stop();setTimeout(()=>x.disconnect(),400)});return x}
+  // çiftja: 0 e shtëna, 1 çekiçi që ngrihet
+  krisje(k,o={}){if(!this.c)return;const c=this.c,t=c.currentTime,to=o.k?this.kor:this.cab,zh=(d,f,q,g,ty='bandpass',t0=t)=>{const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.exp(-i/n*6);const s=c.createBufferSource(),F=c.createBiquadFilter(),G=c.createGain();s.buffer=b;F.type=ty;F.frequency.value=f;F.Q.value=q;G.gain.value=g;s.connect(F).connect(G).connect(to);s.start(t0)};
+    if(k){for(const a of[0,.13]){zh(.035,2600,3,.9,'bandpass',t+a);zh(.05,900,2,.5,'bandpass',t+a+.012)}return}
+    zh(.09,1800,.4,1.5,'highpass');zh(.38,900,.4,2.2,'lowpass');zh(1.3,320,.3,1.1,'lowpass');const s=c.createOscillator(),G=c.createGain();s.frequency.setValueAtTime(130,t);s.frequency.exponentialRampToValueAtTime(34,t+.22);G.gain.setValueAtTime(1.6,t);G.gain.exponentialRampToValueAtTime(.001,t+.42);s.connect(G).connect(to);s.start(t);s.stop(t+.45)}
   // zilja e telefonit: dy tinguj që alternojnë shpejt + dridhja; në xhep dëgjohet e mbytur, hap() e nxjerr jashtë
   ring(){this.rg?.ndal();if(!this.c)return{hap(){},ndal(){}};const c=this.c,t0=c.currentTime+.05,o=c.createOscillator(),v=c.createOscillator(),a=c.createGain(),b=c.createGain(),f=c.createBiquadFilter(),g=c.createGain(),hp=c.createBiquadFilter();
     o.type='square';v.type='sawtooth';v.frequency.value=158;a.gain.value=b.gain.value=0;f.type='lowpass';f.frequency.value=950;f.Q.value=.6;hp.type='highpass';hp.frequency.value=120;g.gain.value=.55;
@@ -46,6 +53,6 @@ export class Sound{
     return this.rg={hap:()=>{if(h)return;h=1;f.frequency.setTargetAtTime(5200,c.currentTime,.12);g.gain.setTargetAtTime(.8,c.currentTime,.12)},ndal:()=>{if(z)return;z=1;this.rg=null;g.gain.setTargetAtTime(0,c.currentTime,.015);o.stop(c.currentTime+.12);v.stop(c.currentTime+.12)}}}
   // zëri që nisi në korridor kalon në lift bashkë me personin, që të mos mbytet kur mbyllet dera
   brenda(id){const v=this.vo[id];if(v&&this.c)try{v.g.disconnect();v.g.connect(this.cab)}catch{}}
-  drop(id){delete this.vb['v_'+id];delete this.vb['w_'+id]}
+  drop(id){id=si(id);delete this.vb['v_'+id];delete this.vb['w_'+id]}
   mute(){this.on=!this.on;if(this.master)this.master.gain.setTargetAtTime(this.on?1:0,this.c.currentTime,.03);return this.on}
 }
