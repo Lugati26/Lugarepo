@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {onBone} from './lugati.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const basis=(x,y)=>{y=y.clone().normalize();x=x.clone().addScaledVector(y,-x.dot(y)).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,V().crossVectors(x,y)))};
+export const basis=(x,y)=>{y=y.clone().normalize();x=x.clone().addScaledVector(y,-x.dot(y)).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,V().crossVectors(x,y)))};
 export const LEN=.082,RC=.0039; // cigarja: gjatësia, rrezja
 const pas=(p,fn)=>{const d0=p.dispose.bind(p);p.dispose=()=>{if(!p.gone)fn();d0()}};
 // ---- kapela: ndjek formën e kokës me flokët; o.lart sa del mbi kokë, o.kthim buza e kthyer, o.strehe streha përpara
@@ -80,10 +80,12 @@ export function duart(p){
 // ---- duart e tjera të lojës: kush e mban derën, zombi që e kap, gishti i Esatit
 const QETE={vetGishtat:1,fg:'qete'},buza=W=>(1-W.shut)*.62+W.gap*(.5+.5*W.shut);
 // të dy pëllëmbët rrafsh në fletën e derës; ndjekin fletën kur mbyllet, kur gropohet e kur dridhet
-export function mbajtja(p,W){const d=p.duar||duart(p),P=d.map(h=>({c:V(),F:V(h.s*.16,1,0).normalize(),N:V(0,0,1),pole:V(h.s*.75,-.75,-.15),g:'pal',fg:'rrafsh',w:V()}));let s=1;P.forEach((k,i)=>k.wp=()=>{const mb=i==(s>0?0:1),e=buza(W),a=Math.max(.25,Math.min(.38,e+.10)),x=s*(mb?a:Math.min(.53,a+.28)),y=(d[i].u0.y-(mb?.13:.05))*p.root.scale.x;return k.w.set(x,y,W.faqja(x,y)+.006)});
+export function mbajtja(p,W){const d=p.duar||duart(p),P=d.map(h=>({c:V(),F:V(h.s*.16,1,0).normalize(),N:V(0,0,1),pole:V(h.s*.75,-.75,-.15),g:'pal',fg:'rrafsh',w:V()}));let s=1,dt=0;const L=[.03*(Math.random()-.5),.03*(Math.random()-.5)]; // secili i vë duart pak ndryshe
+  P.forEach((k,i)=>k.wp=()=>{const mb=i==(s>0?0:1),e=buza(W),a=Math.max(.25,Math.min(.38,e+.10)),x=s*(mb?a:Math.min(.53,a+.28)),y=(d[i].u0.y-(mb?.13:.05)+L[i])*p.root.scale.x,z=W.faqja(x,y)+.006;
+    if(!k.n){k.n=1;return k.w.set(x,y,z)}k.w.y=y;k.w.x+=(x-k.w.x)*(1-Math.exp(-dt*20));k.w.z+=(z-k.w.z)*(1-Math.exp(-dt*(z>k.w.z?70:16)));return k.w});
   // kush pi cigare e lë në gojë sa e mban derën, pastaj e merr prapë në dorë
-  const pr=[],pas=(u,f)=>pr.push([u,f]),C=()=>p.shoket&&p.shoket.B==d&&p.shoket.cig.visible?p.shoket:null;d.para.push(dt=>{for(let i=pr.length;i--;)if((pr[i][0]-=dt)<=0)pr.splice(i,1)[0][1]()});let on=0;
-  return{ngjit(s_,u=.38){s=s_;on=1;const c=C();d[0].shko(P[0],u);if(c){d[1].shko(c.P.goja,.34);pas(.36,()=>{c.nëGojë();on&&d[1].shko(P[1],u)})}else d[1].shko(P[1],u+.07)},
+  const pr=[],pas=(u,f)=>pr.push([u,f]),C=()=>p.shoket&&p.shoket.B==d&&p.shoket.cig.visible?p.shoket:null;d.para.push(t=>{dt=t;for(let i=pr.length;i--;)if((pr[i][0]-=t)<=0)pr.splice(i,1)[0][1]()});let on=0;
+  return{ngjit(s_,u=.38){s=s_;on=1;P[0].n=P[1].n=0;const c=C();d[0].shko(P[0],u);if(c){d[1].shko(c.P.goja,.34);pas(.36,()=>{c.nëGojë();on&&d[1].shko(P[1],u)})}else d[1].shko(P[1],u+.07)},
     lesho(u=.55){on=0;const c=C();d[0].shko(QETE,u);if(c){d[1].shko(c.P.goja,.45);pas(.47,()=>{if(on)return;c.nëDorë();d[1].shko(c.P.lir,.6)})}else d[1].shko(QETE,u)}}}
 // zombi: gishtat rreth buzës së fletëve kur e hap derën, ose një dorë që kërkon nëpër të çarë
 export function kapja(p,W){const d=p.duar||duart(p);let y=1.3,yT=1.3,t=0,on=0;const pr=[],pas=(u,f)=>pr.push([u,f]);

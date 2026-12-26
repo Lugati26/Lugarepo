@@ -168,9 +168,11 @@ export class Actor extends Human{
     this.leg=this.b.L_Calf.position.length()+this.b.L_Foot.position.length();this.blinkT=rnd(1,3);this.bl=0;this.yaw=0;this.pit=0;this.eyeY=0;this.eyeP=0;this.sacT=0;this.sx0=0;this.sy0=0;this.look=null;this.lookW=1;this.face={};this.fc={};this.vis=new Float32Array(14);this.sp=null;this.tw=0;this.twT=rnd(1,4);this.br=rnd(0,6);this.breath=o.breath??1;this.blinks=o.blinks??1;this.twitch=o.twitch||0;this.ta=this.tb=0;this.reach=[0,0];this.rt=[new T.Vector3(),new T.Vector3()];this.jr=0;
   }
   clip(n){return AN.c[n]||AN.c[this.sx+'_'+n]||AN.c['m_'+n]}
-  play(n,fade=.3,rate=1,at){const c=this.clip(n);if(this.gt){const G=this.gt,z=G.L[G.L.length-1];if(G.v>2.4){this.cl=z.c;this.at=(G.ph+z.o)*z.c.dur;this.rr=1}this.gt=null}this.rate=rate;if(c===this.cl)return c;this.ol=this.cl;this.ot=this.at;this.or=this.rr;this.cl=c;this.rr=rate;this.at=at??rnd(0,c.dur);this.fd=this.ol?0:1;this.fs=fade?1/fade:99;return c}
+  // kalimi te lëvizja tjetër; nëse ndërpritet një kalim i mëparshëm, niset nga poza e çastit, pa kërcim
+  nis(){if(this.os=this.fd<1&&this.ua?1:0)(this.sn??=new Float32Array(this.A.length)).set(this.A);this.ol=this.cl;this.ot=this.at;this.or=this.rr}
+  play(n,fade=.3,rate=1,at){const c=this.clip(n);if(this.gt){const G=this.gt,z=G.L[G.L.length-1];if(G.v>2.4){this.cl=z.c;this.at=(G.ph+z.o)*z.c.dur;this.rr=1}this.gt=null}this.rate=rate;if(c===this.cl)return c;this.nis();this.cl=c;this.rr=rate;this.at=at??rnd(0,c.dur);this.fd=this.ol?0:1;this.fs=fade?1/fade:99;return c}
   // nxitim pa prerje: nga ecja e rëndë te vrapi, hapat ndjekin shpejtësinë v (m/s) që këmbët të mos rrëshqasin
-  gait(v){if(!this.gt){const z=this.clip('z_walk');if(this.cl){this.ol=this.cl;this.ot=this.at;this.or=this.rr;this.fd=0;this.fs=1/.55}this.cl=z;this.at=8.68;this.rate=this.rr=0;this.gt={v,ph:0,g:0,S:1,L:shkalla(),C:new Float32Array(this.A.length),D:new Float32Array(this.A.length)}}this.gt.v=v;return this.gt}
+  gait(v){if(!this.gt){const z=this.clip('z_walk');if(this.cl){this.nis();this.fd=0;this.fs=1/.55}this.cl=z;this.at=8.68;this.rate=this.rr=0;this.gt={v,ph:0,g:0,S:1,L:shkalla(),C:new Float32Array(this.A.length),D:new Float32Array(this.A.length)}}this.gt.v=v;return this.gt}
   gaitPose(dt,O){const G=this.gt,{L,C,D}=G,n=this.nb,m=n.length*4,sc=this.root.scale.x*this.leg*100/79.57,v=G.v,vz=this.cl.v*sc;this.at+=dt*Math.min(2.1,v/vz);sample(this.cl,this.at,O);
     let i=0;while(i<L.length-2&&v>L[i+1].c.v*sc)i++;const a=L[i],b=L[i+1],w=cl((v/sc-a.c.v)/(b.c.v-a.c.v),0,1),sa=a.c.v*a.c.dur,sb=b.c.v*b.c.dur,S=(sa+(sb-sa)*w)*sc;
     if(v>vz*2.1&&!G.on){G.on=1;let bd=1e9;for(let k=0;k<32;k++){sample(a.c,(k/32+a.o)*a.c.dur,C);let d=0;for(const j of LG)d+=1-Math.abs(O[j*4]*C[j*4]+O[j*4+1]*C[j*4+1]+O[j*4+2]*C[j*4+2]+O[j*4+3]*C[j*4+3]);if(d<bd){bd=d;G.ph=k/32}}}
@@ -181,11 +183,11 @@ export class Actor extends Human{
   rotW(b,ax,a,w=1){ // rrotullim në hapësirën e personit
     b.parent.getWorldQuaternion(_q);this.root.getWorldQuaternion(_q2);_v.copy(ax).applyQuaternion(_q2).applyQuaternion(_q.invert());b.quaternion.premultiply(_q3.setFromAxisAngle(_v,a*w));b.updateMatrixWorld(true)}
   update(dt,cam){
-    const n=this.nb,O=this.A,P=this.B;this.t+=dt;this.at+=dt*this.rate;this.br+=dt*(this.pant?5.2:1.55);if(!this.cl)this.play('idle');if(this.gt)this.gaitPose(dt,O);else sample(this.cl,this.at,O);
-    if(this.fd<1&&this.ol){this.fd=Math.min(1,this.fd+dt*this.fs);this.ot+=dt*(this.or||1);sample(this.ol,this.ot,P);const w=1-this.fd*this.fd*(3-2*this.fd);for(let i=0;i<n.length;i++)nl2(O,P,i*4,w);for(let i=n.length*4;i<O.length;i++)O[i]+=(P[i]-O[i])*w}
-    for(let i=0;i<n.length;i++)n[i].quaternion.set(O[i*4],O[i*4+1],O[i*4+2],O[i*4+3]);
+    this.ec?.para(dt);const n=this.nb,O=this.A,P=this.B;this.t+=dt;this.at+=dt*this.rate;this.br+=dt*(this.pant?5.2:1.55);if(!this.cl)this.play('idle');if(this.gt)this.gaitPose(dt,O);else sample(this.cl,this.at,O);
+    if(this.fd<1&&this.ol){this.fd=Math.min(1,this.fd+dt*this.fs);this.ot+=dt*(this.or||1);if(this.os)P.set(this.sn);else sample(this.ol,this.ot,P);const w=1-this.fd*this.fd*(3-2*this.fd);for(let i=0;i<n.length;i++)nl2(O,P,i*4,w);for(let i=n.length*4;i<O.length;i++)O[i]+=(P[i]-O[i])*w}
+    this.ua=1;for(let i=0;i<n.length;i++)n[i].quaternion.set(O[i*4],O[i*4+1],O[i*4+2],O[i*4+3]);
     const e=n.length*4,k=this.leg*100/(this.cl.leg||82),r=this.b.Bip01;r.position.set(O[e]*k,O[e+1]*k,O[e+2]*k);this.root.updateMatrixWorld(true);
-    const B=this.b,bs=Math.sin(this.br)*this.breath;this.rotW(B.Spine1,X,-bs*.012*(this.pant?2.4:1));this.rotW(B.Spine2,X,-bs*.014*(this.pant?2.4:1));if(this.lean)this.rotW(B.Spine1,X,this.lean);
+    const B=this.b,bs=Math.sin(this.br)*this.breath;this.rotW(B.Spine1,X,-bs*.012*(this.pant?2.4:1));this.rotW(B.Spine2,X,-bs*.014*(this.pant?2.4:1));if(this.lean)this.rotW(B.Spine1,X,this.lean);this.ec?.trup(dt); // ec: hapat dhe pesha e trupit (hapat.js)
     // dridhje e të infektuarve
     if(this.twitch){this.twT-=dt;if(this.twT<0){this.twT=rnd(.5,3.4)/this.twitch;this.tw=1;this.ta=rnd(-1,1);this.tb=rnd(-.5,1)}this.tw*=Math.exp(-dt*7);const q=this.tw*Math.sin(this.t*46)*.5+this.tw*.7;this.rotW(B.Neck,Z,q*.26*this.ta);this.rotW(B.Head,Y,q*.2*this.tb);this.rotW(B.R_Clavicle,Z,q*.12)}
     if(this.tilt)this.rotW(B.Head,Z,this.tilt);
@@ -200,8 +202,6 @@ export class Actor extends Human{
     {const ey=cl((tg?ty-(this.hy||0)-this.yaw:0)+this.sx0,-.42,.42),ep=cl((tg?tp-(this.hp||0)-this.pit:0)+this.sy0,-.26,.26),s=1-Math.exp(-dt*28);this.eyeY+=(ey-this.eyeY)*s;this.eyeP+=(ep-this.eyeP)*s;for(const k of['LEye','REye']){const b=B[k];b.quaternion.copy(b.userData.q0);this.rotE(b,this.eyeY,-this.eyeP)}}
     // duart drejt një pike
     for(let i=0;i<2;i++)if(this.reach[i]>.01)this.ik(i,this.rt[i],this.reach[i]);
-    // e mban derën: trupi i përkulur, duart i vendos cifti.js; godit = një dridhje nga goditja
-    if(this.shty||this.sk_>.01){const k=this.sk_=(this.sk_||0)+((this.shty?1:0)-(this.sk_||0))*(1-Math.exp(-dt*7)),g=this.gd_=this.godit?1:(this.gd_||0)*Math.exp(-dt*9);this.godit=0;this.lean=.20*k-.13*g*k;this.lean+=.006*k*Math.sin(this.t*21)}
     if(this.muri!=null)this.prit();
     // pulitja
     this.blinkT-=dt;if(this.blinkT<0&&this.blinks>0){this.blinkT=rnd(1.6,5)/this.blinks;if(Math.random()<.15)this.blinkT=.28;this.bl=.0001}if(this.bl>0){this.bl+=dt/.17;if(this.bl>=1)this.bl=0}
