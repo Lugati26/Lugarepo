@@ -1,0 +1,14 @@
+# ndërtohen vetë; çelësi i nënshkrimit nuk futet kurrë këtu
+/asete/
+/ndertimi/
+/build/
+/app/build/
+/app/src/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*fjalekalimi*
