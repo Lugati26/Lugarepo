@@ -9,7 +9,7 @@ export function tex(u,srgb=false,an=4){const k=u+srgb;let t=texC.get(k);if(!t){t
 export const Q={low:false};const cT=new Map();
 // v: figurë që shihet nga larg (fundi i lojës me krejt njerëzit): teksturat ngarkohen më të vogla
 export function ctex(u,srgb=false,an=4,v=0){const ck=v?u+'|v':u;let t=cT.get(ck);if(t){t.uses++;return t}t=new T.Texture();t.flipY=false;t.anisotropy=an;t.uses=1;if(srgb)t.colorSpace=T.SRGBColorSpace;cT.set(ck,t);t.userData={u:ck};
-  t.ready=(async()=>{let b=PK.get(u);try{if(!b)b=await marr(u,'blob',2);const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(v||Q.low)o.resizeWidth=v?Q.low&&/_[nr]\.webp/.test(u)?256:512:/_head\.webp|inf_[ab]/.test(u)?1024:512,o.resizeQuality='high';t.image=await createImageBitmap(b,o)}catch(e){t.image=await new Promise((ok,no)=>{const i=new Image(),q=b&&URL.createObjectURL(b);i.onload=()=>{ok(i);q&&setTimeout(()=>URL.revokeObjectURL(q),2e4)};i.onerror=no;i.src=q||U(u)})}if(t.uses<=0){t.image?.close?.();t.image=null;return}t.needsUpdate=true})();t.ready.catch(()=>{});
+  t.ready=(async()=>{let b=PK.get(u);try{if(!b)b=await marr(u,'blob',2);const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(v||Q.low)o.resizeWidth=/_jakne\.webp/.test(u)?1024:v?Q.low&&/_[nr]\.webp/.test(u)?256:512:/_head\.webp|inf_[ab]/.test(u)?1024:512,o.resizeQuality='high';t.image=await createImageBitmap(b,o)}catch(e){t.image=await new Promise((ok,no)=>{const i=new Image(),q=b&&URL.createObjectURL(b);i.onload=()=>{ok(i);q&&setTimeout(()=>URL.revokeObjectURL(q),2e4)};i.onerror=no;i.src=q||U(u)})}if(t.uses<=0){t.image?.close?.();t.image=null;return}t.needsUpdate=true})();t.ready.catch(()=>{});
   // sapo fotoja hyn në kartelën grafike, kopja e saj në memorie nuk duhet më
   t.onUpdate=()=>{const i=t.image;t.onUpdate=null;if(i?.close){t.image={width:i.width,height:i.height};i.close()}};return t}
 export const texList=(h,id)=>h.parts.flatMap(({k})=>k=='eye'?[]:k=='opacity'||k=='glasses'?[k]:[k,k+'_n',k+'_r']).map(x=>'t/'+id+'_'+x+'.webp');
@@ -74,8 +74,8 @@ float fb(vec3 p){return vn(p)*.5+vn(p*2.1+7.)*.27+vn(p*4.3+3.)*.15+vn(p*9.1)*.08
 export function skinShader(m,u){
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n#if defined(INFECT)||defined(PRINT)\nvarying vec3 vBP;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef MHEAD\n{vec2 q=(uv-vec2(.069,.8125))/vec2(.034,.045);float k=1.-smoothstep(.55,1.05,dot(q,q));transformed.yz-=vec2(.0045,.004)*k;}\n#endif\n#if defined(INFECT)||defined(PRINT)\nvBP=position;\n#endif');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uSkin;uniform vec3 uTint,uCloth;float skM=0.,gM=1.;vec3 gN0;\n#ifdef PRINT\nuniform sampler2D uPr;\n#ifndef INFECT\nvarying vec3 vBP;\n#endif\n#endif\n#ifdef INFECT'+INF+'#endif')
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n#ifdef INFECT\nvarying vec3 vBP;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef MHEAD\n{vec2 q=(uv-vec2(.069,.8125))/vec2(.034,.045);float k=1.-smoothstep(.55,1.05,dot(q,q));transformed.yz-=vec2(.0045,.004)*k;}\n#endif\n#ifdef INFECT\nvBP=position;\n#endif');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uSkin;uniform vec3 uTint,uCloth;float skM=0.,gM=1.;vec3 gN0;\n#ifdef INFECT'+INF+'#endif')
      .replace('#include <normal_fragment_maps>',`gN0=normal;
 #include <normal_fragment_maps>
 #if defined(INFECT)&&defined(IHEAD)&&defined(USE_NORMALMAP_TANGENTSPACE)
@@ -88,15 +88,7 @@ export function skinShader(m,u){
 #endif`)
      .replace('#include <roughnessmap_fragment>',`float roughnessFactor=roughness;
 #ifdef USE_ROUGHNESSMAP
- vec4 orm=texture2D(roughnessMap,vRoughnessMapUv);roughnessFactor*=orm.g;skM=orm.b*uSkin;{
-#ifdef PRINT
- float pl=dot(diffuseColor.rgb,vec3(.33)),pm=texture2D(uPr,vMapUv*3.).r*(1.-smoothstep(.05,.35,skM))*smoothstep(.98,1.0,vBP.y);
-#endif
- diffuseColor.rgb*=mix(uCloth,uTint,skM);
-#ifdef PRINT
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.50,.53)*(.75+min(.5,pl)),pm*.92);
-#endif
- }
+ vec4 orm=texture2D(roughnessMap,vRoughnessMapUv);roughnessFactor*=orm.g;skM=orm.b*uSkin;diffuseColor.rgb*=mix(uCloth,uTint,skM);
 #ifdef MHEAD
  // goja: gjuha rozë, dhëmbët pak të hijezuar, thellësia e errët; shkëlqimi hiqet te lights_physical (gM), se ai e bënte gjuhën të bardhë
  if(vMapUv.x<.21&&vMapUv.y>.596){vec2 q=(vMapUv-vec2(.069,.8125))/vec2(.034,.045);float tn=1.-smoothstep(.85,1.15,dot(q,q)),wh=smoothstep(.05,.22,diffuseColor.g)*(1.-tn);
@@ -140,7 +132,7 @@ export class Human{
     this.sk=new T.Skeleton(this.bones,M.map(m=>m.clone().invert()));this.mesh={};this.mats=[];this.tx=[];this.mo=Object.fromEntries(h.mn.map((n,i)=>[n,i]));this.w=new Float32Array(h.mn.length);
     const d='t/'+id+'_';this.inf={uInf:{value:new T.Vector4(...(o.inf||[0,0,0,0]))},uTurn:{value:0},uBP:{value:new T.Vector4(...(o.bp||[0,0,0,0]))}};const nj=o.mk,kb=o.kembe||nj&&!o.inf;/* njolla pa infeksion: vetëm te trupi */if(nj){if(!o.inf)this.inf.uInf.value.z=1;Object.assign(this.inf,{uBA:{value:new T.Vector3(.085,.006,.005)},uBB:{value:new T.Vector3(.016,.0022,.002)},uBK:{value:new T.Vector4(0,1,0,0)}})}if(o.inf&&!kb)Object.assign(this.inf,{iA:{value:ctex('t/inf_a.webp')},iB:{value:ctex('t/inf_b.webp',true)},iN:{value:ctex('t/inf_n.webp')}});if(o.inf&&!kb)this.tx.push(this.inf.iA.value,this.inf.iB.value,this.inf.iN.value);
     for(const p of h.parts){
-      const k=p.k,m=new T.MeshStandardMaterial({envMapIntensity:o.env??.6}),u={uSkin:{value:1},uTint:{value:new T.Color(o.tint||'#fff')},uCloth:{value:new T.Color(k=='body'&&o.cloth||'#fff')},...this.inf,...(k=='body'&&o.print?{uPr:{value:o.print}}:{})};m.defines={STANDARD:'',...(k=='body'&&o.print?{PRINT:''}:{}),...(k=='head'?{MHEAD:''}:{}),...(nj&&(k=='body'||o.inf)?{MK:''}:{}),...(kb?k=='body'?{INFECT:'',...(o.kembe?{KEMBE:''}:{})}:{}:o.inf?{INFECT:'',...(k=='head'?{IHEAD:''}:k=='eye'?{IEYE:''}:{})}:{})};
+      const k=p.k,m=new T.MeshStandardMaterial({envMapIntensity:o.env??.6}),u={uSkin:{value:1},uTint:{value:new T.Color(o.tint||'#fff')},uCloth:{value:new T.Color(k=='body'&&o.cloth||'#fff')},...this.inf};m.defines={STANDARD:'',...(k=='head'?{MHEAD:''}:{}),...(nj&&(k=='body'||o.inf)?{MK:''}:{}),...(kb?k=='body'?{INFECT:'',...(o.kembe?{KEMBE:''}:{})}:{}:o.inf?{INFECT:'',...(k=='head'?{IHEAD:''}:k=='eye'?{IEYE:''}:{})}:{})};
       if(k=='eye'){m.map=ctex(d+'head.webp',true,4,o.v);m.roughness=.07;m.envMapIntensity=1.4;m.userData.eye=1;if(o.inf&&!kb)skinShader(m,u)}
       else if(k=='opacity'||k=='glasses'){m.map=ctex(d+k+'.webp',true,4,o.v);m.roughness=.62;m.side=T.DoubleSide;m.alphaTest=.5}
       else{m.map=ctex(d+k+'.webp',true,8,o.v);m.normalMap=ctex(d+k+'_n.webp',false,4,o.v);m.roughnessMap=ctex(d+k+'_r.webp',false,4,o.v);m.roughness=1;if(o.cut&&k=='head')m.alphaTest=.5;m.normalScale.set(1,-1);skinShader(m,u)}
@@ -208,6 +200,8 @@ export class Actor extends Human{
     this.rotW(B.Neck,Y,this.yaw*.4);this.rotW(B.Neck,X,-this.pit*.4);this.rotW(B.Head,Y,this.yaw*.6);this.rotW(B.Head,X,-this.pit*.6);
     this.sacT-=dt;if(this.sacT<0){this.sacT=rnd(.5,2.2);const a=this.dead?.0:.05;this.sx0=rnd(-a,a);this.sy0=rnd(-a*.6,a*.6);if(Math.random()<.18&&!this.dead){this.sx0*=4;this.sacT=.45}}
     {const ey=cl((tg?ty-(this.hy||0)-this.yaw:0)+this.sx0,-.42,.42),ep=cl((tg?tp-(this.hp||0)-this.pit:0)+this.sy0,-.26,.26),s=1-Math.exp(-dt*28);this.eyeY+=(ey-this.eyeY)*s;this.eyeP+=(ep-this.eyeP)*s;for(const k of['LEye','REye']){const b=B[k];b.quaternion.copy(b.userData.q0);this.rotE(b,this.eyeY,-this.eyeP)}}
+    // krahët pak larg trupit (xhaketë e gjerë, çantë anash); dora që mban diçka nuk preket
+    if(this.larg)for(let i=0;i<2;i++){const w=1-Math.min(1,this.reach[i]);if(w>0)this.rotW(B[(i?'R_':'L_')+'UpperArm'],Z,i?-this.larg:this.larg,w)}
     // duart drejt një pike
     for(let i=0;i<2;i++)if(this.reach[i]>.01)this.ik(i,this.rt[i],this.reach[i]);
     if(this.muri!=null)this.prit();
