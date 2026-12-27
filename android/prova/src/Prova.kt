@@ -21,6 +21,7 @@ fun main(a: Array<String>) {
     if (a.getOrNull(0) == "mp3") return mp3Prova(File(a[1]), File(a[2])); if (a.getOrNull(0) == "zeri") return zeriProva(); if (a.getOrNull(0) == "robot") return robotProva(a.drop(1))
     Koha.gabim = { it.printStackTrace(); if (System.getProperty("rreptë") != null) System.exit(1) }; nisGl()
     when (a.getOrNull(0)) {
+        "pamje" -> pamjeProva(a.drop(1))
         "bota" -> { val W = bota(360.0, 640.0, 1.6)
             for (k in (a.getOrNull(1) ?: "banesa,spital,zyra,bodrum").split(',')) { prit(nis { W.theme(k) }); W.t = .0; W.door = .0; W.torchOn = true; W.yaw = .0; W.yawS = .0; W.pitS = .0; W.skip = true; repeat(40) { W.frame(.05) }; W.skip = false; val t0 = System.nanoTime(); W.frame(.05); GLD.finish(); println("$k ${(System.nanoTime() - t0) / 1000000} ms, vizatime ${W.V_.vizatime}, trekëndësha ${W.V_.trekendsha}, gabim GL ${GLD.getError()}"); ruajFoto("k_$k") }
             W.yaw = Math.PI; W.yawS = Math.PI; W.frame(.05); ruajFoto("k_pas"); W.yaw = .0; W.yawS = .0; W.door = 1.0; R.g.setSeed(5); repeat(5) { W.dent(.8) }; W.gap = .06; repeat(9) { W.skip = true; W.frame(.05) }; W.skip = false; W.frame(.05); ruajFoto("k_mbyllur") }

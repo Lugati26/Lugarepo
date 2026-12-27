@@ -22,7 +22,7 @@ class Rresht(@JvmField val t: String, @JvmField val d: String, @JvmField val po:
 
 class Pamja {
     // ---------- shtresat
-    @JvmField var err = true; @JvmField var hud = false; @JvmField var menu = false; @JvmField var fundi = false
+    @JvmField var err = false; @JvmField var hud = false; @JvmField var menu = false; @JvmField var fundi = false
     /** te skena e fundit shihen vetëm titrat */
     @JvmField var vetemTitra = false
     // ---------- gjatë lojës

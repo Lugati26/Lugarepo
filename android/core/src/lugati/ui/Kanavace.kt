@@ -70,4 +70,8 @@ interface Kanavace {
 }
 
 /** Tabelë jashtë ekranit që bëhet teksturë. */
-interface Tabele : Kanavace { fun foto(): lugati.m3.Foto }
+interface Tabele : Kanavace { fun foto(): lugati.m3.Foto
+    /** e bën krejt të tejdukshme një pjesë */
+    fun pastro(x: Double, y: Double, w: Double, h: Double)
+    /** e njëjta tabelë si figurë, për ta vizatuar diku tjetër */
+    val pamje: Figure }

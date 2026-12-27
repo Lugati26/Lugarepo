@@ -28,6 +28,8 @@ interface Platforma {
     fun thuaj(s: String)
 }
 lateinit var P: Platforma
+/** sa skedarë të lojës janë lexuar deri tash, për shiritin e ngarkimit në meny */
+object Ngarkimi { @JvmField val n = java.util.concurrent.atomic.AtomicInteger(); @JvmField var krejt = 36; fun lexuar(u: String) { if (!u.startsWith("kam/")) n.incrementAndGet() } }
 
 /** Punë në sfond me përgjigje në fillin e lojës. */
 fun <T> sfond(f: () -> T): Premtim<T> {
