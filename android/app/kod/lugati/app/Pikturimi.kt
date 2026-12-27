@@ -21,7 +21,7 @@ import kotlin.math.*
 /** Shkronjat e lojës. */
 object Shkronjat {
     private val T = arrayOfNulls<Typeface>(Shkr.entries.size)
-    fun hap(am: AssetManager) {
+    fun hap(am: AssetManager) { if (T[0] != null) return
         fun t(n: String): Typeface = try { Typeface.createFromAsset(am, "shkronja/$n.ttf") } catch (e: RuntimeException) { Log.w("LUGATI", "shkronja $n", e); Typeface.DEFAULT_BOLD }
         T[Shkr.S500.ordinal] = t("SairaSemiCondensed-Medium"); T[Shkr.S700.ordinal] = t("SairaSemiCondensed-Bold"); T[Shkr.S800.ordinal] = t("SairaSemiCondensed-ExtraBold"); T[Shkr.VT.ordinal] = t("VT323-Regular")
         T[Shkr.MONO.ordinal] = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD); T[Shkr.SANS7.ordinal] = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD); T[Shkr.SANS9.ordinal] = Typeface.create("sans-serif-black", Typeface.NORMAL)

@@ -4,9 +4,12 @@ package lugati.app
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.AlertDialog
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.media.AudioManager
 import android.os.Build
@@ -22,11 +25,13 @@ class Aktiviteti : Activity(), SurfaceHolder.Callback {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); volumeControlStream = AudioManager.STREAM_MUSIC
         if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.also { it.layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= 30) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
-        Shkronjat.hap(assets); tingulli = Tingulli(this)
+        Shkronjat.hap(assets)
         fusha = SurfaceView(this); fusha.holder.setFormat(PixelFormat.RGBX_8888); fusha.holder.addCallback(this)
         xhami = Mbulesa(this); xhami.prekja = { filli.prekja(it) }; xhami.masa = { matu() }
         val k = FrameLayout(this); val f = FrameLayout.LayoutParams.MATCH_PARENT; k.addView(fusha, f, f); k.addView(xhami, f, f); k.setOnApplyWindowInsetsListener { _, i -> skajet(i); i }; setContentView(k)
-        filli = Filli(this, xhami, tingulli, lehte(), getString(R.string.versioni), applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0); tingulli.start(); filli.start()
+        @Suppress("DEPRECATION") val para = lastNonConfigurationInstance as Filli?
+        if (para != null) { filli = para; tingulli = para.tingulli; para.lidhu(this, xhami); if (!para.isAlive) gabim(); return }
+        tingulli = Tingulli(this); filli = Filli(this, xhami, tingulli, lehte(), getString(R.string.versioni), applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0); tingulli.start(); filli.start()
     }
 
     /** pamja më e lehtë: telefon me pak memorie, ose loja u mbyll vetë para më pak se tri ditësh */
@@ -47,18 +52,25 @@ class Aktiviteti : Activity(), SurfaceHolder.Callback {
     }
     private fun matu() { val w = xhami.width; val h = xhami.height; if (w <= 0 || h <= 0) return; val d = resources.displayMetrics.density.toDouble(); filli.masa(Masa(w / d, h / d, d, st / d, sr / d, sb / d, sl / d)) }
 
+    /** ndërroi madhësia e shkronjave ose e pamjes te cilësimet e telefonit */
+    override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); xhami.post { matu() } }
+
     // ---------- sipërfaqja e lojës
     override fun surfaceCreated(h: SurfaceHolder) {}
     override fun surfaceChanged(h: SurfaceHolder, f: Int, w: Int, he: Int) { if (Build.VERSION.SDK_INT >= 30) try { h.surface.setFrameRate(60f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT) } catch (_: RuntimeException) {}; filli.siperfaqja(h.surface, w, he) }
-    override fun surfaceDestroyed(h: SurfaceHolder) = filli.paSiperfaqe()
+    override fun surfaceDestroyed(h: SurfaceHolder) { if (filli.akt === this) filli.paSiperfaqe() }
     fun siperfaqjaSa(w: Int, h: Int) = runOnUiThread { fusha.holder.setFixedSize(w, h) }
 
     // ---------- jeta e aplikacionit
-    override fun onStart() { super.onStart(); filli.aktiv(true) }
+    /** u hoqën kufjet: loja ndalet, që zëri të mos dalë papritur nga altoparlanti */
+    private val kufjet = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = filli.humbiZerin() }
+    override fun onStart() { super.onStart(); filli.aktiv(true); registerReceiver(kufjet, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)) }
     override fun onResume() { super.onResume(); plote(); tingulli.jashte(false); filli.pushim(false) }
     override fun onPause() { filli.pushim(true); tingulli.jashte(true); getSharedPreferences("lugati", MODE_PRIVATE).edit().remove("lugatiP").apply(); super.onPause() }
-    override fun onStop() { filli.aktiv(false); super.onStop() }
-    override fun onDestroy() { filli.mbaro(); tingulli.mbaro(); super.onDestroy(); Process.killProcess(Process.myPid()) }
+    override fun onStop() { unregisterReceiver(kufjet); filli.aktiv(false); super.onStop() }
+    /** telefoni po e rihap pamjen (p.sh. temë e re): loja kalon te ekrani i ri, e ndalur aty ku ishte */
+    @Deprecated("Deprecated in Java") override fun onRetainNonConfigurationInstance(): Any = filli
+    override fun onDestroy() { if (isChangingConfigurations) { super.onDestroy(); return }; filli.mbaro(); tingulli.mbaro(); super.onDestroy(); Process.killProcess(Process.myPid()) }
     @Deprecated("Deprecated in Java") override fun onBackPressed() = filli.prapa()
 
     /** telefoni nuk e hap dot lojën */

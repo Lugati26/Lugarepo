@@ -10,10 +10,12 @@ import lugati.ze.Mikser
 import lugati.ze.Q
 
 class Tingulli(ctx: Context) : Thread("zeri") {
-    private val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val am = ctx.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val hz = (am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48000).let { if (it in 44100..48000) it else 48000 }
     @JvmField val m = Mikser(hz)
     private val o = Object(); private var loja = false; private var jashte = true; private var fund = false
+    /** sa herë nuk arriti zëri me kohë (për provë) */
+    @JvmField @Volatile var shk = 0
     @Volatile private var tr: AudioTrack? = null; @Volatile private var zero = 0L
     private val ts = AudioTimestamp(); private var tsOk = false; private var tsF = 0L; private var tsN = 0L; private var tsPyet = 0L; @Volatile private var nisur = 0L; private var fundit = .0
 
@@ -36,7 +38,7 @@ class Tingulli(ctx: Context) : Thread("zeri") {
     }
 
     override fun run() {
-        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO); val b = ShortArray(Q * 2); var gab = 0; var shk = 0; var luan = false; var nr = 0
+        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO); val b = ShortArray(Q * 2); var gab = 0; var luan = false; var nr = 0
         while (true) {
             synchronized(o) { if (hesht && !fund) { if (luan) { try { tr?.pause() } catch (e: IllegalStateException) { Log.w("LUGATI", "zëri", e) }; luan = false }; while (hesht && !fund) o.wait() } }
             if (fund) break

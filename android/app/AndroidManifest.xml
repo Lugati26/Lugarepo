@@ -15,7 +15,9 @@
             android:launchMode="singleTask"
             android:screenOrientation="fullUser"
             android:resizeableActivity="true"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density|fontScale|locale|layoutDirection|mcc|mnc|colorMode">
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density|fontScale|locale|layoutDirection|mcc|mnc|colorMode|fontWeightAdjustment|grammaticalGender">
+            <!-- dritare lundruese (tabletë, kompjuter): jo më e vogël se sa lexohet menyja -->
+            <layout android:defaultWidth="400dp" android:defaultHeight="760dp" android:gravity="center" android:minWidth="300dp" android:minHeight="360dp"/>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

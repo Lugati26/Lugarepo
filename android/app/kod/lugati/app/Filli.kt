@@ -44,11 +44,15 @@ class Egl {
 /** Madhësia e ekranit në njësi (dp) dhe skajet që i zë telefoni. */
 class Masa(@JvmField val w: Double, @JvmField val h: Double, @JvmField val dpr: Double, @JvmField val st: Double, @JvmField val sr: Double, @JvmField val sb: Double, @JvmField val sl: Double) { fun njesoj(o: Masa?) = o != null && w == o.w && h == o.h && dpr == o.dpr && st == o.st && sr == o.sr && sb == o.sb && sl == o.sl }
 
-class Filli(private val akt: Aktiviteti, private val xhami: Mbulesa, private val tingulli: Tingulli, private val lehte: Boolean, private val versioni: String, private val prove: Boolean) : Thread(null, null, "loja", 4L shl 20) {
+class Filli(akt: Aktiviteti, xhami: Mbulesa, @JvmField val tingulli: Tingulli, private val lehte: Boolean, private val versioni: String, private val prove: Boolean) : Thread(null, null, "loja", 4L shl 20) {
+    /** ekrani i tashëm: ndërron kur telefoni e rihap pamjen (temë e re, gjuhë e re), kurse loja vazhdon e njëjta */
+    @Volatile var akt = akt; private set
+    @Volatile private var xhami = xhami; @Volatile private var sipW = 0; @Volatile private var sipH = 0
     private val o = Object(); private var sip: Surface? = null; private var sw = 0; private var sh = 0; private var nderroi = false; private var lidhur = false; private var aktiv = false; private var fund = false; @Volatile private var masa: Masa? = null; private var masaE: Masa? = null; private var masaR: Masa? = null
     private val egl = Egl(); private var W: Bota? = null; private lateinit var L: Loja; private lateinit var V: Vizato; private val U = Pamja()
 
     // ---------- nga filli i ekranit
+    fun lidhu(a: Aktiviteti, x: Mbulesa) { akt = a; xhami = x; if (sipW > 0) a.siperfaqjaSa(sipW, sipH); pune { skajeLire = false; V.duhet = true } }
     fun siperfaqja(s: Surface, w: Int, h: Int) = synchronized(o) { sip = s; sw = w; sh = h; nderroi = true; o.notifyAll() }
     /** sipërfaqja po hiqet: pritet derisa loja ta lëshojë */
     fun paSiperfaqe() = synchronized(o) { sip = null; nderroi = true; o.notifyAll(); val t = System.nanoTime(); while (lidhur && isAlive && System.nanoTime() - t < 2_000_000_000L) o.wait(50) }
@@ -70,7 +74,7 @@ class Filli(private val akt: Aktiviteti, private val xhami: Mbulesa, private val
             MotionEvent.ACTION_HOVER_MOVE -> { val a = x(0); val b = y(0); pune { if (U.hud && U.dg == null) L.aim(a, b) } }
         } }
     /** sipërfaqja merr madhësinë e lojës vetëm kur ndërron ekrani; ulja e cilësisë gjatë lojës mbetet brenda motorit */
-    fun rezolucioni(w: Int, h: Int) { val m = masaE; if (m == null || m === masaR) return; masaR = m; akt.siperfaqjaSa(w, h) }
+    fun rezolucioni(w: Int, h: Int) { val m = masaE; if (m == null || m === masaR) return; masaR = m; sipW = w; sipH = h; akt.siperfaqjaSa(w, h) }
 
     // ---------- filli i lojës
     override fun run() {
@@ -88,7 +92,7 @@ class Filli(private val akt: Aktiviteti, private val xhami: Mbulesa, private val
         o.wait(); para = System.nanoTime() } } }
 
     private fun hapLojen() {
-        val m = masa!!; P = Pajisja(akt, tingulli); Koha.gabim = { Log.e("LUGATI", "gabim", it) }; lugati.njeri.Q.low = lehte
+        val m = masa!!; P = Pajisja(this, tingulli); Koha.gabim = { Log.e("LUGATI", "gabim", it) }; lugati.njeri.Q.low = lehte
         val pn = HashMap<Shkr, android.graphics.Paint>(); UI.gjereF = { t, f, s -> val d = masaE?.dpr ?: 2.0; val p = pn.getOrPut(f) { Shkronjat.penda().also { it.typeface = Shkronjat[f.ordinal] } }; p.textSize = (s * d).toFloat(); p.measureText(t) / d }
         // po u mbyll vetë herën e kaluar në mes të lojës, tri ditë pamja mbahet më e lehtë (shih Aktiviteti)
         P.ruaj("lugatiP", null); masaE = m
@@ -113,12 +117,12 @@ class Filli(private val akt: Aktiviteti, private val xhami: Mbulesa, private val
         Koha.puno(ora); val k0 = W.kuadro; if (gati) L.frame(d.coerceIn(.001, .05))
         // sipërfaqe e re gjatë pauzës: kuadri i fundit vizatohet prapë
         if (rivizato && W.kuadro == k0 && !U.menu && (U.hud || U.fundi)) W.vizato(.0)
-        if (V.hap(min(d, .1))) { val l = xhami.boshe(); reg.nise(l); V.vizato(reg); xhami.shfaq(l) }
-        val lire = U.hud && U.dg == null && !U.fundi; if (lire != skajeLire) { skajeLire = lire; xhami.post { xhami.skajet(lire) } }
+        if (V.hap(min(d, .1))) { val x = xhami; val l = x.boshe(); reg.nise(l); V.vizato(reg); x.shfaq(l) }
+        val lire = U.hud && U.dg == null && !U.fundi; if (lire != skajeLire) { skajeLire = lire; val x = xhami; x.post { x.skajet(lire) } }
         val doli = W.kuadro != k0; matP += (System.nanoTime() - t0) / 1e9
         if (doli) { rivizato = false
             when (val g = egl.shfaq()) { 0 -> {}; EGL_CONTEXT_LOST -> { Log.e("LUGATI", "karta grafike u rinis"); akt.rinis() }; else -> { Log.w("LUGATI", "eglSwapBuffers 0x" + Integer.toHexString(g)); synchronized(o) { if (sip != null) { nderroi = true; o.wait(30) } } } } }
-        if (prove) { mat += d; matN++; matT = max(matT, d); if (mat > 5) { Log.i("LUGATI", "%.1f kuadro/s, më i gjati %.0f ms, puna %.1f ms, loja %dx%d, xhami %d".format(matN / mat, matT * 1000, matP / matN * 1000, W.R?.w, W.R?.h, xhami.vizatime)); mat = .0; matN = 0; matT = .0; matP = .0; xhami.vizatime = 0 } }
+        if (prove) { mat += d; matN++; matT = max(matT, d); if (mat > 5) { Log.i("LUGATI", "%.1f kuadro/s, më i gjati %.0f ms, puna %.1f ms, loja %dx%d, xhami %d, zëri u shkëput %d".format(matN / mat, matT * 1000, matP / matN * 1000, W.R?.w, W.R?.h, xhami.vizatime, tingulli.shk)); mat = .0; matN = 0; matT = .0; matP = .0; xhami.vizatime = 0 } }
         return doli
     }
 
