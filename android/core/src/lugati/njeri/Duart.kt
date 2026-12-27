@@ -77,7 +77,7 @@ class Dora(@JvmField val p: Actor, @JvmField val i: Int) {
                 p.root.worldToLocal(Pn); val ql = rq.clone().invert().multiply(qn)
                 if (w0 > .02) { P.lerpVectors(Pf, Pn, u); q.slerpQuaternions(qf, ql, u); pole.lerpVectors(pf, pl, u) } else { P.copy(Pn); q.copy(ql); pole.copy(pl) }; if (ark != .0) { val z = sin(PI * u) * ark; P.x += s * z * .4; P.z += z } }
             krahu(p.root.localToWorld(P.clone()), rq.clone().multiply(q), pole.clone().applyQuaternion(rq), w) }
-        if (gw > .001) for (F in FG) { val c = cur[F.k]; val z = .020 * sin(p.t * .9 + F.k * 1.7 + i * 2) * (if (fg == "qete") 1.0 else .35); val R = fk(F, if (c.size > 4) d(c[0] + z, c[1] + z, c[2], c[3], c[4]) else d(c[0] + z, c[1] + z, c[2], c[3]), fkT).R; for (j in 0..2) { val bn = p.B(F.N[j]); val l = (if (j != 0) R[j - 1].clone().multiply(F.B[j - 1]) else HB.clone()).invert().multiply(R[j]).multiply(F.B[j]); bn.quaternion.slerp(l, gw) } }
+        val gw = gw * (1 - p.telW[i]); if (gw > .001) for (F in FG) { val c = cur[F.k]; val z = .020 * sin(p.t * .9 + F.k * 1.7 + i * 2) * (if (fg == "qete") 1.0 else .35); val R = fk(F, if (c.size > 4) d(c[0] + z, c[1] + z, c[2], c[3], c[4]) else d(c[0] + z, c[1] + z, c[2], c[3]), fkT).R; for (j in 0..2) { val bn = p.B(F.N[j]); val l = (if (j != 0) R[j - 1].clone().multiply(F.B[j - 1]) else HB.clone()).invert().multiply(R[j]).multiply(F.B[j]); bn.quaternion.slerp(l, gw) } }
         Hb.updateMatrixWorld(true) }
     fun grip(k: String): Vector3 = grup.localToWorld(pika(k).clone())
     fun varu() { grup = onBone(p, hN) }

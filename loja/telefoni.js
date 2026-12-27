@@ -74,16 +74,17 @@ export function telefoni(p,i){
   const S=3.25,up=p.update.bind(p);let k=S,on=0;const pc=V(),pq=Q(),a1=V(),b1=Q(),pole=V(),rq=Q(),m4=new T.Matrix4(),hp=V(),hq=Q(),eye=V(),G={rp:V(),rq:Q(),ang:null};
   const pose=(K,c,q)=>{const b=B[K.b];m4.multiplyMatrices(b.matrixWorld,p.sk.boneInverses[p.bones.indexOf(b)]);c.copy(K.c).applyMatrix4(m4);q.setFromRotationMatrix(m4).multiply(K.q)},KE={b:'Head',c:E.c,q:E.q};
   const mix=(K,u,arc)=>{pose(K,a1,b1);pc.lerp(a1,u);pq.slerp(b1,u);if(arc){const z=Math.sin(Math.PI*u)*arc;pc.addScaledVector(V(s*.6,0,.8).applyQuaternion(rq),z)}};
+  p.telW??=[0,0]; // sa i mban telefoni gishtat e secilës dorë: aq hiqen pozat tjera (cifti.js), që gishtat të mos hyjnë në telefon
   p.update=(dt,cam)=>{
     {const k0=k;k=cl(k+(on?-dt*1.15:dt),0,S);if(on&&set.bie&&k0>=1.05)k=Math.max(k,1.05)} // sa bie zilja, e mban para fytyrës dhe e shikon
-    if(k>=S){p.eyeOn=null;if(p.tl_){p.tilt=0;p.tl_=0}tel.visible=false;return up(dt,cam)}
+    if(k>=S){p.eyeOn=null;p.telW[i]=0;if(p.tl_){p.tilt=0;p.tl_=0}tel.visible=false;return up(dt,cam)}
     p.eyeOn=k>.45&&k<(on?2.2:1.35)?tel.getWorldPosition(eye):null;p.tilt=-s*.085*(1-ss(0,.6,k));p.tl_=1;up(dt,cam);{const c=1-ss(.1,.9,k);if(c>0){p.rotW(B[pre+'Clavicle'],V(0,1,0),-s*.16*c);p.rotW(B[pre+'Clavicle'],V(0,0,1),s*.07*c)}}p.root.updateMatrixWorld(true);p.root.getWorldQuaternion(rq);
     // rruga: veshi → para gjoksit → mbi xhep → në xhep → dora del
     pose(KE,pc,pq);pole.copy(pE);const u1=ss(0,.72,k),u2=ss(1.2,1.95,k),u3=ss(1.9,2.3,k)-ss(2.5,2.85,k);
     if(u1>0){mix(K1,u1,.05);pole.lerp(K1.pole,u1)}if(u2>0){mix(K2,u2,.07);pole.lerp(K2.pole,u2)}if(u3>0)mix(K3,u3);pole.applyQuaternion(rq);
-    const w=1-ss(2.75,S,k),g=ss(.95,1.7,k)*4,gi=Math.min(3,g|0),gu=g-gi,a=GM[gi],b=GM[gi+1];G.rp.lerpVectors(a.rp,b.rp,gu);G.rq.slerpQuaternions(a.rq,b.rq,gu);
+    const w=1-ss(2.75,S,k),fw=w*(1-ss(2.45,2.9,k)*.8),g=ss(.95,1.7,k)*4,gi=Math.min(3,g|0),gu=g-gi,a=GM[gi],b=GM[gi+1];G.rp.lerpVectors(a.rp,b.rp,gu);G.rq.slerpQuaternions(a.rq,b.rq,gu);
     hq.copy(pq).multiply(q1.copy(G.rq).invert());hp.copy(G.rp).negate().applyQuaternion(hq).add(pc);krahu(hp,hq,pole,w);
-    for(const F of FG){const A_=a.ang[F.k],B_=b.ang[F.k];fk(F,A_.map((x,j)=>x+(B_[j]-x)*gu));const fw=w*(1-ss(2.45,2.9,k)*.8);for(let j=0;j<3;j++){const bn=B[F.N[j]];if(j)qa.copy(R[j-1]).multiply(F.B[j-1]);else qa.copy(HB);qa.invert().multiply(R[j]).multiply(F.B[j]);bn.quaternion.slerp(qa,fw)}}
+    p.telW[i]=fw;for(const F of FG){const A_=a.ang[F.k],B_=b.ang[F.k];fk(F,A_.map((x,j)=>x+(B_[j]-x)*gu));for(let j=0;j<3;j++){const bn=B[F.N[j]];if(j)qa.copy(R[j-1]).multiply(F.B[j-1]);else qa.copy(HB);qa.invert().multiply(R[j]).multiply(F.B[j]);bn.quaternion.slerp(qa,fw)}}
     Hb.updateMatrixWorld(true);
     grup.updateMatrixWorld(true);tel.position.copy(G.rp).applyQuaternion(HB).add(h0);tel.quaternion.copy(HB).multiply(G.rq);tel.visible=k<2.42;tel.scr.emissiveIntensity=on&&set.zgj?(set.bie?.75+.35*Math.sin(p.t*9):.9*ss(0,.5,k)+.05):.9*(1-ss(.98,1.04,k));if(set.bie&&k<2.4)tel.position.x+=Math.sin(p.t*190)*.0006;tel.updateMatrixWorld(true)};
   const d0=p.dispose.bind(p);p.dispose=()=>{if(!p.gone)tel.traverse(x=>x.geometry?.dispose());d0()};

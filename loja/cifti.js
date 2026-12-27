@@ -76,7 +76,7 @@ export function duart(p){
           p.root.worldToLocal(P);q=rq.clone().invert().multiply(q);pl.applyQuaternion(q1.copy(rq).invert())}
         if(P){if(h.w0>.02){h.P.lerpVectors(h.Pf,P,u);h.q.slerpQuaternions(h.qf,q,u);h.pole.lerpVectors(h.pf,pl,u)}else{h.P.copy(P);h.q.copy(q);h.pole.copy(pl)}if(h.ark){const z=Math.sin(Math.PI*u)*h.ark;h.P.x+=h.s*z*.4;h.P.z+=z}}
         krahu(p.root.localToWorld(h.P.clone()),rq.clone().multiply(h.q),h.pole.clone().applyQuaternion(rq),h.w)}
-      if(h.gw>.001)for(const F of FG){const c_=h.cur[F.k],z=.020*Math.sin(p.t*.9+F.k*1.7+i*2)*(h.fg=='qete'?1:.35),{R}=fk(F,[c_[0]+z,c_[1]+z,c_[2],c_[3],c_[4]]);for(let j=0;j<3;j++){const bn=B[F.N[j]],l=(j?R[j-1].clone().multiply(F.B[j-1]):HB.clone()).invert().multiply(R[j]).multiply(F.B[j]);bn.quaternion.slerp(l,h.gw)}}
+      const gw=h.gw*(1-(p.telW?.[i]||0));if(gw>.001)for(const F of FG){const c_=h.cur[F.k],z=.020*Math.sin(p.t*.9+F.k*1.7+i*2)*(h.fg=='qete'?1:.35),{R}=fk(F,[c_[0]+z,c_[1]+z,c_[2],c_[3],c_[4]]);for(let j=0;j<3;j++){const bn=B[F.N[j]],l=(j?R[j-1].clone().multiply(F.B[j-1]):HB.clone()).invert().multiply(R[j]).multiply(F.B[j]);bn.quaternion.slerp(l,gw)}}
       Hb.updateMatrixWorld(true)};
     h.grip=k=>grup.localToWorld(h[k].clone());return h};
   const d=[mk(0),mk(1)],up=p.update.bind(p);d.para=[];d.pas=[];d.mes=[];p.update=(dt,c)=>{for(const f of d.para)f(dt);up(dt,c);p.root.updateMatrixWorld(true);for(const f of d.mes)f(dt);d[0].hap(dt);d[1].hap(dt);p.root.updateMatrixWorld(true);for(const f of d.pas)f(dt)};p.duar=d;return d}

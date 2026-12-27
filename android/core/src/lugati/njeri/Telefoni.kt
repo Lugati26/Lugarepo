@@ -81,14 +81,14 @@ class Telefoni(@JvmField val p: Actor, @JvmField val i: Int) {
     fun lidh(): Telefoni { val grup = onBone(p, hN); grup.add(tel); p.mats.add(body); p.mats.add(scr); p.mats.add(gl); val up = p.upd; val cla = p.B(pre + "Clavicle"); p.upd = { dt, cam -> hap(dt, cam, up, grup, cla) }; return this }
     private fun hap(dt: Double, cam: Vector3?, up: (Double, Vector3?) -> Unit, grup: Object3D, cla: Object3D) {
         val k0 = k; k = cl(k + (if (on) -dt * 1.15 else dt), .0, S); if (on && bie && k0 >= 1.05) k = max(k, 1.05) // sa bie zilja, e mban para fytyrës dhe e shikon
-        if (k >= S) { p.eyeOn = null; if (tl) { p.tilt = .0; tl = false }; tel.visible = false; return up(dt, cam) }
+        if (k >= S) { p.eyeOn = null; p.telW[i] = .0; if (tl) { p.tilt = .0; tl = false }; tel.visible = false; return up(dt, cam) }
         p.eyeOn = if (k > .45 && k < (if (on) 2.2 else 1.35)) tel.getWorldPosition(eye) else null; p.tilt = -s * .085 * (1 - ss(.0, .6, k)); tl = true; up(dt, cam); run { val c = 1 - ss(.1, .9, k); if (c > 0) { p.rotW(cla, V(.0, 1.0, .0), -s * .16 * c); p.rotW(cla, V(.0, .0, 1.0), s * .07 * c) } }; p.root.updateMatrixWorld(true); p.root.getWorldQuaternion(rq)
         // rruga: veshi → para gjoksit → mbi xhep → në xhep → dora del
         pose(KE, pc, pq); pole.copy(pE); val u1 = ss(.0, .72, k); val u2 = ss(1.2, 1.95, k); val u3 = ss(1.9, 2.3, k) - ss(2.5, 2.85, k)
         if (u1 > 0) { mix(K1, u1, .05); pole.lerp(K1.pole!!, u1) }; if (u2 > 0) { mix(K2, u2, .07); pole.lerp(K2.pole!!, u2) }; if (u3 > 0) mix(K3, u3); pole.applyQuaternion(rq)
-        val w = 1 - ss(2.75, S, k); val g = ss(.95, 1.7, k) * 4; val gi = min(3, g.toInt()); val gu = g - gi; val a = GM[gi]; val b = GM[gi + 1]; Grp.lerpVectors(a.rp, b.rp, gu); Grq.slerpQuaternions(a.rq, b.rq, gu)
+        val w = 1 - ss(2.75, S, k); val fw = w * (1 - ss(2.45, 2.9, k) * .8); p.telW[i] = fw; val g = ss(.95, 1.7, k) * 4; val gi = min(3, g.toInt()); val gu = g - gi; val a = GM[gi]; val b = GM[gi + 1]; Grp.lerpVectors(a.rp, b.rp, gu); Grq.slerpQuaternions(a.rq, b.rq, gu)
         hq.copy(pq).multiply(q1.copy(Grq).invert()); hp.copy(Grp).negate().applyQuaternion(hq).add(pc); krahu(hp, hq, pole, w)
-        for (F in FG) { val x = a.ang[F.k]; val y = b.ang[F.k]; fk(F, DoubleArray(x.size) { x[it] + (y[it] - x[it]) * gu }); val fw = w * (1 - ss(2.45, 2.9, k) * .8); for (j in 0..2) { val bn = p.B(F.N[j]); if (j != 0) qa.copy(R[j - 1]).multiply(F.B[j - 1]) else qa.copy(HB); qa.invert().multiply(R[j]).multiply(F.B[j]); bn.quaternion.slerp(qa, fw) } }
+        for (F in FG) { val x = a.ang[F.k]; val y = b.ang[F.k]; fk(F, DoubleArray(x.size) { x[it] + (y[it] - x[it]) * gu }); for (j in 0..2) { val bn = p.B(F.N[j]); if (j != 0) qa.copy(R[j - 1]).multiply(F.B[j - 1]) else qa.copy(HB); qa.invert().multiply(R[j]).multiply(F.B[j]); bn.quaternion.slerp(qa, fw) } }
         Hb.updateMatrixWorld(true)
         grup.updateMatrixWorld(true); tel.position.copy(Grp).applyQuaternion(HB).add(h0); tel.quaternion.copy(HB).multiply(Grq); tel.visible = k < 2.42; scr.emissiveIntensity = if (on && zgj) (if (bie) .75 + .35 * sin(p.t * 9) else .9 * ss(.0, .5, k) + .05) else .9 * (1 - ss(.98, 1.04, k)); if (bie && k < 2.4) tel.position.x += sin(p.t * 190) * .0006; tel.updateMatrixWorld(true) }
 }

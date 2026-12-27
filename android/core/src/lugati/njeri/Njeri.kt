@@ -121,7 +121,7 @@ open class Actor(h: Model, id: String, o: Op = Op()) : Human(h, id, o) {
     @JvmField val leg = b["L_Calf"]!!.position.length() + b["L_Foot"]!!.position.length()
     @JvmField var blinkT = rnd(1.0, 3.0); @JvmField var bl = .0; @JvmField var yaw = .0; @JvmField var pit = .0; private var eyeY = .0; private var eyeP = .0; private var sacT = .0; private var sx0 = .0; private var sy0 = .0; private var hy = .0; private var hp = .0
     /** ku shikon: koka (look) dhe vetëm sytë/kryet me përparësi (eyeOn) */
-    @JvmField var look: Vector3? = null; @JvmField var eyeOn: Vector3? = null; @JvmField var lookW = 1.0; @JvmField var lookS = 5.0; @JvmField var pm = .6
+    @JvmField var look: Vector3? = null; @JvmField var eyeOn: Vector3? = null; /** sa i mban telefoni gishtat e secilës dorë: aq hiqen pozat tjera (Duart.kt) */ @JvmField val telW = DoubleArray(2); @JvmField var lookW = 1.0; @JvmField var lookS = 5.0; @JvmField var pm = .6
     @JvmField var face: Map<String, Double> = emptyMap(); @JvmField val fc = DoubleArray(12); @JvmField var fcS = 5.0; @JvmField val vis = DoubleArray(14); @JvmField var sp: Folja? = null
     private var tw = .0; @JvmField var twT = rnd(1.0, 4.0); @JvmField var br = rnd(.0, 6.0); @JvmField var breath = o.breath; @JvmField var blinks = o.blinks; @JvmField var twitch = o.twitch; private var ta = .0; private var tb = .0
     @JvmField val reach = doubleArrayOf(.0, .0); @JvmField val rt = arrayOf(Vector3(), Vector3()); @JvmField var jr = .0
