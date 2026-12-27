@@ -15,6 +15,8 @@ class Copez(@JvmField val a: Double, @JvmField val b: Double, @JvmField val kush
 /** një fjali e incizuar: vendi, gjatësia, buzët, teksti, copat me kohë, forca e zërit, skedari (0 v, 1 w, 2 x) */
 class Rreshti(@JvmField val o: Double, d: Double, v: DoubleArray, @JvmField val t: String, @JvmField val s: List<Copez>?, a: String?, @JvmField val w: Int) : Fjali(v, d, a)
 
+/** zërat e incizuar të këtyre luhen si gjithmonë; të tjerët flasin me më pak jehonë dhe me sfond më të ulët, që t'u kuptohen fjalët */
+private val INC = setOf("zekri", "z5", "strategi", "xhaviti", "esati")
 /** m: mikseri, ose null kur s'ka zë (provat) */
 class Zeri(@JvmField val m: Mikser?) {
     @JvmField var on = true; private val tk = HashMap<String, Int>(); private val vo = HashMap<String, Burim>(); private val L = HashMap<String, Cope>(); private val vb = HashMap<String, Premtim<Pcm?>>(); private val want = LinkedHashMap<String, DoubleArray>(); /** zëri i fundit që nisi */ @JvmField var vs: Burim? = null
@@ -27,7 +29,7 @@ class Zeri(@JvmField val m: Mikser?) {
     /** nis tingujt; provohet prapë po dështoi */
     fun init(): Premtim<Unit> = rdy ?: nis { merr().await(); if (m != null) { val b = pcm("fx"); val p = pcm("lp"); B = b.await(); leshoje { zombat() }; P_ = p.await(); for ((n, v) in ArrayList(want.entries)) loop(n, v[0], v[1], v[2]) } }.also { rdy = it }
     fun prit(p: Boolean) { /* ndalja e përkohshme bëhet te pjesa e telefonit */ pauz?.invoke(p) }; @JvmField var pauz: ((Boolean) -> Unit)? = null
-    private var mk = Double.NaN; fun muffle(k: Double) { if (m == null || k == mk) return; mk = k; m.mbytja(400 * 38.0.pow(1 - k), 1 - .45 * k) }
+    private var mk = Double.NaN; fun muffle(k: Double) { if (m == null || k == mk) return; mk = k; m.mbytja(400 * 38.0.pow(1 - k), 900 * 17.0.pow(1 - k), 1 - .45 * k) }
     /** luan një tingull: g forca, r shpejtësia, p majtas/djathtas, k korridori, d vonesa; kthen gjatësinë */
     fun play(n: String, g: Double = 1.0, r: Double = 1.0, p: Double = .0, k: Boolean = false, d: Double = .0): Double { val e = fx[n] ?: return .0; return luaj(B, e[0], e[1], g, r, p, k, d) }
     fun play(L: List<String>, g: Double = 1.0, r: Double = 1.0, p: Double = .0, k: Boolean = false, d: Double = .0) = play(L[(R.r() * L.size).toInt()], g, r, p, k, d)
@@ -57,7 +59,7 @@ class Zeri(@JvmField val m: Mikser?) {
     fun cut(id: String? = null) { if (id == null) rg?.ndal(); for (k in if (id != null) listOf(id) else (vo.keys + tk.keys).toList()) { tk[k] = (tk[k] ?: 0) + 1; vo.remove(k)?.let { shuaj(it) } } }
     /** flet: kthen rreshtin me kohët e buzëve; i njëjti njeri s'flet dy herë njëkohësisht */
     suspend fun say(id: String, k: String, g: Double = 1.0, kor: Boolean = false, z: Boolean = false): Rreshti? { cut(id); val t = tk[id]; merr().await(); val l = line(id, k) ?: return null; var b: Pcm? = null; if (m != null) { val q = pre(id, l.w); if (Premtim.gara(q, nis { fli(9e3) }).await() == 0) b = q.vlera }; /* zëri s'erdhi me kohë: mbeten titrat */ if (t != tk[id]) return null
-        if (b != null && m != null) { val c = Cope(b, l.o, l.d + .06, 1.0, false, if (z) Biq().also { it.maja(m.hz, 260.0, 1.0, 5.0) } else null); c.g.v = g; c.g.c = g; c.kan = if (kor) 0 else 1; m.ur { m.shto(c) }; vs = c; vo[id] = c; if (m.degjohet != null) l.now = { val x = c.t0; if (x.isNaN()) -.05 else m.degjohet!!() - x } }; return l }
+        if (b != null && m != null) { val c = Cope(b, l.o, l.d + .06, 1.0, false, if (z) Biq().also { it.maja(m.hz, 260.0, 1.0, 5.0) } else null); c.g.v = g; c.g.c = g; val im = id !in INC; c.kan = if (!kor) 1 else if (im) 3 else 0; if (im) m.ul(l.d + .1); m.ur { m.shto(c) }; vs = c; vo[id] = c; if (m.degjohet != null) l.now = { val x = c.t0; if (x.isNaN()) -.05 else m.degjohet!!() - x } }; return l }
     /** zilja e telefonit */
     inner class Zilja { private val z = m?.let { Zile(it.hz) }; private var h = false; private var u = false; init { if (z != null) m!!.ur { m.shto(z) } }; fun hap() { if (h) return; h = true; if (z != null) m!!.ur { z.hapet() } }; fun ndal() { if (u) return; u = true; rg = null; if (z != null) m!!.ur { z.shuhet(m.tani) } } }
     private var rg: Zilja? = null; fun ring(): Zilja { rg?.ndal(); return Zilja().also { rg = it } }

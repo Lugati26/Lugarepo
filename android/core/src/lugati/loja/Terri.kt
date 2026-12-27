@@ -11,7 +11,7 @@ import kotlin.math.*
 class Terri(private val L: Loja) {
     private val W = L.W; private val S = L.S; private val U = L.U; @JvmField var on = false; private var n = 0; private var nd = .0; private var arb = false
     private fun teksti() { U.drita = if (!on) null else if (W.torchOn) "Fike dritën" else "Ndize dritën" }
-    private fun pyetja() = S.line("ti", "dr2")?.t ?: "Kush është aty?"
+    private fun pyetja() = S.line("ti", "dr2")?.t ?: "Kush osht aty?"
     /** sa sekonda ka qenë ndezur drita në këtë kat */
     val ndez get() = if (arb) 99.0 else nd
     fun drita(v: Boolean? = null) { if (!on) return; W.torchOn = v ?: !W.torchOn; S.play("click", .6); teksti() }

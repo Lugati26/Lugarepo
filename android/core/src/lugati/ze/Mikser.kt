@@ -63,7 +63,7 @@ class Kompres(private val hz: Int, th: Double, knee: Double, ratio: Double, att:
 class Rrjedh(@JvmField var v: Double) { @JvmField var c = v; private var tc = .01; fun ve(x: Double, t: Double) { c = x; tc = max(1e-4, t) }; fun hap(s: Double): Double { if (v != c) { v = c + (v - c) * exp(-s / tc); if (abs(v - c) < 1e-6) v = c }; return v } }
 
 /** Burim zëri që mikseri e luan: copë tingulli, zë, sfond që përsëritet, ose zilja. */
-abstract class Burim { @JvmField var kan = 1; /** 0 korridori, 1 lifti, 2 sfondi */ @JvmField val g = Rrjedh(1.0); @JvmField var pL = 1f; @JvmField var pR = 1f; @JvmField var prit = 0L; @JvmField var ndalet = Long.MAX_VALUE; /** koha e mikserit kur nisi */ @Volatile @JvmField var t0 = Double.NaN; @Volatile @JvmField var mbaroi = false; abstract fun mbush(m: Mikser, x: FloatArray, n: Int): Boolean }
+abstract class Burim { @JvmField var kan = 1; /** 0 korridori, 1 lifti, 2 sfondi, 3 fjalët në korridor (më pak jehonë) */ @JvmField val g = Rrjedh(1.0); @JvmField var pL = 1f; @JvmField var pR = 1f; @JvmField var prit = 0L; @JvmField var ndalet = Long.MAX_VALUE; /** koha e mikserit kur nisi */ @Volatile @JvmField var t0 = Double.NaN; @Volatile @JvmField var mbaroi = false; abstract fun mbush(m: Mikser, x: FloatArray, n: Int): Boolean }
 
 class Cope(val p: Pcm, nga: Double, sa: Double, r: Double, val cikel: Boolean = false, private val z: Biq? = null) : Burim() { @JvmField val r = Rrjedh(r); private val a = nga * p.hz; private val b = min(p.s.size.toDouble(), (nga + sa) * p.hz); @JvmField var pos = a; private val s = p.s
     override fun mbush(m: Mikser, x: FloatArray, n: Int): Boolean { val st = r.hap(n.toDouble() / m.hz) * p.hz / m.hz; val W = Mikser.W; val N = s.size; val ia = a.toInt(); val gj = b - a
@@ -86,22 +86,25 @@ class Zile(private val hz: Int) : Burim() { private var i = 0L; private var f1 =
 class Mikser(@JvmField val hz: Int, rast: (() -> Double)? = null) {
     private val urdhra = ConcurrentLinkedQueue<() -> Unit>(); private val L = ArrayList<Burim>(); private val rr = java.util.Random(7); private val rn = rast ?: { rr.nextDouble() }
     private val rvK = Kumbues(Kumbues.ir(hz, 2.2, .35, rn)); private val rvC = Kumbues(Kumbues.ir(hz, .35, .7, rn)); private val cp = Kompres(hz, -14.0, 30.0, 5.0, .003, .2); private val lm = Kompres(hz, -7.0, .0, 20.0, .001, .09)
-    private val kL = FloatArray(Q); private val kR = FloatArray(Q); private val cL = FloatArray(Q); private val cR = FloatArray(Q); private val aM = FloatArray(Q); private val mL = FloatArray(Q); private val mR = FloatArray(Q); private val x = FloatArray(Q); private val lp = Biq(); private val lpF = Rrjedh(16000.0); private val kG = Rrjedh(1.0); private val mG = Rrjedh(1.0)
+    private val kL = FloatArray(Q); private val kR = FloatArray(Q); private val fL = FloatArray(Q); private val fR = FloatArray(Q); private val cL = FloatArray(Q); private val cR = FloatArray(Q); private val aM = FloatArray(Q); private val mL = FloatArray(Q); private val mR = FloatArray(Q); private val x = FloatArray(Q); private val lp = Biq(); private val lpF = Rrjedh(16000.0); private val lf = Biq(); private val lfF = Rrjedh(16000.0); private val kG = Rrjedh(1.0); private val mG = Rrjedh(1.0); private val aG = Rrjedh(1.0); private var ulT = 0L
     @Volatile private var n = 0L; /** koha e llogaritur, sekonda */ @Volatile var koha = .0; private set
     /** koha që dëgjohet tash nga altoparlanti; e vë pjesa e telefonit */ @Volatile var degjohet: (() -> Double)? = null
     fun ur(f: () -> Unit) { urdhra.add(f) }
     fun shto(b: Burim) { L.add(b) }
     val tani get() = n
-    fun mbytja(f: Double, g: Double) = ur { lpF.ve(f, .08); kG.ve(g, .08) }
+    /** dera e mbyllur: f për zhurmat e korridorit, ff për fjalët (mbyten më pak), g forca */
+    fun mbytja(f: Double, ff: Double, g: Double) = ur { lpF.ve(f, .08); lfF.ve(ff, .08); kG.ve(g, .08) }
+    /** sfondi ulet sa flet dikush dhe kthehet butë */
+    fun ul(d: Double) = ur { ulT = max(ulT, n + (d * hz).toLong()); aG.ve(.4, .07) }
     fun zeri(po: Boolean, menjehere: Boolean = false) = ur { val v = if (po) 1.0 else .0; mG.ve(v, .03); if (menjehere) mG.v = v }
     /** llogarit Q mostra stereo në o (majtas, djathtas, …) */
-    fun hap(o: ShortArray, off: Int = 0) { while (true) (urdhra.poll() ?: break)(); kL.fill(0f); kR.fill(0f); cL.fill(0f); cR.fill(0f); aM.fill(0f); val sk = Q.toDouble() / hz
+    fun hap(o: ShortArray, off: Int = 0) { while (true) (urdhra.poll() ?: break)(); if (ulT in 1..n) { ulT = 0; aG.ve(1.0, .3) }; kL.fill(0f); kR.fill(0f); fL.fill(0f); fR.fill(0f); cL.fill(0f); cR.fill(0f); aM.fill(0f); val sk = Q.toDouble() / hz
         var i = 0; while (i < L.size) { val b = L[i]; if (b.prit >= Q) { b.prit -= Q; i++; continue }; val f = b.prit.toInt(); b.prit = 0; if (b.t0.isNaN()) b.t0 = (n + f).toDouble() / hz; var m = Q - f; var gj = true; if (b.ndalet < n + Q) { m = max(0, (b.ndalet - n - f).toInt()); gj = false }
-            if (m > 0) { val g0 = b.g.v; val g1 = b.g.hap(sk); if (!b.mbush(this, x, m)) gj = false; val s = 1.0 / 32768; var g = (g0 * s).toFloat(); val d = ((g1 - g0) * s / Q).toFloat(); if (b.kan == 2) for (j in 0 until m) { aM[f + j] += x[j] * g; g += d } else { val l = if (b.kan == 0) kL else cL; val r = if (b.kan == 0) kR else cR; val pl = b.pL; val pr = b.pR; for (j in 0 until m) { val v = x[j] * g; l[f + j] += v * pl; r[f + j] += v * pr; g += d } } }
+            if (m > 0) { val g0 = b.g.v; val g1 = b.g.hap(sk); if (!b.mbush(this, x, m)) gj = false; val s = 1.0 / 32768; var g = (g0 * s).toFloat(); val d = ((g1 - g0) * s / Q).toFloat(); if (b.kan == 2) for (j in 0 until m) { aM[f + j] += x[j] * g; g += d } else { val l = when (b.kan) { 0 -> kL; 3 -> fL; else -> cL }; val r = when (b.kan) { 0 -> kR; 3 -> fR; else -> cR }; val pl = b.pL; val pr = b.pR; for (j in 0 until m) { val v = x[j] * g; l[f + j] += v * pl; r[f + j] += v * pr; g += d } } }
             if (!gj) { b.mbaroi = true; L.removeAt(i) } else i++ }
-        val a = kG.v; val e = (kG.hap(sk) - a) / Q; for (j in 0 until Q) { val g = (a + e * j).toFloat(); kL[j] *= g; kR[j] *= g }; System.arraycopy(kL, 0, mL, 0, Q); System.arraycopy(kR, 0, mR, 0, Q); rvK.hap(kL, kR, mL, mR, .55f)
-        for (q in 0 until 4) { lp.ulet(hz, lpF.hap(sk / 4)); lp.hap(mL, q * Q / 4, Q / 4, 0); lp.hap(mR, q * Q / 4, Q / 4, 2) }
-        rvC.hap(cL, cR, mL, mR, .35f); val u = mG.v; val w = (mG.hap(sk) - u) / Q; for (j in 0 until Q) { val g = (u + w * j).toFloat(); mL[j] = (mL[j] + cL[j] + aM[j]) * g; mR[j] = (mR[j] + cR[j] + aM[j]) * g }
+        val a = kG.v; val e = (kG.hap(sk) - a) / Q; for (j in 0 until Q) { val g = (a + e * j).toFloat(); fL[j] *= g; fR[j] *= g; kL[j] *= g; kR[j] *= g; mL[j] = kL[j]; mR[j] = kR[j]; kL[j] += .3f * fL[j]; kR[j] += .3f * fR[j] }; rvK.hap(kL, kR, mL, mR, .55f)
+        for (q in 0 until 4) { lp.ulet(hz, lpF.hap(sk / 4)); lp.hap(mL, q * Q / 4, Q / 4, 0); lp.hap(mR, q * Q / 4, Q / 4, 2); lf.ulet(hz, lfF.hap(sk / 4)); lf.hap(fL, q * Q / 4, Q / 4, 0); lf.hap(fR, q * Q / 4, Q / 4, 2) }
+        rvC.hap(cL, cR, mL, mR, .35f); val u = mG.v; val w = (mG.hap(sk) - u) / Q; val a0 = aG.v; val a1 = (aG.hap(sk) - a0) / Q; for (j in 0 until Q) { val g = (u + w * j).toFloat(); aM[j] *= (a0 + a1 * j).toFloat(); mL[j] = (mL[j] + fL[j] + cL[j] + aM[j]) * g; mR[j] = (mR[j] + fR[j] + cR[j] + aM[j]) * g }
         cp.hap(mL, mR); lm.hap(mL, mR); for (j in 0 until Q) { o[off + 2 * j] = sh(mL[j]); o[off + 2 * j + 1] = sh(mR[j]) }; n += Q; koha = n.toDouble() / hz }
     private fun sh(v: Float): Short { val y = v * (1.1f * 32767f); return (if (y >= 32767f) 32767 else if (y <= -32768f) -32768 else (y + (if (y < 0) -.5f else .5f)).toInt()).toShort() }
     companion object { /** interpolim me 16 pika (sinc me dritare), 512 vende mes dy mostrave */ @JvmField val W = FloatArray(512 * 16).also { t -> for (f in 0 until 512) { var s = .0; val v = DoubleArray(16) { k -> val x = k - 7 - f / 512.0; val q = PI * x * .94; val u = (x + 8) / 16; val h = .42 - .5 * cos(2 * PI * u) + .08 * cos(4 * PI * u); ((if (abs(q) < 1e-9) 1.0 else sin(q) / q) * h).also { s += it } }; for (k in 0..15) t[f * 16 + k] = (v[k] / s).toFloat() } } }

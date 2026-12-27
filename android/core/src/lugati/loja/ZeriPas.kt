@@ -33,7 +33,7 @@ class ZeriPas(private val L: Loja) {
     private val PY = listOf(Triple("q1", "who", "ek"), Triple("q3", "bite", "ek3"), Triple("im2", "hi", "ev"))
     suspend fun kati(p: Actor, e: Kat, r: Int) {
         val G = L.G; val z = z!!; val P = p.root.position; val f = z.t == 2; val b = Z["z7"]!!; val nm = emri(z.id)
-        suspend fun fol(k: String) { val l = S.say(z.id, k, 1.7, true); L.chk(r); if (l == null) return; L.sub("Prapa derës", l.t, l.d + 1); p.say(l); L.sleep(l.d + .15) }
+        suspend fun fol(k: String) { val l = S.say(z.id, k, if (z.id == "zekri") 1.7 else 1.25, true); L.chk(r); if (l == null) return; L.sub("Prapa derës", l.t, l.d + 1); p.say(l); L.sleep(l.d + .15) }
         P.set(.0, .0, if (f) -1.35 else -1.15); p.root.rotation.y = .0; p.root.visible = true; p.look = null; p.play(if (f) "z_idle" else "nerv", .0); p.known = true; S.muffle(.42); S.loop("dread", .14, 1.0)
         try {
             L.sleep(.5); trokit(2); kartela(z); fol(if (f && z.ku != "lift") "r2" else "r1")
