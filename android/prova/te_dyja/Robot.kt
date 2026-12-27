@@ -1,30 +1,17 @@
-// Robot që e luan lojën native pa ekran: robot <strategjia> <lojëra> <x|vazhdo> <lehte|normal|nata> [fara] ; strategjitë: mire, mbyll, hap, vone, rastesi, kap, lere, shero, flete
+// Roboti që e luan lojën vetë, me taktika të ndryshme, dhe shënon çdo gabim. Punon në kompjuter dhe brenda aplikacionit të provës.
 package lugati.prova
 
 import lugati.*
 import lugati.bota.*
-import lugati.gl.*
 import lugati.loja.*
 import lugati.m3.*
 import lugati.njeri.*
 import lugati.ui.*
-import java.io.File
-import java.lang.reflect.Proxy
 
-/** kartelë grafike e zbrazët: numëron vetëm çka mbetet pa u liruar */
-class GlBosh { @JvmField val gjalle = HashMap<String, HashSet<Int>>(); private var n = 0
-    val gl = Proxy.newProxyInstance(Gl::class.java.classLoader, arrayOf(Gl::class.java)) { _, m, a -> val e = m.name
-        if (e.startsWith("gen") && e != "generateMipmap") { val i = ++n; gjalle.getOrPut(e.substring(3)) { HashSet() }.add(i); i } else if (e.startsWith("delete")) { gjalle[e.substring(6)]?.remove(a[0] as Int); null } else when (m.returnType) { Int::class.java -> if (e == "getError") 0 else if (e == "program") ++n else 1; Boolean::class.java -> true; String::class.java -> "bosh"; else -> null } } as Gl
-    fun sa() = gjalle.entries.filter { it.value.isNotEmpty() }.joinToString(" ") { it.key + " " + it.value.size } }
-
-lateinit var GB: GlBosh; private val BOSH = Foto(4, 4, java.nio.ByteBuffer.allocateDirect(64))
-/** pajisje pa foto: teksturat janë 4x4, tabelat s'vizatojnë asgjë */
-class PlatBosh(d: File, val q: PlatDesk = PlatDesk(d)) : Platforma by q { override fun foto(b: ByteArray, maxW: Int) = Foto(4, 4, java.nio.ByteBuffer.allocateDirect(64)); private val kn = Proxy.newProxyInstance(Tabele::class.java.classLoader, arrayOf(Tabele::class.java)) { _, m, _ -> if (m.name == "foto") Foto(4, 4, java.nio.ByteBuffer.allocateDirect(64)) else null } as Tabele; override fun tabele(w: Int, h: Int) = kn }
-val gabimet = ArrayList<String>()
-fun lojaBosh(low: Boolean = true): Loja { GB = GlBosh(); val b = PlatBosh(File(System.getProperty("asete"))); PL = b.q; P = b; UI.gjereF = { t, _, m -> t.length * m * .45 }; Bota.shpejt = true; lugati.njeri.Q.low = low; Koha.gabim = { e -> gabimet.add(e.toString() + " @ " + e.stackTrace.filter { "lugati" in it.className }.take(5).joinToString(" < ") { it.fileName + ":" + it.lineNumber }) }
-    val W = Bota(GB.gl, low); W.iw = 390.0; W.ih = 844.0; W.dpr = 2.0; W.size(); W.skip = true; val L = Loja(W, lugati.ze.Zeri(null), Pamja()); val p = nis { L.nise() }; var n = 0; while (!p.perfundoi && n++ < 20000) hapi(L, .05); prit(p); return L }
-/** një kuadër: ora ecën vetëm kur s'ka punë në sfond */
-fun hapi(L: Loja, dt: Double) { while (PL.punet.get() > 0) { Koha.puno(Koha.tani); if (PL.punet.get() > 0) Thread.sleep(0, 200000) }; Koha.puno(Koha.tani + dt * 1000); L.frame(dt) }
+/** çka ndërron mes kompjuterit dhe telefonit: si ecën një kuadër dhe ku shkruhet rezultati */
+object Mjedisi { @JvmField var hapi: (Loja, Double) -> Unit = { _, _ -> }; @JvmField var shkruaj: (String) -> Unit = { kotlin.io.println(it) }; @JvmField var kujtesa: () -> String = { "" } }
+fun hapi(L: Loja, dt: Double) = Mjedisi.hapi(L, dt)
+private fun println(s: String) = Mjedisi.shkruaj(s)
 
 class Rez(val st: String) { val kate = ArrayList<String>(); var t = .0; var jam = 0; var fund = "PA MBARUAR"; val gab = LinkedHashSet<String>(); var zg = 0; var plot = 0; var kthyer = 0; val jh = ArrayList<String>(); val kor = LinkedHashMap<Int, String>(); var emrat = ""; var flk = ""; var dl = 0; var ms = 0L; var mem = ""; val tekste = LinkedHashSet<String>() }
 
@@ -60,14 +47,6 @@ fun robot(L: Loja, st: String, extra: String, vesht: String, r: java.util.Random
         val inf = if (e.k == 'J') L.JH.z!!.t != 1 else e.k != 'H' && !(e.k == 'F' && (er() > .3 || st == "lere" || st == "flete")); var w = if (inf) "shut" else "let"; var dl = if (inf) (if (e.k == 'B') .5 else 1.0) else 1.0; if (st == "mbyll") w = "shut"; if (st == "hap") w = "let"; if (st == "vone") dl = if (e.k == 'B') 3.0 else 1e9; if (st == "rastesi") { w = if (er() < .25) (if (inf) "let" else "shut") else w; dl = if (e.k == 'B') 1 + er() * 2.4 else 3.0 }
         if (e.k == 'B' || !U.let.ka) w = "shut"; if (st == "kap") { val cu = L.cur; if (e.k == 'H') w = if (G.i % 3 != 0) "let" else "shut" else if (e.k == 'M') { if (!(!L.near && nearT > 1 && !U.ask.ka)) continue; dl = .7 } else if (cu == null || cu.root.position.z < (if (e.id == "z3") -1.9 else -2.9)) continue else dl = .0 }
         val b = if (w == "let") U.let else U.shut; if (!b.jo && b.ka && nearT > dl) { (if (w == "let") a.let else a.shut)?.invoke(); nearT = if (w == "let" && G.saved.size >= L.vend()) -1.0 else -99.0 } }
-    o.ms = (System.nanoTime() - T0) / 1000000; o.mem = GB.sa() + " lëvizje ${L.movers.size}"; return o }
+    o.ms = (System.nanoTime() - T0) / 1000000; o.mem = Mjedisi.kujtesa() + " lëvizje ${L.movers.size}"; return o }
 
 fun shkruajRez(o: Rez, gj: Boolean) { println("${o.st} | ${o.fund} | koha ${Math.round(o.t)} s (${o.ms} ms) | kapje dere ${o.jam} | ${o.mem}"); if (o.gab.isNotEmpty()) println("   GABIM " + o.gab.take(6).joinToString(" ; ")); if (!gj) return; if (o.kor.isNotEmpty()) println("   korridori: " + o.kor.entries.joinToString(", ") { "${it.key} ${it.value}" }); if (o.jh.isNotEmpty() || o.dl > 0) println("   jehona: ${o.jh.joinToString(", ")} | drita ${o.dl}"); println("   vendime në lift ${o.zg} fleta ${o.flk} zgjodhi ${o.plot} kthyer ${o.kthyer} | ${o.emrat}\n   ${o.kate.joinToString(" ; ")}") }
-
-fun robotProva(a: List<String>) {
-    val st = a.getOrNull(0) ?: "mire"; val n = a.getOrNull(1)?.toInt() ?: 1; val ex = a.getOrNull(2) ?: "x"; val ve = a.getOrNull(3) ?: "normal"; val fr = a.getOrNull(4)?.toLong() ?: 1L; val gj = System.getProperty("shkurt") == null; val lim = (System.getProperty("sek") ?: "70").toDouble(); val T0 = System.nanoTime()
-    R.g.setSeed(fr); val L = lojaBosh(); println("gati ${(System.nanoTime() - T0) / 1000000} ms, " + GB.sa()); val r = java.util.Random(fr); val T = LinkedHashSet<String>()
-    if (ex == "skena") for (t in st.split(',')) { for (k in 0 until n) { val o = robot(L, "mire", "x", ve, r, null, { leshoje { L.start(false, t) } }, 400.0); o.tekste.forEach { T.add(it) }; println("$t: ${o.fund} koha ${Math.round(o.t)} s (${o.ms} ms) ${o.kate} ${o.mem}" + (if (o.gab.isNotEmpty()) " GABIM " + o.gab.take(5) else "")) } }
-    else for (k in 0 until n) { if ((System.nanoTime() - T0) / 1e9 > lim) break; val o = robot(L, st, ex, ve, r, System.getProperty("dita")); T.addAll(o.tekste); shkruajRez(o, gj) }
-    System.getProperty("tekste")?.let { f -> File(f).writeText(T.joinToString("\n")) }
-    if (gabimet.isNotEmpty()) { println("GABIME ${gabimet.size}:"); gabimet.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(10).forEach { println("  ${it.value}x ${it.key}") } }; System.exit(0) }

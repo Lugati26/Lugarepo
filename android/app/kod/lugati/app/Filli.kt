@@ -79,7 +79,7 @@ class Filli(private val akt: Aktiviteti, private val xhami: Mbulesa, private val
         while (prit(true)) try { kuadri(); gab = 0 } catch (e: Throwable) { Log.e("LUGATI", "kuadri", e); if (++gab == 40) { akt.gabim(); return } }
         tingulli.mbaro(); egl.mbyll()
     }
-    private var para = 0L; private var ora = .0; private var rivizato = false; /** krejt çka i duhet menysë u ngarkua */ private var gati = false
+    private var para = 0L; private var ora = .0; private var rivizato = false; /** krejt çka i duhet menysë u ngarkua */ private var gati = false; private var skajeLire = false
     /** pret sa nuk ka ku të vizatohet. false: aplikacioni u mbyll */
     private fun prit(krejt: Boolean): Boolean { synchronized(o) { while (true) {
         if (fund) { if (lidhur) { egl.lidh(null); lidhur = false; o.notifyAll() }; return false }
@@ -102,17 +102,29 @@ class Filli(private val akt: Aktiviteti, private val xhami: Mbulesa, private val
     private val reg = Regjistrues(2.0); private var mat = .0; private var matN = 0; private var matT = .0; private var matP = .0
 
     private fun kuadri() {
-        val W = W!!; val t0 = System.nanoTime(); val d = (t0 - para) / 1e9; para = t0; ora += d * 1000
+        val t0 = System.nanoTime(); val d = (t0 - para) / 1e9; para = t0; if (prove && gati && !provuar) { provuar = true; prova() }
+        val doli = hapi(d); val m = 16.0 - (System.nanoTime() - t0) / 1e6
+        if (doli) { L.shpejtesia(d); if (m > 5.5) sleep(m.toLong()) /* ekranet 120 Hz: 60 kuadro mjaftojnë, telefoni nxehet më pak */ } else synchronized(o) { if (!nderroi && !fund && m >= 1) o.wait(m.toLong()) }
+    }
+    /** një hap i lojës: ora, logjika, vizatimi dhe xhami. true: doli kuadër i ri në ekran */
+    fun hapi(d: Double): Boolean {
+        val W = W!!; val t0 = System.nanoTime(); ora += d * 1000
         masa?.let { m -> if (m !== masaE) { val e = masaE!!; masaE = m; skajet(m); if (m.w != e.w || m.h != e.h || m.dpr != e.dpr) { L.masa(m.w, m.h, m.dpr); rivizato = true }; masaR = m } }
         Koha.puno(ora); val k0 = W.kuadro; if (gati) L.frame(d.coerceIn(.001, .05))
         // sipërfaqe e re gjatë pauzës: kuadri i fundit vizatohet prapë
         if (rivizato && W.kuadro == k0 && !U.menu && (U.hud || U.fundi)) W.vizato(.0)
         if (V.hap(min(d, .1))) { val l = xhami.boshe(); reg.nise(l); V.vizato(reg); xhami.shfaq(l) }
-        val pune = (System.nanoTime() - t0) / 1e9
-        if (W.kuadro != k0) { rivizato = false
-            when (val g = egl.shfaq()) { 0 -> {}; EGL_CONTEXT_LOST -> { Log.e("LUGATI", "karta grafike u rinis"); akt.rinis() }; else -> { Log.w("LUGATI", "eglSwapBuffers 0x" + Integer.toHexString(g)); synchronized(o) { if (sip != null) { nderroi = true; o.wait(30) } } } }
-            L.shpejtesia(d); val m = 16.0 - (System.nanoTime() - t0) / 1e6; if (m > 5.5) sleep(m.toLong()) /* ekranet 120 Hz: 60 kuadro mjaftojnë, telefoni nxehet më pak */
-        } else { val m = 16.0 - (System.nanoTime() - t0) / 1e6; synchronized(o) { if (!nderroi && !fund && m >= 1) o.wait(m.toLong()) } }
-        if (prove) { mat += d; matN++; matT = max(matT, d); matP += pune; if (mat > 5) { Log.i("LUGATI", "%.1f kuadro/s, më i gjati %.0f ms, puna %.1f ms, loja %dx%d, xhami %d".format(matN / mat, matT * 1000, matP / matN * 1000, W.R?.w, W.R?.h, xhami.vizatime)); mat = .0; matN = 0; matT = .0; matP = .0; xhami.vizatime = 0 } }
+        val lire = U.hud && U.dg == null && !U.fundi; if (lire != skajeLire) { skajeLire = lire; xhami.post { xhami.skajet(lire) } }
+        val doli = W.kuadro != k0; matP += (System.nanoTime() - t0) / 1e9
+        if (doli) { rivizato = false
+            when (val g = egl.shfaq()) { 0 -> {}; EGL_CONTEXT_LOST -> { Log.e("LUGATI", "karta grafike u rinis"); akt.rinis() }; else -> { Log.w("LUGATI", "eglSwapBuffers 0x" + Integer.toHexString(g)); synchronized(o) { if (sip != null) { nderroi = true; o.wait(30) } } } } }
+        if (prove) { mat += d; matN++; matT = max(matT, d); if (mat > 5) { Log.i("LUGATI", "%.1f kuadro/s, më i gjati %.0f ms, puna %.1f ms, loja %dx%d, xhami %d".format(matN / mat, matT * 1000, matP / matN * 1000, W.R?.w, W.R?.h, xhami.vizatime)); mat = .0; matN = 0; matT = .0; matP = .0; xhami.vizatime = 0 } }
+        return doli
     }
+
+    // ---------- vetëm te APK-ja e provës: roboti dhe skenat (android/app/prove); në APK-në e vërtetë ajo klasë nuk ekziston
+    private var provuar = false
+    private fun prova() { val k = try { Class.forName("lugati.prova.NeTelefon") } catch (_: ClassNotFoundException) { return }; k.getMethod("nis", Filli::class.java, Loja::class.java, Vizato::class.java, android.content.Intent::class.java).invoke(null, this, L, V, akt.intent) }
+    /** hap me kohë të caktuar; false: aplikacioni u mbyll */
+    fun hapiProve(d: Double): Boolean { if (!prit(true)) return false; hapi(d); para = System.nanoTime(); return true }
 }

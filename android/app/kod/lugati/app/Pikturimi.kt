@@ -4,6 +4,7 @@ package lugati.app
 import android.content.Context
 import android.content.res.AssetManager
 import android.graphics.*
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -131,7 +132,10 @@ class Mbulesa(ctx: Context) : View(ctx) {
     fun boshe(): Lista = lira.poll() ?: Lista()
     fun shfaq(l: Lista) { gati.getAndSet(l)?.let { it.zbraz(); lira.add(it) }; postInvalidateOnAnimation() }
     override fun onDraw(c: Canvas) { gati.getAndSet(null)?.let { n -> tash?.let { it.zbraz(); lira.add(it) }; tash = n }; val l = tash ?: return; vizatime++; val q = c.save(); try { p.luaj(c, l) } catch (e: RuntimeException) { Log.e("LUGATI", "vizatimi", e) } finally { c.restoreToCount(q) } }
-    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { masa?.invoke() }
+    /** gjatë lojës gishti ecën lirisht deri te skajet (prozhektori): gjesti "Prapa" i telefonit vlen vetëm në meny dhe te dritaret */
+    private var lire = false
+    fun skajet(v: Boolean) { lire = v; if (Build.VERSION.SDK_INT >= 29) systemGestureExclusionRects = if (v) listOf(Rect(0, 0, width, height)) else emptyList() }
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { skajet(lire); masa?.invoke() }
     @android.annotation.SuppressLint("ClickableViewAccessibility") override fun onTouchEvent(e: MotionEvent): Boolean { prekja?.invoke(e); return true }
     override fun onHoverEvent(e: MotionEvent): Boolean { prekja?.invoke(e); return true }
 }

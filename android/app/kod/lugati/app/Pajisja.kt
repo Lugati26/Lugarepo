@@ -41,7 +41,9 @@ class Pajisja(private val akt: Aktiviteti, private val tingulli: Tingulli) : Pla
         val m = dekodo(b, s, true); val px = ByteBuffer.allocateDirect(m.byteCount).order(ByteOrder.nativeOrder()); m.copyPixelsToBuffer(px); px.position(0); val f = Foto(m.width, m.height, px); m.recycle(); return f }
     override fun figure(b: ByteArray): Figure = FigAnd(dekodo(b, 1, false))
     override fun tabele(w: Int, h: Int): Tabele = TabeleAnd(w, h)
-    override fun sfond(f: () -> Unit) { ex.execute(f) }
+    /** punë që ende s'kanë mbaruar në sfond */
+    @JvmField val punet = AtomicInteger()
+    override fun sfond(f: () -> Unit) { punet.incrementAndGet(); ex.execute { try { f() } finally { punet.decrementAndGet() } } }
 
     override fun lexo(k: String): String? = sp.getString(k, null)
     override fun ruaj(k: String, v: String?) { val e = sp.edit(); if (v == null) e.remove(k) else e.putString(k, v); e.apply() }

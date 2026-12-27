@@ -16,7 +16,9 @@ class GlDesk : Gl {
     private fun a(b: Buffer?): Long = when (b) { null -> NULL; is ByteBuffer -> memAddress(b); is FloatBuffer -> memAddress(b); is IntBuffer -> memAddress(b); is ShortBuffer -> memAddress(b); else -> throw Error("buferi") }
     override fun texImage2D(t: Int, l: Int, i: Int, w: Int, h: Int, f: Int, ty: Int, b: Buffer?) = nglTexImage2D(t, l, i, w, h, 0, f, ty, a(b)); override fun texSubImage2D(t: Int, l: Int, x: Int, y: Int, w: Int, h: Int, f: Int, ty: Int, b: Buffer) = nglTexSubImage2D(t, l, x, y, w, h, f, ty, a(b))
     override fun generateMipmap(t: Int) = glGenerateMipmap(t); override fun genTexture(): Int { tex++; return glGenTextures() }; override fun deleteTexture(id: Int) { tex--; glDeleteTextures(id) }; override fun pixelStorei(p: Int, v: Int) = glPixelStorei(p, v)
+    private var nrK = 0
     override fun program(vs: String, fs: String, attr: Array<String>): Int {
+        System.getProperty("karteles")?.let { d -> val n = "%03d".format(++nrK); java.io.File(d, "$n.vert").writeText(vs); java.io.File(d, "$n.frag").writeText(fs) }
         fun sh(t: Int, s: String): Int { val x = glCreateShader(t); glShaderSource(x, s); glCompileShader(x); if (glGetShaderi(x, GL_COMPILE_STATUS) == 0) { val l = glGetShaderInfoLog(x); throw Error("shader: $l\n" + s.lines().mapIndexed { i, r -> "${i + 1}: $r" }.filter { q -> Regex("0:(\\d+)").findAll(l).any { m -> kotlin.math.abs(m.groupValues[1].toInt() - q.substringBefore(':').toInt()) < 2 } }.joinToString("\n")) }; return x }
         val a = sh(GL_VERTEX_SHADER, vs); val b = sh(GL_FRAGMENT_SHADER, fs); val p = glCreateProgram(); glAttachShader(p, a); glAttachShader(p, b); attr.forEachIndexed { i, n -> glBindAttribLocation(p, i, n) }; glLinkProgram(p)
         if (glGetProgrami(p, GL_LINK_STATUS) == 0) throw Error("lidhja: " + glGetProgramInfoLog(p)); glDeleteShader(a); glDeleteShader(b); prog++; return p }
