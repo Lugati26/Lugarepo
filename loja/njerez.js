@@ -2,6 +2,8 @@
 import {H,KUSH,AF} from './rregulla.js';
 import {U} from './human.js';
 const $=i=>document.getElementById(i),RE=Object.keys(H),el=(n,k,t)=>{const e=document.createElement(n);if(k)e.className=k;if(t!=null)e.textContent=t;return e};
+// fotografia e fytyrave merret qysh në nisje, që lista të mos hapet me katrorë të zinj
+let FT;export const merrFytyrat=()=>{if(FT)return;FT=new Image();FT.onerror=()=>{FT=null};FT.src=U('t/fyt.webp')};
 // fytyra e secilit, nga një fotografi e përbashkët me 6x4 fytyra; i mban përmasat e veta sado e gjatë që është kartela
 export const fytyra=id=>{const i=RE.indexOf(id),e=el('i','ft'),f=el('i');f.style.backgroundImage=`url("${U('t/fyt.webp')}")`;f.style.backgroundPosition=`${i%6*20}% ${(i/6|0)*100/3}%`;e.append(f);return e};
 export const kartela=(id,rr=[])=>{const s=el('span');s.append(el('b','',H[id][0]),el('em','',KUSH[id]),el('span','',AF[id][1]));for(const[k,t]of rr)s.append(el('span',k,t));return[fytyra(id),s]};
