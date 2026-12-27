@@ -277,7 +277,7 @@ class Vizatues(val gl: Gl, val low: Boolean) {
     /** përgatit programin e një objekti para se të duket, që pamja të mos ngecë */
     fun gati(s: Scene, o: Object3D) { o.traverse { x -> if (x is Mesh) { val m = x.material; for (t in listOf(m.map, m.normalMap, m.roughnessMap, m.emissiveMap, m.lightMap)) if (t != null && !ngarkuar(t) && t.image != null) ngarko(t); gg(x.geometry) } } }
 
-    companion object { val NJESI = mapOf("uMap" to 0, "uNor" to 1, "uOrm" to 2, "uEmM" to 3, "uLM" to 4, "uEnv" to 5, "uPr" to 6, "uSMap" to 7, "uSh" to 8, "uKo" to 9, "uMo" to 10, "iA" to 11, "iB" to 12, "iN" to 13) }
+    companion object { val NJESI = mapOf("uMap" to 0, "uNor" to 1, "uOrm" to 2, "uEmM" to 3, "uLM" to 4, "uEnv" to 5, "uSMap" to 7, "uSh" to 8, "uKo" to 9, "uMo" to 10, "iA" to 11, "iB" to 12, "iN" to 13) }
 }
 /** numër që ndryshon, i lidhur me një uniform */
 class Num(@JvmField var v: Double = 0.0)

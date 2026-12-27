@@ -20,9 +20,9 @@ S.listen(0,'127.0.0.1',async()=>{
     m('exit',[...W.cabM,...Object.values(W.cache).flatMap(q=>q.M)].find(x=>x.material.userData.e=='exit').material.map.image);m('cookie',W.torch.map.image,1);
     W.pusi();let pu=null;W.pus.traverse(o=>{if(o.material?.map&&!pu)pu=o.material.map.image});m('pusi',pu);W.dalja(1);let ag=null;W.dl.traverse(o=>{if(o.material?.map&&!ag)ag=o.material.map.image});m('agimi',ag);W.dalja(0);W.ndalu();return R});
   for(const n in F)ruaj('b/'+n+'.webp',Buffer.from(F[n].split(',')[1],'base64'));
-  // ---- teksturat që faqja i vizaton për njerëzit: shamia, këmisha, thurja, pëlhura, lecka
-  const N=await p.evaluate(async()=>{const R={},imp=n=>import(new URL(n,location.href).href),{strategi,printTex}=await imp('strategi.js'),{kapela}=await imp('cifti.js'),{jehona}=await imp('jehona.js'),q=(n,c,k)=>R[n]=c.toDataURL('image/webp',k),cv=p=>{const S=new Set();p.root.traverse(o=>{for(const t of[o.material?.map,o.material?.bumpMap])if(t?.image instanceof HTMLCanvasElement)S.add(t.image)});return[...S]};
-    q('print',printTex().image,.92);q('shami',cv(strategi(await __g.make('arberi',{})))[0],.92);q('thurje',cv(kapela(await __g.make('plaku',{}),{}))[0],1);q('pelhure',cv(kapela(await __g.make('puntori',{}),{strehe:1}))[0],1);q('lecka',cv(jehona(await __g.make('z4',{z:1,f:1})))[0],.92);return R});
+  // ---- teksturat që faqja i vizaton për njerëzit: thurja, pëlhura, lecka
+  const N=await p.evaluate(async()=>{const R={},imp=n=>import(new URL(n,location.href).href),{kapela}=await imp('cifti.js'),{jehona}=await imp('jehona.js'),q=(n,c,k)=>R[n]=c.toDataURL('image/webp',k),cv=p=>{const S=new Set();p.root.traverse(o=>{for(const t of[o.material?.map,o.material?.bumpMap])if(t?.image instanceof HTMLCanvasElement)S.add(t.image)});return[...S]};
+    q('thurje',cv(kapela(await __g.make('plaku',{}),{}))[0],1);q('pelhure',cv(kapela(await __g.make('puntori',{}),{strehe:1}))[0],1);q('lecka',cv(jehona(await __g.make('z4',{z:1,f:1})))[0],.92);return R});
   for(const n in N)ruaj('t/'+n+'.webp',Buffer.from(N[n].split(',')[1],'base64'));
   // ---- pasqyrimet: shtatë nivele, secili me vrazhdësinë e vet, në RGB9E5
   for(const k of['cab','banesa','spital','zyra','bodrum']){const r=await p.evaluate(async k=>{const T=await import('three'),W=__g.W,r=W.r;if(k!='cab')await W.theme(k);const t=k=='cab'?W.env0:W.s.environment,N=[.0525,.09,.15,.28,.5,.8,1.0],H=t.image.height,mx=Math.log2(H)-2,B=[];

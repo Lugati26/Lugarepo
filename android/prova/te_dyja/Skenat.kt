@@ -5,6 +5,8 @@ import lugati.*
 import lugati.bota.*
 import lugati.loja.*
 import lugati.m3.*
+import lugati.njeri.Json
+import lugati.njeri.obj
 import lugati.ui.*
 import kotlin.math.*
 
@@ -24,7 +26,7 @@ abstract class Ekran(@JvmField val L: Loja, @JvmField val V: Vizato) {
 }
 private fun println(s: String) = Mjedisi.shkruaj(s)
 
-fun skenat(E: Ekran, a: List<String>) { val L = E.L; val U = E.U; val G = { L.G }
+fun skenat(E: Ekran, a: List<String>) { val L = E.L; val U = E.U; val W = E.W; val G = { L.G }
     for (n in a) { val t0 = System.nanoTime(); try { when (n) {
         "menu0" -> {}
         "menu" -> { E.derisa(30.0) { E.V.K.gati() }; E.ec(9.0); E.foto(n) }
@@ -46,6 +48,12 @@ fun skenat(E: Ekran, a: List<String>) { val L = E.L; val U = E.U; val G = { L.G 
         "plot" -> { L.begin(test = "plot"); E.derisa { U.akte && !U.let.jo }; E.shtyp("let"); println("  gati " + E.derisa(20.0) { U.dg == Dg.FLETA }); U.flete?.let { f -> E.shtyp("p_" + f.L[1].id) }; E.foto(n); U.mbyll(); L.dil(); E.derisa(20.0) { U.menu && !U.err } }
         "lifti" -> { L.begin(test = "plot"); E.derisa { U.akte }; L.G.kuti = 1; E.shtyp("lif"); println("  fleta ${U.dg}"); U.flete?.let { f -> E.shtyp("p_" + f.L[0].id) }; E.foto(n); U.mbyll(); L.dil(); E.derisa(20.0) { U.menu && !U.err } }
         "shenja" -> { L.begin(test = "zekri"); E.derisa { U.akte }; U.shenja = "Veshi i mirë"; U.shenjaPo = true; U.kuti0(L); E.ec(.4); E.foto(n); U.shenjaPo = false; L.dil(); E.derisa(20.0) { U.menu && !U.err } }
+        "strategi1" -> { L.begin(test = "strategi"); println("  gati " + E.derisa { (L.cur?.tel?.k ?: 9.0) < .02 }); E.ec(.6); E.foto(n); L.dil(); E.derisa(20.0) { U.menu && !U.err } }
+        "strategi2" -> { L.begin(test = "s3"); println("  gati " + E.derisa { val q = L.ins.firstOrNull { it.id == "strategi" }; (q?.tel?.k ?: 9.0) < .02 && abs(W.yawS) > .5 }); E.ec(.3); E.foto(n); L.dil(); E.derisa(20.0) { U.menu && !U.err } }
+        "grup" -> { val g = Gj("normal"); g.i = N0 - 1; g.saved = listOf("roja", "linda", "plaku", "vajza", "strategi"); g.deck = List(N0) { Kat('B', "z1") }; L.G.cp = obj(Json(json(g.mare(g.saved.takeLast(2).map { it to true }))).lexo()); L.begin(at = true)
+            fun para() = E.derisa(60.0) { if (U.akte && !U.shut.jo && L.act.shut != null) L.act.shut?.invoke(); if (L.ins.any { it.shtyn }) return@derisa true; false }
+            println("  mbajnë derën " + para()); E.ec(.6); E.foto("grup1"); val x = L.ins.firstOrNull { it.id == "strategi" }?.root?.position?.x ?: .0; W.yaw = if (x > 0) -.55 else .55; E.ec(.7); E.foto("grup2"); W.yaw = .0
+            println("  dalja " + E.derisa(90.0) { L.act.push?.invoke(); if (U.akte && !U.shut.jo) L.act.shut?.invoke(); W.dawnT > .2 }); println("  grupi " + E.derisa(60.0) { W.calm }); E.ec(3.0); E.foto("grup3"); println("  fundi " + E.derisa(40.0) { U.fundi }); E.ec(1.0); E.foto("grup4"); L.dil(); E.derisa(20.0) { U.menu && !U.err } }
         "humb", "fit", "ditaf" -> { L.G = Gj().also { g -> g.deck = ArrayList(); g.i = if (n == "humb") 9 else 24; g.saved = listOf("arberi", "drita", "zekri", "esati", "linda", "strategi", "xhaviti").filter { it in H }; g.lost = 2; g.killed = if (n == "humb") 3 else 8; g.hp = 78.0; g.floor = if (n == "humb") 15 else 0; g.h = "1111011111"; if (n == "humb") { g.cp = null }; g.fit = listOf("dera90") ; if (n == "ditaf") { g.dita = "2026-12-27"; g.h = "111101111011111101111011" } }; U.menu = false; leshoje { L.over(n != "humb", if (n == "humb") "Zombi i çalë hyri para se të mbyllej dera." else "", if (n == "humb") "hyri" else "mire", if (n == "humb") kat('B', "z1") else null) }; println("  gati " + E.derisa(120.0) { U.fundi }); E.ec(2.0); E.foto(n); println("  ${U.et} | ${U.ew} | ${U.ef} | ${U.esh}"); E.shtyp("mny"); E.derisa(20.0) { U.menu && !U.err } }
         else -> println("s'ka $n") } } catch (e: Throwable) { println("GABIM te $n: $e"); Koha.gabim(e) }
         println("$n ${(System.nanoTime() - t0) / 1000000} ms, vizatimi ${E.koheV / 1000000} ms, menu ${U.menu}") } }

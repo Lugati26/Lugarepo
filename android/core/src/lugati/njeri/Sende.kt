@@ -1,4 +1,4 @@
-// Pamja e veçantë e disa personave: shamia e Strategit, kapelat, lecka e Jehonës. Port i strategi.js, cifti.js dhe jehona.js.
+// Pamja e veçantë e disa personave: kapelat dhe lecka e Jehonës. Port i cifti.js dhe jehona.js.
 package lugati.njeri
 
 import lugati.*
@@ -11,7 +11,7 @@ private fun rrjete(pos: ArrayList<Float>, uv: ArrayList<Float>?, ix: ArrayList<I
 private fun ArrayList<Float>.v(x: Double, y: Double, z: Double) { add(x.toFloat()); add(y.toFloat()); add(z.toFloat()) }
 private fun ArrayList<Float>.u(x: Double, y: Double) { add(x.toFloat()); add(y.toFloat()) }
 
-/** rrezja e kokës bashkë me flokët në çdo drejtim, që shamia ose kapela të shtrihet fort mbi kokë */
+/** rrezja e kokës bashkë me flokët në çdo drejtim, që kapela të shtrihet fort mbi kokë */
 private fun rrezet(src: List<FloatArray>, E: DoubleArray, NA: Int, NR: Int, cy: Double, zc: Double, kufi: Double, rMax: Double, lemim: Int): Array<DoubleArray> {
     var m = 0; for (P in src) m += P.size / 3; val D = FloatArray(m * 4); var n = 0
     for (P in src) for (i in 0 until P.size / 3) { val x = P[i * 3].toDouble(); val y = P[i * 3 + 1] - cy; val z = P[i * 3 + 2] - zc; val r = hyp(x, y, z); if (y > -.05 && r > .05 && r < rMax) { D[n++] = (x / r).toFloat(); D[n++] = (y / r).toFloat(); D[n++] = (z / r).toFloat(); D[n++] = r.toFloat() } }
@@ -21,23 +21,6 @@ private fun rrezet(src: List<FloatArray>, E: DoubleArray, NA: Int, NR: Int, cy: 
     val c = G[NR].sum() / NA; G[NR].fill(c); return G }
 /** maja e kokës dhe thellësia e saj në lartësinë [ul] nën majë */
 private fun koka(M: List<FloatArray>, P: FloatArray, ul: Double): Triple<Double, Double, Double> { var top = -9.0; for (q in M) for (i in 1 until q.size step 3) top = max(top, q[i].toDouble()); val y0 = top - ul; var z0 = 9.0; var z1 = -9.0; for (i in 0 until P.size / 3) if (abs(P[i * 3 + 1] - y0) < .015) { z0 = min(z0, P[i * 3 + 2].toDouble()); z1 = max(z1, P[i * 3 + 2].toDouble()) }; return Triple(top, z0, z1) }
-
-/** Strategi: shami e plotë vjollcë mbi kokë, me nyje e bishta prapa. */
-suspend fun strategi(p: Actor): Actor {
-    val m = Material.std("#ffffff", .9); m.map = ctex("t/shami.webp", true, 8, false, true, true).also { p.tx.add(it) }; m.side = Ane.DYJA; p.mats.add(m)
-    sfond {
-        val src = kokat(p); val H = onBone(p, "Head"); val (top, z0, z1) = koka(src, src[0], .083); val y0 = top - .083; val zc = (z0 + z1) / 2; val NA = 96; val NR = 26; val cy = y0 - .03
-        // buza: mbi ballë, pak më poshtë mbi veshë e në qafë
-        val E = DoubleArray(NA) { val c = cos(it.toDouble() / NA * PI * 2); atan2(y0 - .022 + .010 * max(.0, c) - .030 * max(.0, -c).pow(1.5) - cy, .092) }
-        val G = rrezet(src, E, NA, NR, cy, zc, .993, 99.0, 5)
-        run { val pos = ArrayList<Float>(); val uv = ArrayList<Float>(); val ix = ArrayList<Int>(); for (k in -1..NR) for (j in 0..NA) { val a = j.toDouble() / NA * PI * 2; val K = max(0, k); val t = K.toDouble() / NR; val f = E[j % NA] + (PI / 2 - E[j % NA]) * t; val back = max(.0, -cos(a)); val n = (1 - t) * (.0012 * back * sin(t * 22 + abs(a - PI) * 5) + .0007 * sin(a * 9 + t * 13)); val R = G[K][j % NA] + (if (k < 0) -.004 else .0038 + n); pos.v(sin(a) * cos(f) * R, cy + sin(f) * R, zc + cos(a) * cos(f) * R); uv.u(j.toDouble() / NA, t) }
-            for (k in 0..NR) for (j in 0 until NA) { val a = k * (NA + 1) + j; val b = a + NA + 1; ix.addAll(listOf(a, a + 1, b, b, a + 1, b + 1)) }; shto(p, H, rrjete(pos, uv, ix), m) }
-        val fb = E[NA / 2] + .06; val zb = zc - cos(fb) * G[1][NA / 2] - .004; val yb = cy + sin(fb) * G[1][NA / 2]
-        run { val g = Forma.sfere(1.0, 14, 10); g.scale(.014, .012, .009); val k = shto(p, H, g, m); k.receiveShadow = false; k.position.set(.0, yb, zb - .003) }
-        for (s in doubleArrayOf(-1.0, 1.0)) { val pos = ArrayList<Float>(); val uv = ArrayList<Float>(); val ix = ArrayList<Int>(); val M = 10; for (i in 0..M) { val t = i.toDouble() / M; val w = .006 + .013 * t; val o = V(s * (.006 + .03 * t), yb - .115 * t, zb - .006 - .016 * sin(t * 2.6)); for (e in doubleArrayOf(-1.0, 1.0)) { pos.v(o.x + e * w * .9, o.y + e * s * w * .35, o.z + sin(t * 9 + e) * .003); uv.u((e + 1) * .03, t * .5) }; if (i < M) { val a = i * 2; ix.addAll(listOf(a, a + 1, a + 2, a + 2, a + 1, a + 3)) } }; shto(p, H, rrjete(pos, uv, ix), m) }
-    }.await(); return p }
-/** vizatimet e këmishës së Strategit: goditje furçe, hëna, rrufe, yje e sy, të trilluara për lojën */
-fun vizatimi() = ctex("t/print.webp", false, 8, false, true)
 
 /** Kapela: ndjek formën e kokës me flokët. [strehe]: kasketë e rrafshët, përndryshe e thurur me buzë të kthyer. */
 suspend fun kapela(p: Actor, ngjyra: String, strehe: Boolean = false, balli: Double = .0, veshi: Double = .030): Actor {

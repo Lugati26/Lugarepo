@@ -9,7 +9,7 @@ import kotlin.math.*
 
 /** Çka e bën secilin person të veçantë. */
 class Op(
-    val z: Boolean = false, val f: Boolean = false, val inf: DoubleArray? = null, val bp: DoubleArray? = null, val mk: Boolean = false, val kembe: Boolean = false, val tint: String? = null, val cloth: String? = null, val print: Tekstur? = null,
+    val z: Boolean = false, val f: Boolean = false, val inf: DoubleArray? = null, val bp: DoubleArray? = null, val mk: Boolean = false, val kembe: Boolean = false, val tint: String? = null, val cloth: String? = null,
     val cut: Boolean = false, val v: Boolean = false, val env: Double = .6, val breath: Double = 1.0, val blinks: Double = 1.0, val twitch: Double = 0.0)
 
 class Inf { @JvmField val uInf = Vector4(); @JvmField val uTurn = Num(); @JvmField val uBP = Vector4(); @JvmField val uBA = Vector3(.085, .006, .005); @JvmField val uBB = Vector3(.016, .0022, .002); @JvmField val uBK = Vector4(0.0, 1.0, 0.0, 0.0) }
@@ -45,8 +45,8 @@ open class Human(@JvmField val h: Model, /** kush flet; te ata me pamje të vet�
         o.tint?.let { uTint.set(it) }; o.cloth?.let { uCloth.set(it) }
         for (p in h.parts) {
             val k = p.k; val m = Material(); m.envMapIntensity = o.env
-            val u = HashMap<String, Any?>(iu); u["uSkin"] = Num(1.0); u["uTint"] = uTint; u["uCloth"] = if (k == "body") uCloth else Color("#fff"); if (k == "body" && o.print != null) u["uPr"] = o.print
-            val df = ArrayList<String>(); if (k == "body" && o.print != null) df.add("PRINT"); if (k == "head") df.add("MHEAD"); if (nj && (k == "body" || o.inf != null)) df.add("MK")
+            val u = HashMap<String, Any?>(iu); u["uSkin"] = Num(1.0); u["uTint"] = uTint; u["uCloth"] = if (k == "body") uCloth else Color("#fff")
+            val df = ArrayList<String>(); if (k == "head") df.add("MHEAD"); if (nj && (k == "body" || o.inf != null)) df.add("MK")
             if (kb) { if (k == "body") { df.add("INFECT"); if (o.kembe) df.add("KEMBE") } } else if (o.inf != null) { df.add("INFECT"); if (k == "head") df.add("IHEAD") else if (k == "eye") df.add("IEYE") }
             fun lekure() { m.def.add("NJERI"); m.def.addAll(df); m.u = u }
             if (k == "eye") { m.map = ctex(d + "head.webp", true, 4, o.v); m.roughness = .07; m.envMapIntensity = 1.4; m.eye = true; if (o.inf != null && !kb) lekure() }
@@ -125,7 +125,7 @@ open class Actor(h: Model, id: String, o: Op = Op()) : Human(h, id, o) {
     @JvmField var face: Map<String, Double> = emptyMap(); @JvmField val fc = DoubleArray(12); @JvmField var fcS = 5.0; @JvmField val vis = DoubleArray(14); @JvmField var sp: Folja? = null
     private var tw = .0; @JvmField var twT = rnd(1.0, 4.0); @JvmField var br = rnd(.0, 6.0); @JvmField var breath = o.breath; @JvmField var blinks = o.blinks; @JvmField var twitch = o.twitch; private var ta = .0; private var tb = .0
     @JvmField val reach = doubleArrayOf(.0, .0); @JvmField val rt = arrayOf(Vector3(), Vector3()); @JvmField var jr = .0
-    @JvmField var pant = false; @JvmField var lean = .0; @JvmField var tilt = .0; @JvmField var dead = false; @JvmField var gt: Ecja? = null; @JvmField var ec: Ecës? = null; @JvmField var mv = 0; @JvmField var godit = false
+    @JvmField var pant = false; /** sa anash i mban krahët, për mënga të trasha (radianë) */ @JvmField var larg = .0; @JvmField var lean = .0; @JvmField var tilt = .0; @JvmField var dead = false; @JvmField var gt: Ecja? = null; @JvmField var ec: Ecës? = null; @JvmField var mv = 0; @JvmField var godit = false
     /** faqja e jashtme e derës: as gishtat as koka s'kalojnë përmes saj */
     @JvmField var muri = Double.NaN
     // ---------- çka i duhet rrjedhës së lojës: kati i vet, ecja, zëri, kush e ka me vete
@@ -173,6 +173,8 @@ open class Actor(h: Model, id: String, o: Op = Op()) : Human(h, id, o) {
         rotW(neck, BY, yaw * .4); rotW(neck, BX, -pit * .4); rotW(head, BY, yaw * .6); rotW(head, BX, -pit * .6)
         sacT -= dt; if (sacT < 0) { sacT = rnd(.5, 2.2); val a = if (dead) .0 else .05; sx0 = rnd(-a, a); sy0 = rnd(-a * .6, a * .6); if (R.r() < .18 && !dead) { sx0 *= 4; sacT = .45 } }
         run { val ey = cl((if (tg != null) ty - hy - yaw else .0) + sx0, -.42, .42); val ep = cl((if (tg != null) tp - hp - pit else .0) + sy0, -.26, .26); val s = 1 - exp(-dt * 28); eyeY += (ey - eyeY) * s; eyeP += (ep - eyeP) * s; for (q in SY) { val b = B(q); b.quaternion.copy(b.q0!!); rotE(b, eyeY, -eyeP) } }
+        // krahët pak anash, që mënga e trashë të mos hyjë te çanta
+        if (larg != .0) for (i in 0..1) { val w = 1 - min(1.0, reach[i]); if (w > 0) rotW(B(if (i == 1) "R_UpperArm" else "L_UpperArm"), BZ, if (i == 1) -larg else larg, w) }
         // duart drejt një pike
         for (i in 0..1) if (reach[i] > .01) ik(i, rt[i], reach[i])
         if (!muri.isNaN()) prit()

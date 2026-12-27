@@ -118,9 +118,6 @@ vec3 bpj(vec3 r){vec3 a=(uBox[1]-vWP)/r,b=(uBox[0]-vWP)/r,m=max(a,b);float t=min
 #endif
 #ifdef NJERI
 uniform float uSkin;uniform vec3 uTint,uCloth;float skM=0.,gM=1.;vec3 gN0;
-#ifdef PRINT
-uniform sampler2D uPr;
-#endif
 """ + INF + """
 #endif
 vec3 itd(vec3 d){return normalize((vec4(d,0.)*uV).xyz);}
@@ -167,15 +164,7 @@ void main(){
 #ifdef ORM
  vec4 orm=texture(uOrm,vU);ro*=orm.g;
 #ifdef NJERI
- skM=orm.b*uSkin;{
-#ifdef PRINT
- float pl=dot(dc.rgb,vec3(.33)),pm=texture(uPr,vU*3.).r*(1.-smoothstep(.05,.35,skM))*smoothstep(.98,1.0,vBP.y);
-#endif
- dc.rgb*=mix(uCloth,uTint,skM);
-#ifdef PRINT
- dc.rgb=mix(dc.rgb,vec3(.50,.50,.53)*(.75+min(.5,pl)),pm*.92);
-#endif
- }
+ skM=orm.b*uSkin;dc.rgb*=mix(uCloth,uTint,skM);
 #ifdef MHEAD
  if(vU.x<.21&&vU.y>.596){vec2 q=(vU-vec2(.069,.8125))/vec2(.034,.045);float tn=1.-smoothstep(.85,1.15,dot(q,q)),wh=smoothstep(.05,.22,dc.g)*(1.-tn);
   dc.rgb*=mix(mix(vec3(.42,.34,.33),vec3(.60,.55,.47),wh),vec3(3.3,2.0,1.8),tn);ro=.6;gM=mix(.12,.45,wh);skM*=1.-wh;}

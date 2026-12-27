@@ -20,13 +20,13 @@ fun gjalle(t: Tekstur): Premtim<Unit> {
     return r
 }
 
-private val NR = Regex("_[nr]\\.webp"); private val KOK = Regex("_head\\.webp|inf_[ab]")
+private val NR = Regex("_[nr]\\.webp"); private val KOK = Regex("_head\\.webp|inf_[ab]"); private val JAK = "_jakne.webp"
 private val cT = HashMap<String, Tekstur>()
 /** teksturat e një personi; v: figurë që shihet nga larg (fundi i lojës), prandaj më e vogël */
 fun ctex(u: String, srgb: Boolean = false, an: Int = 4, v: Boolean = false, vizatim: Boolean = false, vetemS: Boolean = false): Tekstur {
     val ck = if (v) "$u|v" else u; cT[ck]?.let { it.uses++; return it }
     val t = Tekstur(); t.srgb = srgb; t.an = an; t.uses = 1; t.flipY = vizatim; t.repeat = vizatim; t.vetemS = vetemS; t.liro = true; t.u = ck; cT[ck] = t
-    val mw = if (v) (if (Q.low && NR.containsMatchIn(u)) 256 else 512) else if (vizatim) (if (Q.low) 1024 else 0) else if (Q.low) (if (KOK.containsMatchIn(u)) 1024 else 512) else 0
+    val mw = if ((v || Q.low) && u.endsWith(JAK)) 1024 else if (v) (if (Q.low && NR.containsMatchIn(u)) 256 else 512) else if (vizatim) (if (Q.low) 1024 else 0) else if (Q.low) (if (KOK.containsMatchIn(u)) 1024 else 512) else 0
     val r = Premtim<Unit>(); t.ready = r; r.kap()
     sfond { val f = P.foto(P.hap(u), mw); if (vizatim) permbys(f) else f }.pastaj { if (t.uses > 0) { t.image = it; t.version++ }; r.ok(Unit) }.kap { r.jo(it) }
     return t

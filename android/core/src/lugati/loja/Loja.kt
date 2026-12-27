@@ -13,9 +13,9 @@ fun interface Lev { fun hap(dt: Double) }
 
 private val TOPIC: Map<String, List<String>> = linkedMapOf("who" to listOf("q1", "q1b"), "what" to listOf("q2", "q2b"), "bite" to listOf("q3", "q3b")).also { for (k in listOf("di", "ma", "ve", "fr", "sh", "ha", "du", "nu", "ps", "zh", "ku", "fy")) it[k] = listOf("q_$k") }
 val FEAR = mapOf("browUp" to .55, "frown" to .28, "wide" to .18, "stretch" to .12); val CALM = mapOf("browUp" to .2, "frown" to .12); val RAGE = mapOf("jaw" to .85, "browDown" to .9, "sneer" to .8, "upUp" to .7, "lowDown" to .7, "stretch" to .35, "wide" to .4); val DEADF = mapOf("jaw" to .32, "upUp" to .3, "lowDown" to .35, "sneer" to .35, "browDown" to .5)
-/** ata që kanë pamje të vetën mbi një trup të përbashkët */
-private val PAMJA = mapOf("zekri" to ("#e6c4ac" to "#4a5a3c"), "strategi" to ("#d9b79c" to "#1d1d22"), "hamiti" to ("#dcbf9f" to "#7d6a4e"), "xhaviti" to ("#e2c6ae" to "#8d9bb0"), "esati" to ("#dcb89a" to "#5a4a44"))
-private val VESHJA: Map<String, suspend (Actor) -> Unit> = mapOf("zekri" to { p -> sfond { lugati.njeri.zekri(p) }.await() }, "strategi" to { p -> lugati.njeri.strategi(p) }, "hamiti" to { p -> for (k in listOf("helmet", "tools")) p.mesh[k]?.visible = false; kapela(p, "#4a4234", true) }, "xhaviti" to { p -> kapela(p, "#2c3a31") })
+/** ngjyrat e veta: lëkura dhe rrobat */
+private val PAMJA = mapOf<String, Pair<String?, String>>("zekri" to ("#e6c4ac" to "#4a5a3c"), "strategi" to (null to "#747474"), "hamiti" to ("#dcbf9f" to "#7d6a4e"), "xhaviti" to ("#e2c6ae" to "#8d9bb0"), "esati" to ("#dcb89a" to "#5a4a44"))
+private val VESHJA: Map<String, suspend (Actor) -> Unit> = mapOf("zekri" to { p -> sfond { lugati.njeri.zekri(p) }.await() }, "strategi" to { p -> p.larg = .08 }, "hamiti" to { p -> for (k in listOf("helmet", "tools")) p.mesh[k]?.visible = false; kapela(p, "#4a4234", true) }, "xhaviti" to { p -> kapela(p, "#2c3a31") })
 private val EM = listOf("hamiti", "xhaviti")
 /** dhoma anësore ku janë shkallët: ana dhe sa larg */
 private val SHT = mapOf("banesa" to doubleArrayOf(-1.0, -6.4), "spital" to doubleArrayOf(-1.0, -4.9), "zyra" to doubleArrayOf(1.0, -5.6), "bodrum" to doubleArrayOf(-1.0, -6.6))
@@ -83,10 +83,10 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
     private suspend fun vesh(p: Actor, r: Int, f: suspend (Actor) -> Unit) { f(p); if (r != run || p.gone) { p.dispose(); throw Ndal() }; p.setEnv(null, 1.0); Premtim.gara(p.ready(), nis { fli(12e3) }).await(); ngarko(p); gati3d(p); if (r != run) { p.dispose(); throw Ndal() } }
     private fun duart(p: Actor) { sfond { Duart(p) }.pastaj { p.duarG = it }.kap() }
     suspend fun human(e: Kat, r: Int = run, v: Boolean = false): Actor {
-        val f = H[e.id]!!.f; val k = e.k == 'M'; val pm = PAMJA[e.id]; val pr = if (e.id == "strategi") vizatimi() else null; val o: Op
+        val f = H[e.id]!!.f; val k = e.k == 'M'; val pm = PAMJA[e.id]; val o: Op
         if (k) { val w = if (G.i < 8) .95 else if (G.i < 15) .72 else .56; val q = doubleArrayOf(.22, .1, .0, .1); for (s in e.sg!!) SIGN[s]!!.v.forEachIndexed { i, x -> q[i] = max(q[i], x * w) }; o = Op(f = f, inf = q, bp = if (q[2] > .3) (if (f) doubleArrayOf(-.065, 1.445, .045, .085) else doubleArrayOf(-.075, 1.515, .05, .09)) else DoubleArray(4), blinks = .0, twitch = if (G.i < 8) 1.0 else .5, breath = .0) }
-        else { val mk = e.k == 'F' || e.nj != null && e.nj != 0 && NJOLLA[e.id] != null; o = Op(f = f, v = v, tint = pm?.first, cloth = pm?.second, print = pr, mk = mk, inf = if (e.k == 'F') doubleArrayOf(.0, .0, 1.0, .0) else null) }
-        val p = try { make(MD(e.id), o, r) } catch (x: Throwable) { pr?.let { dropTex(it) }; throw x }; pr?.let { p.tx.add(it) }
+        else { val mk = e.k == 'F' || e.nj != null && e.nj != 0 && NJOLLA[e.id] != null; o = Op(f = f, v = v, tint = pm?.first, cloth = pm?.second, mk = mk, inf = if (e.k == 'F') doubleArrayOf(.0, .0, 1.0, .0) else null) }
+        val p = make(MD(e.id), o, r)
         p.e = e; mkVendos(p, e); if (pm != null) p.id = e.id; VESHJA[e.id]?.let { vesh(p, r, it) }; p.inft = k; p.face = if (k) (if (G.i < 8) CALM + ("jaw" to .06) else CALM) else FEAR; if (!k && (e.id == "vrapuesja" || e.id == "shefi")) p.pant = true
         if (e.k == 'F') G.inf[e.id]?.let { BR.pamja(p, it.st) }; if (k && G.i < 15) p.tilt = rnd(.08, .2) * (if (R.r() < .5) 1 else -1); duart(p); return p }
     suspend fun beast(e: Kat, r: Int = run): Actor { val q = Z[e.id]!!; val z5 = e.id == "z5"; val z6 = e.id == "z6"; val z7 = e.id == "z7"
