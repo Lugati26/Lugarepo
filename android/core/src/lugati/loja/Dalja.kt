@@ -70,7 +70,7 @@ class Dalja(private val L: Loja) {
         val mbar = L.merr { dt ->
             if (st.mb) return@merr "mbyll"; if (!st.nis) { prit += dt; if (prit > 14) st.nis = true } else st.t += dt; val t = st.t; val T_ = st.T; val k = cl(t / T_, .0, 1.2); z.k = max(.0, 100 - 100 * t / T_); z.ngut = T_ - t < 6; z.af = C.z < 1.2 && C.z - P.z < 4.2; sk -= dt; if (sk < 0) { sk = .2; butonat(); S.loop("dread", .12 + .20 * cl(k, .0, 1.0), .5) }
             // ---- lojtari
-            val s = R.firstOrNull { it.k == qel }; val kt = qel == "kthehu"; val tx = if (kt) .0 else if (s != null) s.x * .5 else C.x; val tz = if (kt) 1.42 else if (s != null) s.z + .98 else C.z
+            val s = R.firstOrNull { it.k == qel }; val kt = qel == "kthehu"; val tx = if (kt) .0 else if (s != null) s.x * .5 else C.x; val tz = if (kt) KZ else if (s != null) s.z + .98 else C.z
             if (st.mk > 0) { st.mk += dt; st.v = .0; val x = st.s!!; if (st.mk > .40 && !x.m) { x.m = true; x.t = .0; merr(st, x.k) }; if (st.mk > .86) { st.mk = .0; if (qel == x.k) qel = null; if (R.all { it.m }) qel = "kthehu" } }
             else if (kt || s != null) { val dx = tx - C.x; val dz = tz - C.z; val d = hypot(dx, dz); if (!st.ec && d > .1) { st.ec = true; U.tipPo = false; if (!fol) { fol = true; if (L.ins.isNotEmpty()) leshoje { L.talk(null, "ko1", gap = .0) } } }
                 st.v = min(min(if (kt) 1.95 else 1.65, st.v + dt * 5.5), sqrt(9 * d) + .12); val m = min(d, st.v * dt); if (d > 1e-4) { C.x += dx / d * m; C.z += dz / d * m }; st.h += m; if (st.h / .72 > st.k + 1) { st.k++; S.vr("st", 6, .36, rnd(.92, 1.08), k = true) }
@@ -92,7 +92,7 @@ class Dalja(private val L: Loja) {
             null }
         U.zgj = null; W.pitch = .0; val M3 = R.all { it.m }; val mor = st.marr
         if (mbar == "zene") { hiq(); val zn = zene!!; for (a in A) if (a !== zn) a.p.root.visible = false; L.cur = zn.p; S.loop("dread", .0, 2.0); L.kill(zn.p, zn.b.n + " të zuri në korridor.", "korridori"); return }
-        C.set(.0, 1.63, 1.42); hiq()
+        C.set(.0, 1.63, KZ); hiq()
         if (mbar == "mbyll") { L.doors(1.0, .9); S.muffle(1.0); S.loop("dread", .0, 2.0); q?.root?.visible = false; return }
         // brenda: dera mbyllet vetë; kush është afër arrin ta godasë
         val larg = C.z - P.z; if (larg > 5.6) { L.doors(1.0, .85); S.muffle(1.0); L.zo(null, listOf("gz", "rz"), .6); S.loop("dread", .0, 2.0) }

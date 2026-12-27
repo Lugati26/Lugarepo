@@ -38,7 +38,7 @@ class ZeriPas(private val L: Loja) {
         try {
             L.sleep(.5); trokit(2); kartela(z); fol(if (f && z.ku != "lift") "r2" else "r1")
             if (G.keshille("J")) L.tip(if (G.ve == "nata") "Mbaj mend kush ishte. A përputhet çka thotë?" else "Krahasoje çka tha me kartelën.", 5.0)
-            if (z.ku == "lift") { val q = L.ins.firstOrNull { it.e!!.id == z.id }; L.sleep(.25); if (q != null) { W.yaw = if (q.root.position.x > 0) -.55 else .55; W.tI = 8.0; q.look = null; q.face = mapOf("browUp" to .9, "wide" to .7, "frown" to .4); L.talk(q, "kt", clip = "plead") } else { val l = S.say(z.id, "kt", 1.0); L.chk(r); if (l != null) { L.sub(nm, l.t, l.d + .8); L.sleep(l.d + .1) } }; W.yaw = .0; W.tI = 15.0 }
+            if (z.ku == "lift") { val q = L.ins.firstOrNull { it.e!!.id == z.id }; L.sleep(.25); if (q != null) { W.yaw = if (q.root.position.x > 0) -.43 else .43; W.tI = 8.0; q.look = null; q.face = mapOf("browUp" to .9, "wide" to .7, "frown" to .4); L.talk(q, "kt", clip = "plead") } else { val l = S.say(z.id, "kt", 1.0); L.chk(r); if (l != null) { L.sub(nm, l.t, l.d + .8); L.sleep(l.d + .1) } }; W.yaw = .0; W.tI = 15.0 }
             else if (L.ka("gruaja")) L.tip(if (f) "Drita: ky zë është i rremë!" else "Drita: ky zë është i vërtetë.", 4.5)
             val Q = if (z.ku == "pa") PY.take(2) else PY; val mx = (23 + (if (L.ka("valbona")) 9 else 0)) * L.ve().koha; var py = 0; var t = mx; var k: String; var nz = 3.0
             while (true) { val q = Q.getOrNull(py)

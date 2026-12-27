@@ -119,3 +119,10 @@ class Qortimi(p: Actor) { private val d = duart(p); private val R = d[1]; privat
     init { d.para.add { dt -> t += dt; if (R.k === G) { val a = sin(t * 15.5); val f = .42 + .26 * a; G.F!!.set(.10, cos(f), sin(f)); G.c!!.set(-.12 + .008 * a, y - .03 - .012 * a, .33 + .028 * a) } } }
     fun ngrit() { t = .0; R.shko(G, .26, .03); d[0].shko(QETE, .3) }
     fun ul() { for (h in d.d) h.shko(QETE, .4) } }
+
+/** krahu i djathtë kur dikush tregon diçka gjatë ecjes */
+class Tregimi(p: Actor) { private val d = duart(p); private val R = d[1]; private var t = .0; private var k = .0; private var kT = .0; private var on = false; private val y = R.u0.y; private val G = Poza(null, V(-.20, y - .34, .27), n1(.42, .30, .86), n1(.52, .82, -.10), V(-.75, -.70, -.25), null, "kup")
+    init { d.para.add { dt -> t += dt; k += (kT - k) * (1 - exp(-dt * 7)); if (R.k === G) { val a = sin(t * 5.1) * .6 + sin(t * 8.3 + 1) * .4; G.c!!.set(-.20 - .045 * a * k, y - .36 + .05 * k + .040 * sin(t * 6.4) * k, .26 + .045 * k + .02 * a * k); G.F!!.set(.42 - .22 * a * k, .30 + .22 * sin(t * 6.4 + .6) * k, .86).normalize() } } }
+    fun nis() { t = .0; on = true; R.shko(G, .7); d[0].shko(QETE, .5) }
+    fun fol(x: Boolean) { kT = if (x) 1.0 else .0 }
+    fun ul() { if (!on) return; on = false; kT = .0; for (h in d.d) h.shko(QETE, .6) } }
