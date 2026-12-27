@@ -18,7 +18,7 @@ fun nisGl() { GLD = GlDesk.hap(System.getProperty("gl") == "mesa"); PL = PlatDes
 fun bota(iw: Double, ih: Double, dpr: Double, low: Boolean = false): Bota { val W = Bota(GLD, low); W.iw = iw; W.ih = ih; W.dpr = dpr; W.size(); GLD.ekran(W.R!!.w, W.R!!.h); prit(nis { W.load() }); return W }
 
 fun main(a: Array<String>) {
-    if (a.getOrNull(0) == "mp3") return mp3Prova(File(a[1]), File(a[2])); if (a.getOrNull(0) == "zeri") return zeriProva()
+    if (a.getOrNull(0) == "mp3") return mp3Prova(File(a[1]), File(a[2])); if (a.getOrNull(0) == "zeri") return zeriProva(); if (a.getOrNull(0) == "robot") return robotProva(a.drop(1))
     Koha.gabim = { it.printStackTrace(); if (System.getProperty("rreptë") != null) System.exit(1) }; nisGl()
     when (a.getOrNull(0)) {
         "bota" -> { val W = bota(360.0, 640.0, 1.6)

@@ -51,6 +51,8 @@ class Zeri(@JvmField val m: Mikser?) {
     suspend fun gatit(id: String) { Premtim.gara(pre(id), nis { fli(12e3) }).await() }
     fun line(id: String, k: String): Rreshti? { for (w in 0..2) { val e = lst(FJ[w][id]?.get(k) ?: continue); val s = e.getOrNull(4) as? List<*>; return Rreshti(num(e[0]), num(e[1]), dv(e[2]), e[3] as String, s?.map { q -> val c = lst(q); Copez(num(c[0]), num(c[1]), num(c[2]).toInt(), c[3] as String) }, e.getOrNull(5) as? String, w) }; return null }
     private fun shuaj(b: Burim) { if (m != null) m.ur { b.g.ve(.0, .03); b.ndalet = min(b.ndalet, m.tani + (.16 * m.hz).toLong()) } }
+    /** e ndal një zë të caktuar, pa i prekur tjerët */
+    fun ndale(b: Burim?) { if (b != null) shuaj(b) }
     /** e ndal zërin e dikujt (ose të krejtve) butë, pa krismë */
     fun cut(id: String? = null) { if (id == null) rg?.ndal(); for (k in if (id != null) listOf(id) else (vo.keys + tk.keys).toList()) { tk[k] = (tk[k] ?: 0) + 1; vo.remove(k)?.let { shuaj(it) } } }
     /** flet: kthen rreshtin me kohët e buzëve; i njëjti njeri s'flet dy herë njëkohësisht */

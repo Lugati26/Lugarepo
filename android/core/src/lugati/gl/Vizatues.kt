@@ -158,6 +158,9 @@ class Vizatues(val gl: Gl, val low: Boolean) {
     private fun defs(m: Material, o: Mesh, mo: Boolean, sh: Boolean, env: Boolean): List<String> { val d = ArrayList(m.def); if (m.map != null) d.add("MAP"); if (m.map?.matr == true) d.add("UVM"); if (m.normalMap != null) d.add("NOR"); if (m.roughnessMap != null) d.add("ORM"); if (m.emissiveMap != null) d.add("EMM"); if (m.lightMap != null) d.add("LMAP"); if (env) d.add("ENV")
         if (m.alphaTest > 0) d.add("ATEST"); if (m.transparent) d.add("TRANSP"); if (m.vertexColors) d.add("VCOL"); if (m.side == Ane.DYJA) d.add("DYJA"); if (m.side == Ane.PRAPA) d.add("FLIPN"); if (o is SkinnedMesh) d.add("SKIN"); if (mo) d.add("MORPH"); if (sh) d.add("SHAD"); if (m.lloj == Material.SPRITE) d.add("SPRITE"); return d }
 
+    /** përpilon që tash programet e një objekti (pamja dhe hija), që kuadri i parë me të të mos ngecë; kthen true kur u desh punë */
+    fun programet(s: Scene, o: Mesh): Boolean { val m = o.material; val n = progs.size; val q = o.geometry.gpu as GG?; programi(m, o, o.morph != null && q != null && q.mo != 0, o.receiveShadow, m.lloj == Material.STD && (m.envMap ?: s.environment) != null)
+        if (o.castShadow) { val d = ArrayList<String>(); if (o is SkinnedMesh) d.add("SKIN"); if (m.alphaTest > 0 && m.map != null) d.add("ATEST"); prog("H" + d.joinToString(""), Shader.VS, Shader.HIJE, d) }; return progs.size > n }
     private fun gjendja(m: Material) {
         if (m.side == Ane.DYJA) gl.disable(K.CULL_FACE) else { gl.enable(K.CULL_FACE); gl.cullFace(if (m.side == Ane.PRAPA) K.FRONT else K.BACK) }
         if (m.depthTest) gl.enable(K.DEPTH_TEST) else gl.disable(K.DEPTH_TEST); gl.depthMask(m.depthWrite)

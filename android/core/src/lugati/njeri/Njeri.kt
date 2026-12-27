@@ -15,7 +15,7 @@ class Op(
 class Inf { @JvmField val uInf = Vector4(); @JvmField val uTurn = Num(); @JvmField val uBP = Vector4(); @JvmField val uBA = Vector3(.085, .006, .005); @JvmField val uBB = Vector3(.016, .0022, .002); @JvmField val uBK = Vector4(0.0, 1.0, 0.0, 0.0) }
 typealias Num = lugati.gl.Num
 
-open class Human(@JvmField val h: Model, @JvmField val id: String, @JvmField val o: Op = Op()) {
+open class Human(@JvmField val h: Model, /** kush flet; te ata me pamje të vetën mbi një trup të përbashkët ndërrohet */ @JvmField var id: String, @JvmField val o: Op = Op()) {
     @JvmField val root = Group()
     @JvmField val bones: Array<Object3D>
     @JvmField val b = HashMap<String, Object3D>()
@@ -128,6 +128,9 @@ open class Actor(h: Model, id: String, o: Op = Op()) : Human(h, id, o) {
     @JvmField var pant = false; @JvmField var lean = .0; @JvmField var tilt = .0; @JvmField var dead = false; @JvmField var gt: Ecja? = null; @JvmField var ec: Ecës? = null; @JvmField var mv = 0; @JvmField var godit = false
     /** faqja e jashtme e derës: as gishtat as koka s'kalojnë përmes saj */
     @JvmField var muri = Double.NaN
+    // ---------- çka i duhet rrjedhës së lojës: kati i vet, ecja, zëri, kush e ka me vete
+    @JvmField var e: lugati.loja.Kat? = null; @JvmField var halt = false; @JvmField var sd = .0; @JvmField var u = .0; @JvmField var tv = -9.0; @JvmField var vx = .0; @JvmField var vz = .0; /** ecën pa zhurmë */ @JvmField var qete = false; @JvmField var inft = false; @JvmField var known = false; @JvmField var told = false; /** trashësia e zërit */ @JvmField var zeri = Double.NaN
+    @JvmField var tel: Telefoni? = null; @JvmField var mbaj: Mbajtja? = null; @JvmField var kapja: Kapja? = null; @JvmField var shtyn = false; @JvmField var shoku: Actor? = null; @JvmField var zombi: Actor? = null; @JvmField var nj: lugati.loja.Njolla? = null; @JvmField var kapur = false; @JvmField var ana = 1.0
     private val iMo = IntArray(FK.size) { mo[FK[it]] ?: -1 }; private val iBlink = mo["blink"]!!; private val iJaw = mo["jaw"]!!
     fun B(n: String): Object3D = b[n]!!
 
