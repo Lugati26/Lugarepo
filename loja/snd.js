@@ -1,6 +1,8 @@
 // Tingujt: incizime të vërteta + zërat shqip
 import {marr as mer} from './human.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+// zërat e incizuar të këtyre luhen si gjithmonë; të tjerët flasin me më pak jehonë dhe me sfond më të ulët, që t'u kuptohen fjalët
+const INC=new Set(['zekri','z5','strategi','xhaviti','esati']);
 export class Sound{
   constructor(){this.on=true;this.vo={};this.tk={};this.L={};this.V={};this.vb={};this.merr()}
   // fjalët dhe tingujt; po dështoi, thirrja tjetër e provon nga e para
@@ -12,11 +14,15 @@ export class Sound{
     const ir=(t,lo)=>{const n=c.sampleRate*t|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)*Math.exp(-i/c.sampleRate*6.9/t)-y)*lo;d[i]=y}}const v=c.createConvolver();v.buffer=b;return v};
     this.rvK=ir(2.2,.35);this.rvC=ir(.35,.7);const rk=g(.55),rc=g(.35);this.rvK.connect(rk);this.rvC.connect(rc);
     // korridori dëgjohet i mbytur kur dera është mbyllur
-    this.kor=g(1);this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=16000;this.kor.connect(this.lp);rk.connect(this.lp);this.kor.connect(this.rvK);this.lp.connect(this.master);this.cab=g(1);this.cab.connect(this.master);this.cab.connect(this.rvC);rc.connect(this.master);this.am=g(1);this.am.connect(this.master);
+    this.kor=g(1);this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=16000;this.kor.connect(this.lp);rk.connect(this.lp);this.kor.connect(this.rvK);this.lp.connect(this.master);// fjalët në korridor: më pak jehonë, dhe prapa derës mbyten më pak se zhurmat
+    this.fol=g(1);const rf=g(.3);this.lf=c.createBiquadFilter();this.lf.type='lowpass';this.lf.frequency.value=16000;this.fol.connect(this.lf).connect(this.master);this.fol.connect(rf).connect(this.rvK);
+    this.cab=g(1);this.cab.connect(this.master);this.cab.connect(this.rvC);rc.connect(this.master);this.am=g(1);this.am.connect(this.master);
     return this.gati()}
   // zbërthimi i tingujve; efektet dhe sfondi veç e veç, që njëri të mos e pengojë tjetrin
   gati(){const c=this.c,r=this.rdy=(async()=>{await this.merr();const d=async k=>c.decodeAudioData((await this.raw[k]).slice(0));await Promise.all([d('fx').then(b=>{this.B=b;this.zombat()}),d('lp').then(b=>{this.P=b;for(const n of Object.keys(this.want||{}))this.loop(n,...this.want[n])})])})();r.catch(()=>{if(this.rdy===r)this.rdy=null;if(!this.B||!this.P)this.fetching=null});r.then(()=>this.raw={},()=>{});return r}
-  muffle(k){if(!this.c||k===this.mk)return;this.mk=k;const t=this.c.currentTime;this.lp.frequency.setTargetAtTime(400*Math.pow(38,1-k),t,.08);this.kor.gain.setTargetAtTime(1-.45*k,t,.08)}
+  muffle(k){if(!this.c||k===this.mk)return;this.mk=k;const t=this.c.currentTime;this.lp.frequency.setTargetAtTime(400*Math.pow(38,1-k),t,.08);this.lf.frequency.setTargetAtTime(900*Math.pow(17,1-k),t,.08);for(const b of[this.kor,this.fol])b.gain.setTargetAtTime(1-.45*k,t,.08)}
+  // sfondi ulet sa flet dikush dhe kthehet butë
+  ul(d){const g=this.am.gain,t=this.c.currentTime;this.uk=Math.max(this.uk||0,t+d);g.cancelScheduledValues(t);g.setTargetAtTime(.4,t,.07);g.setTargetAtTime(1,this.uk,.3)}
   // o: g forca, r shpejtësia, p majtas/djathtas, k 1=korridor
   play(n,o={}){if(!this.B)return 0;if(Array.isArray(n))n=pick(n);const e=this.fx.fx[n];return e?this.luaj(this.B,e,o):0}
   luaj(B,e,o){const c=this.c,s=c.createBufferSource(),g=c.createGain(),r=o.r||1;s.buffer=B;s.playbackRate.value=r;g.gain.value=o.g??1;let q=g;if(o.p){const p=c.createStereoPanner?.();if(p){p.pan.value=o.p;g.connect(p);q=p}}s.connect(g);q.connect(o.k?this.kor:this.cab);s.start(c.currentTime+(o.d||0),e[0],e[1]+.03);return e[1]/r}
@@ -37,7 +43,7 @@ export class Sound{
   cut(id){if(!id)this.rg?.ndal();for(const k of id?[id]:Object.keys({...this.vo,...this.tk})){this.tk[k]=(this.tk[k]||0)+1;const v=this.vo[k];delete this.vo[k];if(v&&this.c)try{const t=this.c.currentTime;v.g.gain.setTargetAtTime(0,t,.03);v.s.stop(t+.16)}catch{}}}
   // flet: kthen rreshtin me kohët e buzëve; i njëjti njeri s'flet dy herë njëkohësisht
   async say(id,k,o={}){this.cut(id);const tk=this.tk[id];await this.merr();const l=this.line(id,k);if(!l)return null;let b=await Promise.race([this.pre(id,l.w),new Promise(o=>setTimeout(o,9000,null))]);/* zëri s'erdhi me kohë: mbeten titrat */if(b instanceof ArrayBuffer){b=this.c?await this.c.decodeAudioData(b.slice(0)).catch(()=>null):null;if(b)this.vb[(l.w==2?'x_':l.w?'w_':'v_')+id]=Promise.resolve(b)}
-    if(tk!==this.tk[id])return null;if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}q.connect(g);g.connect(o.k?this.kor:this.cab);s.start(0,l.o,l.d+.06);this.vs=s;this.vo[id]={s,g};if(!window.__noraf){const t0=c.currentTime,lat=()=>Math.min(.25,(c.outputLatency||0)+(c.baseLatency||0));let ex=0,pt=performance.now();l.now=()=>{const n=performance.now();if(c.state!='running')ex+=Math.min(.1,(n-pt)/1e3);pt=n;return c.currentTime-t0-lat()+ex}}}return l}
+    if(tk!==this.tk[id])return null;if(b&&this.c){const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=o.g??1;let q=s;if(o.z){const f=c.createBiquadFilter();f.type='peaking';f.frequency.value=260;f.gain.value=5;s.connect(f);q=f}const im=!INC.has(id);q.connect(g);g.connect(o.k?im?this.fol:this.kor:this.cab);if(im)this.ul(l.d+.1);s.start(0,l.o,l.d+.06);this.vs=s;this.vo[id]={s,g};if(!window.__noraf){const t0=c.currentTime,lat=()=>Math.min(.25,(c.outputLatency||0)+(c.baseLatency||0));let ex=0,pt=performance.now();l.now=()=>{const n=performance.now();if(c.state!='running')ex+=Math.min(.1,(n-pt)/1e3);pt=n;return c.currentTime-t0-lat()+ex}}}return l}
   // zilja e telefonit: dy tinguj që alternojnë shpejt + dridhja; në xhep dëgjohet e mbytur, hap() e nxjerr jashtë
   ring(){this.rg?.ndal();if(!this.c)return{hap(){},ndal(){}};const c=this.c,t0=c.currentTime+.05,o=c.createOscillator(),v=c.createOscillator(),a=c.createGain(),b=c.createGain(),f=c.createBiquadFilter(),g=c.createGain(),hp=c.createBiquadFilter();
     o.type='square';v.type='sawtooth';v.frequency.value=158;a.gain.value=b.gain.value=0;f.type='lowpass';f.frequency.value=950;f.Q.value=.6;hp.type='highpass';hp.frequency.value=120;g.gain.value=.55;

@@ -53,7 +53,7 @@ export function zeri(L){
   const godit=()=>{const t=L.dem(4.2);W.dent(.45);W.off=[.4,.4];W.shake=.65;S.zo('dz',{g:1});buzz(35);sleep(.11).then(()=>W.off=[0,0]).catch(()=>{});L.cara();L.hud();return t};
   const PY=[['q1','who','ek'],['q3','bite','ek3'],['im2','hi','ev']];
   async function kati(p,e,r){
-    const G=L.G,P=p.root.position,f=z.t==2,b=Z.z7,nm=emri(z.id),fol=async k=>{const l=await L.pas(S.say(z.id,k,{k:1,g:1.7}),r);if(!l)return;sub('Prapa derës',l.t,l.d+1);p.say(l);await sleep(l.d+.15)};
+    const G=L.G,P=p.root.position,f=z.t==2,b=Z.z7,nm=emri(z.id),fol=async k=>{const l=await L.pas(S.say(z.id,k,{k:1,g:z.id=='zekri'?1.7:1.25}),r);if(!l)return;sub('Prapa derës',l.t,l.d+1);p.say(l);await sleep(l.d+.15)};
     P.set(0,0,f?-1.35:-1.15);p.root.rotation.y=0;p.root.visible=true;p.look=null;p.play(f?'z_idle':'nerv',0);p.known=1;S.muffle(.42);S.loop('dread',.14,1);
     try{
       await sleep(.5);await trokit(2);kartela(z);await fol(f&&z.ku!='lift'?'r2':'r1');

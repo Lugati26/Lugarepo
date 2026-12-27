@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i);
 export function terri(L){
   const{W,S,sleep,until,talk,tip,zo,rnd,V,ka,buzz,btn}=L,b=$('dl');let on=0,n=0,ndez=0,arb=0;
   const teksti=()=>{b.hidden=!on;b.textContent=W.torchOn?'Fike dritën':'Ndize dritën'};
-  const pyetja=()=>S.line('ti','dr2')?.t||'Kush është aty?';
+  const pyetja=()=>S.line('ti','dr2')?.t||'Kush osht aty?';
   const TR={
     get on(){return on},
     // sa sekonda ka qenë ndezur drita në këtë kat
