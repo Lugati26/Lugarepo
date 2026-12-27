@@ -1,9 +1,11 @@
 # Lugati
 
-Lojë horror 3D në shfletues, në shqip.
+Lojë horror 3D në shqip, për shfletues dhe për Android.
 
 - `index.html` – faqja prezantuese
 - `loja/` – vetë loja
+- `android/` – e njëjta lojë si aplikacion i vërtetë për Android (Kotlin dhe OpenGL ES, pa WebView); si ndërtohet: `android/README.md`
+- `lugati.apk` – aplikacioni i gatshëm për instalim
 - `img/` – pamje nga loja
 
 ## Provoje lokalisht

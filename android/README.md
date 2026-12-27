@@ -32,14 +32,14 @@ node pergatit/piq.js ../loja asete        # lyp playwright
 python3 pergatit/ikonat.py                # vetëm kur ndërron ikona
 ```
 
-Me Android Studio hapet kjo dosje dhe shtypet Run.
-
-Pa Android Studio mjafton `nderto.py`; në fillim të skedarit shkruan cilat vegla i duhen:
+APK-ja në faqe ndërtohet me `nderto.py`; në fillim të skedarit shkruan cilat vegla i duhen:
 
 ```
 python3 nderto.py prove     # APK për prova, me robotin brenda
 python3 nderto.py lesho     # APK e vërtetë, e nënshkruar me çelësin tënd
 ```
+
+Kjo dosje ka edhe projekt Gradle për Android Studio (`build.gradle.kts`), por ai ende nuk është provuar.
 
 Çelësi i nënshkrimit nuk ruhet këtu. Pa të njëjtin çelës, telefoni nuk e pranon versionin e ri mbi të vjetrin.
 
@@ -53,6 +53,8 @@ adb shell am start -n $A --es prova robot --es st mire --es ve normal --ei n 1 -
 adb shell am start -n $A --es prova skenat --es emrat menu,dera,plot,fit
 adb logcat -s LUGATI
 ```
+
+Deri tash është provuar në Android 7.1, 9 dhe 13 (kompjuter që e imiton telefonin), jo ende në telefon të vërtetë.
 
 Taktikat e robotit (`st`): `mire`, `hap`, `mbyll`, `rastesi`, `vone`, `kap`, `shero`, `lere`, `flete`.
 
