@@ -2,6 +2,7 @@
 // Koha niset me hapin e parë. Kamera ecën vërtet nëpër korridor; në kthim ecën mbrapsht dhe i sheh ata që vijnë.
 import * as T from 'three';
 import {Z} from './rregulla.js';
+import {KZ} from './world.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(x,a,b)=>x<a?a:x>b?b:x;
 const GJ={bat:['Bateria','+50%'],kuti:['Ndihma e parë','+1'],vegla:['Veglat','Dera +30%']};
 // ---------- sendet
@@ -55,7 +56,7 @@ export function korridori(L){
     const mbar=await until(dt=>{
       if(st.mb)return'mbyll';if(!st.nis){prit+=dt;if(prit>14)st.nis=1}else st.t+=dt;const t=st.t,T_=st.T,k=cl(t/T_,0,1.2);U.style.setProperty('--k',Math.max(0,100-100*t/T_)+'%');U.classList.toggle('ngut',T_-t<6);U.classList.toggle('af',C.z<1.2&&C.z-P.z<4.2);if((sk-=dt)<0){sk=.2;butonat();S.loop('dread',.12+.20*cl(k,0,1),.5)}
       // ---- lojtari
-      const s=R.find(x=>x.k==qel),kt=qel=='kthehu',tx=kt?0:s?s.x*.5:C.x,tz=kt?1.42:s?s.z+.98:C.z;
+      const s=R.find(x=>x.k==qel),kt=qel=='kthehu',tx=kt?0:s?s.x*.5:C.x,tz=kt?KZ:s?s.z+.98:C.z;
       if(st.mk){st.mk+=dt;st.v=0;if(st.mk>.40&&!st.s.m){st.s.m=1;st.s.t=0;merr(st.s.k)}if(st.mk>.86){st.mk=0;if(qel==st.s.k)qel=null;if(R.every(x=>x.m))qel='kthehu'}}
       else if(kt||s){const dx=tx-C.x,dz=tz-C.z,d=Math.hypot(dx,dz);if(!st.ec&&d>.1){st.ec=1;$('tip').classList.remove('on');if(!fol){fol=1;if(L.ins.length)talk(null,'ko1',{gap:0}).catch(()=>{})}}
         st.v=Math.min(kt?1.95:1.65,st.v+dt*5.5,Math.sqrt(9*d)+.12);const m=Math.min(d,st.v*dt);if(d>1e-4){C.x+=dx/d*m;C.z+=dz/d*m}st.h+=m;if(st.h/.72>st.k+1){st.k++;S.var('st',6,{g:.36,k:1,r:rnd(.92,1.08)})}
@@ -77,7 +78,7 @@ export function korridori(L){
       return 0});
     U.hidden=true;U.replaceChildren();U.classList.remove('dal','ngut','af');W.pitch=0;const M3=R.every(x=>x.m),mor=st.marr;
     if(mbar=='zene'){hiq();for(const a of A)if(a!==zene)a.p.root.visible=false;L.cur=zene.p;S.loop('dread',0,2);await L.kill(zene.p,Z[zene.p.e.id].n+' të zuri në korridor.','korridori');return}
-    C.set(0,1.63,1.42);hiq();
+    C.set(0,1.63,KZ);hiq();
     if(mbar=='mbyll'){await L.doors(1,.9);S.muffle(1);S.loop('dread',0,2);if(q)q.root.visible=false;return}
     // brenda: dera mbyllet vetë; kush është afër arrin ta godasë
     const larg=C.z-P.z;if(larg>5.6){await L.doors(1,.85);S.muffle(1);zo(null,['gz','rz'],{g:.6});S.loop('dread',0,2)}

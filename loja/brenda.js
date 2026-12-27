@@ -11,7 +11,7 @@ export function brenda(L){
   function kollitu(id,p){const f=H[id][1],x=p?cl(p.root.position.x*1.1,-.7,.7):pick([-.6,.6]);S.kolla(f,{g:p?1.1:.75,p:x,r:(f?1.04:.96)*rnd(.96,1.05)});if(!p)return sleep(1.3);
     const i=Math.random()<.5?0:1,F0=p.face,q=V();let t=0;p.face={...F0,jaw:.38,squint:.6,browDown:.55};return until(dt=>{t+=dt;const g=cl(t/.22,0,1)*cl((1.75-t)/.4,0,1);let b=0;for(const s of[.06,.42,.80])b+=Math.exp(-Math.pow((t-s-.05)/.085,2));p.lean=.20*b+.05*g;p.b.Head.getWorldPosition(q);const a=p.root.rotation.y;q.x+=Math.sin(a)*.13;q.z+=Math.cos(a)*.13;q.y+=.0;p.reach[i]=.94*g*g*(3-2*g);p.rt[i].copy(q);if(t>1.2&&p.face!==F0)p.face=F0;return t>1.8||p.gone}).then(()=>{p.reach[i]=0;p.lean=0})}
   // del përpara, mes lojtarit dhe derës, që të shihet mirë
-  async function para(id,r){let p=L.ins.find(q=>q.e.id==id);const fsh=!p;if(fsh){p=await L.figura(id,r);p.look=null}else{W.yaw=p.root.position.x>0?-.62:.62;W.tI=7}return{p,fsh}}
+  async function para(id,r){let p=L.ins.find(q=>q.e.id==id);const fsh=!p;if(fsh){p=await L.figura(id,r);p.look=null}else{W.yaw=p.root.position.x>0?-.48:.48;W.tI=7}return{p,fsh}}
   async function kthehu(p,fsh){p.look=null;const s=p.vs||1;if(fsh){L.prapa(p);return}await L.zeVendin(p,s);p.look=V(0,1.6,1.3)}
   // dikush u kollit ose po ndryshon: lojtari e sheh, e kontrollon me dritë dhe vendos
   async function dyshim(id,st,r){
@@ -29,7 +29,7 @@ export function brenda(L){
     if((I.st||0)<3)await talk(p,'rf',{gap:.1});sheruar(id,p);(G.fal??=[]).push(id);L.arrit('mjeku');let t=0;const u=p.inf.uInf.value,a=[u.x,u.y,u.w];until(dt=>{t+=dt;const k=1-cl(t/1.6,0,1);u.x=a[0]*k;u.y=a[1]*k;u.w=a[2]*k;return t>1.6}).catch(()=>{});p.twitch=0;p.pant=0;p.face={browUp:.4,smile:.35};await sleep(.5);await talk(p,'fm',{gap:.2});tip(emri(id)+' u shërua.',3.5)}
   function sheruar(id,p){const G=L.G,e=L.hyrja(id),I=G.inf[id];delete G.inf[id];e.sh=1;(G.sher??=[]).push(id);G.nx=G.nx.filter(x=>x!=id);if(I)G.h=G.h.slice(0,I.i0)+'1'+G.h.slice(I.i0+1);if(p?.nj)njolla(p,e.vk,e.an,'fashe')}
   // kthehet në zombi: drita fiket dhe del para lojtarit
-  async function kthehet(id,r){let p=L.ins.find(q=>q.e.id==id);if(p)L.ins.splice(L.ins.indexOf(p),1),L.dalin.add(p);S.play('fa1',{g:.6});if(!p)p=await L.figura(id,r);pamja(p,3);const x=p.root.position.x;kollitu(id,p).catch(()=>{});await sleep(1.1);W.yaw=x>0?-.55:.55;W.tI=7;await sleep(.9);zo(p,'gz',{g:.9});p.halt=true;p.twitch=3;p.face={jaw:.6,browDown:.8,wide:.4};await sleep(.8);L.D.ndal();
+  async function kthehet(id,r){let p=L.ins.find(q=>q.e.id==id);if(p)L.ins.splice(L.ins.indexOf(p),1),L.dalin.add(p);S.play('fa1',{g:.6});if(!p)p=await L.figura(id,r);pamja(p,3);const x=p.root.position.x;kollitu(id,p).catch(()=>{});await sleep(1.1);W.yaw=x>0?-.43:.43;W.tI=7;await sleep(.9);zo(p,'gz',{g:.9});p.halt=true;p.twitch=3;p.face={jaw:.6,browDown:.8,wide:.4};await sleep(.8);L.D.ndal();
     S.play('snap');W.powerT=0;W.torchOn=0;W.ride=0;S.loop('lift',0,.3);S.loop('buzz',0,.1);W.yaw=0;await sleep(1.0);S.play('hb',{g:1});zo(p,'bz',{k:0,g:1.2});await sleep(1.0);p.dead=1;p.inf.uTurn.value=1;p.reach=[0,0];p.lean=0;p.root.position.set(0,0,.15);p.root.rotation.y=0;L.dalin.delete(p);L.cur=p;
     await L.kill(p,emri(id)+' e kishte fshehur kafshimin.','lifti')}
   // thirret në çdo zbritje, para katit e

@@ -100,6 +100,9 @@ export function kapja(p,W){const d=p.duar||duart(p);let y=1.3,yT=1.3,t=0,on=0;co
 // "mos em shti me sha": gishti tregues lart, dora e tundet përpara
 export function qortimi(p){const d=p.duar||duart(p),R=d[1];let t=0;const y=R.u0.y,G={c:V(-.12,y-.03,.33),F:V(0,1,0),N:n1(.93,-.05,.36),pole:V(-.55,-.85,-.1),fg:'gisht'};d.para.push(dt=>{t+=dt;if(R.k!=G)return;const a=Math.sin(t*15.5),f=.42+.26*a;G.F.set(.10,Math.cos(f),Math.sin(f));G.c.set(-.12+.008*a,y-.03-.012*a,.33+.028*a)});
   return{ngrit(){t=0;R.shko(G,.26,.03);d[0].shko(QETE,.3)},ul(){d.forEach(h=>h.shko(QETE,.4))}}}
+// Cima tregon: dora e djathtë ngrihet para trupit dhe lëviz me fjalët, sa herë pushon ulet pak
+export function tregimi(p){const d=p.duar||duart(p),R=d[1];let t=0,k=0,kT=0,on=0;const y=R.u0.y,G={c:V(-.20,y-.34,.27),F:n1(.42,.30,.86),N:n1(.52,.82,-.10),pole:V(-.75,-.70,-.25),fg:'kup'};d.para.push(dt=>{t+=dt;k+=(kT-k)*(1-Math.exp(-dt*7));if(R.k!=G)return;const a=Math.sin(t*5.1)*.6+Math.sin(t*8.3+1)*.4;G.c.set(-.20-.045*a*k,y-.36+.05*k+.040*Math.sin(t*6.4)*k,.26+.045*k+.02*a*k);G.F.set(.42-.22*a*k,.30+.22*Math.sin(t*6.4+.6)*k,.86).normalize()});
+  return{nis(){t=0;on=1;R.shko(G,.7);d[0].shko(QETE,.5)},fol(x){kT=x?1:0},ul(){if(!on)return;on=0;kT=0;d.forEach(h=>h.shko(QETE,.6))}}}
 // ---- vendi i gojës: vija mes buzëve, pak në cep
 export function goja(p,s=1){const P=p.h.parts.find(q=>q.k=='head').g.attributes.position;let nz=-9,ny=0;for(let i=0;i<P.count;i++)if(Math.abs(P.getX(i))<.02&&P.getY(i)>1.4&&P.getZ(i)>nz){nz=P.getZ(i);ny=P.getY(i)}
   const pr=[];for(let y=ny-.060;y<ny-.020;y+=.002){let z=-9;for(let i=0;i<P.count;i++)if(Math.abs(P.getX(i)-s*.010)<.007&&Math.abs(P.getY(i)-y)<.0022)z=Math.max(z,P.getZ(i));pr.push([y,z])}

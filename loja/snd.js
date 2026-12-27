@@ -2,7 +2,7 @@
 import {marr as mer} from './human.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 // zërat e incizuar të këtyre luhen si gjithmonë; të tjerët flasin me më pak jehonë dhe me sfond më të ulët, që t'u kuptohen fjalët
-const INC=new Set(['zekri','z5','strategi','xhaviti','esati']);
+const INC=new Set(['zekri','z5','strategi','xhaviti','esati','cima']);
 export class Sound{
   constructor(){this.on=true;this.vo={};this.tk={};this.L={};this.V={};this.vb={};this.merr()}
   // fjalët dhe tingujt; po dështoi, thirrja tjetër e provon nga e para

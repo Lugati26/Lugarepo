@@ -58,7 +58,7 @@ export function zeri(L){
     try{
       await sleep(.5);await trokit(2);kartela(z);await fol(f&&z.ku!='lift'?'r2':'r1');
       if(!G.kshJ){G.kshJ=1;tip(G.ve=='nata'?'Mbaj mend kush ishte. A përputhet çka thotë?':'Krahasoje çka tha me kartelën.',5)}
-      if(z.ku=='lift'){const q=L.ins.find(q=>q.e.id==z.id);await sleep(.25);if(q){W.yaw=q.root.position.x>0?-.55:.55;W.tI=8;q.look=null;q.face={browUp:.9,wide:.7,frown:.4}}if(q)await talk(q,'kt',{clip:'plead'});else{const l=await L.pas(S.say(z.id,'kt',{g:1}),r);if(l){sub(nm,l.t,l.d+.8);await sleep(l.d+.1)}}W.yaw=0;W.tI=15}
+      if(z.ku=='lift'){const q=L.ins.find(q=>q.e.id==z.id);await sleep(.25);if(q){W.yaw=q.root.position.x>0?-.43:.43;W.tI=8;q.look=null;q.face={browUp:.9,wide:.7,frown:.4}}if(q)await talk(q,'kt',{clip:'plead'});else{const l=await L.pas(S.say(z.id,'kt',{g:1}),r);if(l){sub(nm,l.t,l.d+.8);await sleep(l.d+.1)}}W.yaw=0;W.tI=15}
       else if(ka('gruaja'))tip(f?'Drita: ky zë është i rremë!':'Drita: ky zë është i vërtetë.',4.5);
       const Q=z.ku=='pa'?PY.slice(0,2):PY,mx=(23+(ka('valbona')?9:0))*L.ve().koha;let py=0,t=mx,k,nz=3;
       for(;;){const q=Q[py];k=await zgjidh([q&&['pyet',S.line('ti',q[0]).t],['hap','Hape derën'],['jo','Mos e hap',1]],t,'vone',dt=>{t-=dt;if((nz-=dt)<0){nz=2.2+Math.random()*2.6;if(Math.random()<.5)trokit(1,.8).catch(()=>{});else zo(null,['gz','gz','sz'],{g:.18+.10*py})}},mx);
