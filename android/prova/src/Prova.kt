@@ -18,6 +18,7 @@ fun nisGl() { GLD = GlDesk.hap(System.getProperty("gl") == "mesa"); PL = PlatDes
 fun bota(iw: Double, ih: Double, dpr: Double, low: Boolean = false): Bota { val W = Bota(GLD, low); W.iw = iw; W.ih = ih; W.dpr = dpr; W.size(); GLD.ekran(W.R!!.w, W.R!!.h); prit(nis { W.load() }); return W }
 
 fun main(a: Array<String>) {
+    if (a.getOrNull(0) == "mp3") return mp3Prova(File(a[1]), File(a[2])); if (a.getOrNull(0) == "zeri") return zeriProva()
     Koha.gabim = { it.printStackTrace(); if (System.getProperty("rreptë") != null) System.exit(1) }; nisGl()
     when (a.getOrNull(0)) {
         "bota" -> { val W = bota(360.0, 640.0, 1.6)
@@ -89,3 +90,14 @@ fun njerFoto(V: List<String>) { val W = bota(360.0, 640.0, 1.6); prit(AN.load())
         "dera" to { val p = nisP("roja"); p.setEnv(W.env0, .9); p.root.position.set(.5, .0, .62); p.root.rotation.y = Math.PI; W.door = .95; val m = Mbajtja(p, W); p.play("idle", .0); m.ngjit(1.0); u(20); W.pos.set(-.25, 1.6, 1.42) })
     for ((k, f) in F) { if (V.isNotEmpty() && k !in V) continue; reset(); f(); R.lcg = 0; W.skip = true; repeat(14) { W.frame(.05) }; W.skip = false; W.frame(.05); GLD.finish(); val e = GLD.getError(); println("$k: vizatime ${W.V_.vizatime}, trekëndësha ${W.V_.trekendsha}${if (e != 0) ", GABIM GL $e" else ""}"); ruajFoto("k_n_$k") }
 }
+
+fun mp3Prova(d: File, o: File) { val L = d.listFiles()!!.filter { it.name.endsWith(".mp3") }.sortedBy { it.name }; var sek = .0; val t0 = System.nanoTime()
+    for (f in L) { val p = lugati.ze.Mp3.zberthe(f.readBytes()); sek += p.gjatesia; val b = java.nio.ByteBuffer.allocate(p.s.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN); b.asShortBuffer().put(p.s); File(o, f.name.removeSuffix(".mp3") + ".pcm").writeBytes(b.array()) }
+    val dt = (System.nanoTime() - t0) / 1e9; println("${L.size} skedarë, %.0f s tingull në %.2f s".format(sek, dt)) }
+
+/** i njëjti varg si zeri.js, i ruajtur si dal/zeri_k.s16 */
+fun zeriProva() { PL = PlatDesk(File(System.getProperty("asete"))); P = PL; val HZ = 48000; val T = 30; R.lcg = 4321; val m = lugati.ze.Mikser(HZ) { R.r() }; val S = lugati.ze.Zeri(m); prit(S.init()); prit(nis { while (S.zo("mz", .0) < 0) fli(10.0) }); for (i in listOf("ti", "puntori", "z5", "zekri")) prit(S.pre(i)); prit(nis { fli(300.0) }); R.lcg = 0
+    val L = ArrayList<Pair<Double, () -> Unit>>(); fun at(t: Double, f: () -> Unit) { L.add(t to f) }; var rg: lugati.ze.Zeri.Zilja? = null; fun say(i: String, k: String, g: Double, kor: Boolean = false, z: Boolean = false) { val p = nis { S.say(i, k, g, kor, z) }; var n = 0; while (!p.perfundoi && n++ < 999) Koha.puno(Koha.tani) }
+    at(.0) { R.lcg = 7; S.loop("lift", .5, .5); R.lcg = 0 }; at(.2) { S.play("ding") }; at(1.0) { S.play("open", .75) }; at(1.6) { S.play("close", .8, k = true) }; at(2.4) { S.muffle(1.0) }; at(2.6) { S.play("close", .8, k = true) }; at(3.6) { S.muffle(.0) }; at(4.0) { say("ti", "intro", 1.0) }; at(5.0) { S.play("bang1", 1.2, p = -.6, k = true) }; at(6.0) { S.play("ding", .3, 1.5) }
+    at(7.0) { R.lcg = 99; S.zo("gz", 1.0, p = .4, kor = true); S.zo("rz", 1.2, kor = true); S.zo("hz", 1.0, .9) }; at(8.2) { S.loop("lift", .8, .5, 1.15) }; at(9.0) { say("puntori", "hi", 1.05, true) }; at(10.4) { S.brenda("puntori") }; at(11.0) { S.muffle(1.0) }; at(12.0) { for (i in 0 until 8) S.play(listOf("bang1", "bang2", "bang3", "boom", "break")[i % 5], 1.2, d = i * .05, k = i % 2 == 1) }; at(15.0) { rg = S.ring() }; at(17.0) { rg!!.hap() }; at(19.3) { rg!!.ndal() }; at(20.0) { S.muffle(.0) }; at(20.2) { say("z5", "hi", 1.5, true, true) }; at(24.0) { S.cut() }; at(25.0) { R.lcg = 8; S.loop("dread", .6, 1.0); R.lcg = 0 }; at(27.0) { S.hush() }; at(28.0) { S.mute() }
+    val n = HZ * T / 512; val o = ShortArray(n * 1024); var j = 0; val t0 = System.nanoTime(); var mx = 0L; for (i in 0 until n) { while (j < L.size && Math.ceil(L[j].first * HZ / 512) <= i) L[j++].second(); val a = System.nanoTime(); m.hap(o, i * 1024); mx = maxOf(mx, System.nanoTime() - a) }; println("${T} s zë në ${(System.nanoTime() - t0) / 1000000} ms, copa më e ngadaltë %.2f ms".format(mx / 1e6)); val b = java.nio.ByteBuffer.allocate(o.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN); b.asShortBuffer().put(o); File(DAL, "zeri_k.s16").writeBytes(b.array()) }
