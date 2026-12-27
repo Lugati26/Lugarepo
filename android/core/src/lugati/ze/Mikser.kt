@@ -87,7 +87,7 @@ class Mikser(@JvmField val hz: Int, rast: (() -> Double)? = null) {
     private val urdhra = ConcurrentLinkedQueue<() -> Unit>(); private val L = ArrayList<Burim>(); private val rr = java.util.Random(7); private val rn = rast ?: { rr.nextDouble() }
     private val rvK = Kumbues(Kumbues.ir(hz, 2.2, .35, rn)); private val rvC = Kumbues(Kumbues.ir(hz, .35, .7, rn)); private val cp = Kompres(hz, -14.0, 30.0, 5.0, .003, .2); private val lm = Kompres(hz, -7.0, .0, 20.0, .001, .09)
     private val kL = FloatArray(Q); private val kR = FloatArray(Q); private val cL = FloatArray(Q); private val cR = FloatArray(Q); private val aM = FloatArray(Q); private val mL = FloatArray(Q); private val mR = FloatArray(Q); private val x = FloatArray(Q); private val lp = Biq(); private val lpF = Rrjedh(16000.0); private val kG = Rrjedh(1.0); private val mG = Rrjedh(1.0)
-    private var n = 0L; /** koha e llogaritur, sekonda */ @Volatile var koha = .0; private set
+    @Volatile private var n = 0L; /** koha e llogaritur, sekonda */ @Volatile var koha = .0; private set
     /** koha që dëgjohet tash nga altoparlanti; e vë pjesa e telefonit */ @Volatile var degjohet: (() -> Double)? = null
     fun ur(f: () -> Unit) { urdhra.add(f) }
     fun shto(b: Burim) { L.add(b) }

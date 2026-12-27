@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sfondi">#050a08</color>
+    <style name="LojaBaze" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/sfondi</item>
+        <item name="android:colorBackground">@color/sfondi</item>
+        <item name="android:colorPrimary">@color/sfondi</item>
+        <item name="android:colorPrimaryDark">@color/sfondi</item>
+        <item name="android:colorAccent">#cfe8d6</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    <style name="Loja" parent="LojaBaze"/>
+</resources>

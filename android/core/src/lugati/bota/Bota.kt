@@ -184,7 +184,9 @@ class Bota(@JvmField val gl: Gl, @JvmField val low: Boolean) {
         if (iK > .002) { val h = tan(c.fov * PI / 360); _v.set(aimS.x * h * c.aspect * iD, aimS.y * h * iD, -iD); T.target.position.lerp(_v, iK); T.angle = .40 - .285 * iK; insA = true } else if (insA) { insA = false; T.angle = .40 }; terrS = s_(terrS, if (terr) 1.0 else .0, 4.0, dt); val tr = terrS; T.distance = 14 - 6 * tr; if (tr > .002) { T.angle = (if (iK > .002) T.angle else .40) + .13 * tr * (1 - iK); insA = true }; T.target.position.applyQuaternion(q).add(c.position); T.intensity = if (torchOn) tI * (zs * -.35 * (1 - iK) + 1) * (1 + 1.9 * iK) * (1 + 1.9 * tr * (1 - iK)) * batK else .0
         if (skip || mbuluar) return; vizato(dt)
     }
-    fun vizato(dt: Double) { val R = R ?: return; val a = a!!; val b = b!!; val c2 = c2!!; val d = d!!; mirror.visible = cos(yawS) < .2 || mir; V_.vizato(s, c, R, R.w, R.h, mirror, pq)
+    /** sa kuadro janë vizatuar */
+    @JvmField var kuadro = 0L
+    fun vizato(dt: Double) { val R = R ?: return; kuadro++; val a = a!!; val b = b!!; val c2 = c2!!; val d = d!!; mirror.visible = cos(yawS) < .2 || mir; V_.vizato(s, c, R, R.w, R.h, mirror, pq)
         fun P(t0: Tekstur, o: Cel, x: Double, y: Double, q: Double) = V_.ekran("TURB", Shader.TURBULL, o, o.w, o.h) { p -> V_.tek(p, "t", 0, t0); p.v2("d", x, y); p.f("b", q) }
         P(R.tex, a, 1.0 / a.w, .0, 1.0); P(a.tex, b, .0, 1.0 / a.h, .0); P(b.tex, c2, 1.5 / c2.w, .0, .0); P(c2.tex, d, .0, 1.5 / c2.h, .0); flash *= exp(-dt * 7)
         V_.ekran("FUND", Shader.FUND, null, if (sw > 0) sw else R.w, if (sh > 0) sh else R.h) { p -> V_.tek(p, "t", 0, R.tex); V_.tek(p, "b1", 1, b.tex); V_.tek(p, "b2", 2, d.tex); p.f("tm", t % 10); p.f("ex", ex); p.f("as", c.aspect); p.f("hu", hurt); p.f("fl", flash); p.f("dw", dawnT); p.f("gr", grain); p.v2("px", 1.0 / R.w, 1.0 / R.h) } }

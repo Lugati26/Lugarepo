@@ -19,23 +19,23 @@ class Klip(b: ByteArray) {
 }
 
 /** e luan një klip në dy tabela: njëra shihet, tjetra përgatitet në sfond */
-private class Luajtes(private val k: Klip, private val r: Double, private val lak: Boolean, private val A: Tabele, private val B: Tabele) {
-    @JvmField var para: Tabele? = null; private var i = -1; private var t = .0; private var ms = .0; private var prapa: Tabele? = null; private var punon = false; @JvmField var fund = false; private var fshi: IntArray? = null
+private class Luajtes(private val k: Klip, private val r: Double, private val lak: Boolean, private val T: Array<Tabele>) {
+    @JvmField var para: Tabele? = null; /** ajo që shihej para kësaj: ekrani mund ta ketë ende në dorë, prandaj nuk preket */ private var parap: Tabele? = null; private var i = -1; private var t = .0; private var ms = .0; private var prapa: Tabele? = null; private var punon = false; @JvmField var fund = false; private var fshi: IntArray? = null
     init { pergatit() }
-    private fun pergatit() { val j = i + 1; val x = if (j >= k.k.size) { if (!lak) { fund = true; return }; 0 } else j; val f = k.k[x]; val nga = para; val te = if (nga === A) B else A; val q = if (x == 0) null else fshi; punon = true
+    private fun pergatit() { val j = i + 1; val x = if (j >= k.k.size) { if (!lak) { fund = true; return }; 0 } else j; val f = k.k[x]; val nga = para; val te = T.first { it !== nga && it !== parap }; val q = if (x == 0) null else fshi; punon = true
         P.sfond { var g: Figure? = null; try { g = P.figure(k.copa(x)) } catch (e: Throwable) { P.thuaj("klip: $e") }
             te.pastro(.0, .0, k.w.toDouble(), k.h.toDouble()); if (x > 0 && nga != null) te.figure(nga.pamje, .0, .0, k.w.toDouble(), k.h.toDouble(), .0, .0, k.w.toDouble(), k.h.toDouble()); if (q != null) te.pastro(q[2].toDouble(), q[3].toDouble(), q[4].toDouble(), q[5].toDouble())
             if (f[8] == 1) te.pastro(f[2].toDouble(), f[3].toDouble(), f[4].toDouble(), f[5].toDouble()); g?.let { te.figure(it, .0, .0, it.w.toDouble(), it.h.toDouble(), f[2].toDouble(), f[3].toDouble(), f[4].toDouble(), f[5].toDouble()); it.liro() }
             Koha.ngaJashte { punon = false; prapa = te; i = x; fshi = if (f[7] == 1) f else null } } }
     /** kthen true kur u ndërrua korniza */
-    fun hap(dt: Double): Boolean { t += dt; val p = prapa; if (p == null || t < ms) return false; t = if (para == null) .0 else min(t - ms, 200.0); para = p; prapa = null; ms = k.k[i][6] * r; pergatit(); return true }
+    fun hap(dt: Double): Boolean { t += dt; val p = prapa; if (p == null || t < ms) return false; t = if (para == null) .0 else min(t - ms, 200.0); parap = para; para = p; prapa = null; ms = k.k[i][6] * r; pergatit(); return true }
     fun krejt() = !punon
 }
 
 class Kamerat {
     /** klipi, kornizat (8 në sekondë), pamjet ku shkon (null = krejt), rruga e secilit trup: çdo sekondë x e largësia nga kamera */
     private class Kl(val n: String, val T: Double, val w: List<String>?, val P: List<List<DoubleArray>>) { val lak = n[0] == 'i' || n[0] == 'b'; var u = .0; var z = false; var g: Klip? = null }
-    private class Akt(val c: Kl, val r: Double, val l: Luajtes, val t: Pair<Tabele, Tabele>) { var t0 = .0; var z = 1 }
+    private class Akt(val c: Kl, val r: Double, val l: Luajtes, val t: Array<Tabele>) { var t0 = .0; var z = 1 }
     class Skene internal constructor(internal val k: Pllake, @JvmField val v: String) { @JvmField var kat = 0; @JvmField var bg: Figure? = null; internal val A = ArrayList<Any>(); internal var t = .0; internal var ti = .0; internal var po = false; internal var fund = false; internal var pr = false; /** sa e zezë është pamja kur dridhet drita */ @JvmField var err = .0
         @JvmField val kth = v[1] == 'B' || v[1] == 'D' }
     class Pllake { internal var s: Skene? = null; @JvmField var b = "Nuk ka sinjal"; @JvmField var ok = false; internal var zh = .0; @JvmField var lv = false; val skena get() = s }
@@ -45,7 +45,7 @@ class Kamerat {
     private class Pm(val n: String) { var u = .0; var f: Figure? = null }
     private val PM = "bA bB bC bD sA sC sD zA zB zC zD kA kB kC kD".split(' ').map { Pm(it) }
     @JvmField val TL = Array(4) { Pllake() }
-    private val SK = ArrayList<Skene>(); private val R = Random(); private val tab = ArrayList<Pair<Tabele, Tabele>>()
+    private val SK = ArrayList<Skene>(); private val R = Random(); private val tab = ArrayList<Array<Tabele>>()
     /** ora e kamerave në ms; [on] ndërrohet sa herë hapet a mbyllet menyja */
     private var t = 1.0; private var on = 0; private var hapur = false; private var tk = .0; private class Pl(val t: Double, val on: Int, val f: () -> Unit); private val pl = ArrayList<Pl>()
     /** rritet sa herë ndërron diçka që shihet */
@@ -63,11 +63,11 @@ class Kamerat {
     private fun gjalle(s: Skene) = akt(s).sumOf { if (it.c.lak) 0 else it.c.P.size }
     // klipi tjetër: vetëm nga ata që kanë kohë pa u parë
     private fun zgjidh(s: Skene, lak: Boolean): Kl? { val L = KL.filter { it.lak == lak && pushuar(it) && (it.w == null || s.v in it.w) && lire(s, it) }.sortedBy { it.u }; return nj(L.take(max(3, (L.size * .3).toInt()))) }
-    private fun shto(s: Skene, c: Kl, f: ((() -> Unit) -> Unit)? = null) { c.z = true; val r = rn(.9, 1.13); val T = tab.removeLastOrNull() ?: (P.tabele(320, 360) to P.tabele(320, 360)); val l = Luajtes(c.g!!, r, c.lak, T.first, T.second); val my = on
+    private fun shto(s: Skene, c: Kl, f: ((() -> Unit) -> Unit)? = null) { c.z = true; val r = rn(.9, 1.13); val T = tab.removeLastOrNull() ?: Array(3) { P.tabele(320, 360) }; val l = Luajtes(c.g!!, r, c.lak, T); val my = on
         fun hyn() { if (my != on || s.fund) { c.z = false; ktheje(T, l) } else { val a = Akt(c, r, l, T); c.u = t; a.t0 = t; s.A.add(a); brez++ } }
         if (f != null) f { hyn() } else hyn() }
     // tabelat kthehen në përdorim pak më vonë, kur nuk shihen më askund
-    private fun ktheje(T: Pair<Tabele, Tabele>, l: Luajtes) { pl.add(Pl(t + 900, -1) { if (tab.size < 12 && l.krejt()) tab.add(T) }) }
+    private fun ktheje(T: Array<Tabele>, l: Luajtes) { pl.add(Pl(t + 900, -1) { if (tab.size < 12 && l.krejt()) tab.add(T) }) }
     private fun largo(s: Skene, a: Akt) { s.A.remove(a); a.c.z = false; a.c.u = t; ktheje(a.t, a.l); brez++ }
     // drita dridhet; në çastin krejt të zi dikush del ose zhduket
     private fun drita(s: Skene, f: () -> Unit) { var q = .0; for ((a, d) in listOf(.7 to 70.0, .1 to 60.0, 1.0 to 120.0, .35 to 50.0, .85 to 70.0, .0 to .0)) { pas(q) { if (!s.fund) { s.err = a; brez++; if (a == 1.0) f() } }; q += d } }
