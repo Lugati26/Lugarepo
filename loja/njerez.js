@@ -2,8 +2,8 @@
 import {H,KUSH,AF} from './rregulla.js';
 import {U} from './human.js';
 const $=i=>document.getElementById(i),RE=Object.keys(H),el=(n,k,t)=>{const e=document.createElement(n);if(k)e.className=k;if(t!=null)e.textContent=t;return e};
-// fytyra e secilit, nga një fotografi e përbashkët me 6x4 fytyra
-export const fytyra=(id,e=el('i','ft'))=>{const i=RE.indexOf(id);e.style.backgroundImage=`url("${U('t/fyt.webp')}")`;e.style.backgroundPosition=`${i%6*20}% ${(i/6|0)*100/3}%`;return e};
+// fytyra e secilit, nga një fotografi e përbashkët me 6x4 fytyra; i mban përmasat e veta sado e gjatë që është kartela
+export const fytyra=id=>{const i=RE.indexOf(id),e=el('i','ft'),f=el('i');f.style.backgroundImage=`url("${U('t/fyt.webp')}")`;f.style.backgroundPosition=`${i%6*20}% ${(i/6|0)*100/3}%`;e.append(f);return e};
 export const kartela=(id,rr=[])=>{const s=el('span');s.append(el('b','',H[id][0]),el('em','',KUSH[id]),el('span','',AF[id][1]));for(const[k,t]of rr)s.append(el('span',k,t));return[fytyra(id),s]};
 // L: [{id, rr:[[ngjyra, rreshti]]}]; o: t titulli, p teksti, n sa veta zgjidhen, bt butonat [{k, t(zgjedhja), po(zgjedhja), kq}], x butoni i kthimit. Kthen {k, z:[kush]} ose null
 export function fleta(L,o){return new Promise(ok=>{const d=$('njz'),l=$('njl'),b=$('njb'),n=o.n||1;let z=[],kt=null;$('njt').textContent=o.t;$('njp').textContent=o.p||'';$('njp').hidden=!o.p;
