@@ -14,6 +14,7 @@ private val GI0: Map<String, Gishta> = mapOf(
     "shkr" to g5(d(-.08, .05, .42, .10, .42), d(.92, 1.18, .62, .02), d(1.0, 1.28, .70, .0), d(1.06, 1.32, .72, .0), d(1.10, 1.32, .75, -.02)), "marr" to g5(d(.25, .35, .30, .30, .55), d(.55, .60, .25, .03), d(.62, .66, .32, .0), d(.72, .74, .40, .0), d(.80, .78, .42, .0)),
     "xhep" to g5(d(.1, .1, .1, .0, .0), d(.12, .16, .1, .0), d(.12, .18, .1, .0), d(.14, .2, .1, .0), d(.16, .2, .1, .0)), "kup" to g5(d(.10, .20, .20, .05, .35), d(.26, .34, .22, .02), d(.28, .36, .24, .0), d(.30, .38, .26, .0), d(.34, .40, .28, -.03)),
     "gisht" to g5(d(.42, .62, .50, .10, .70), d(.02, .07, .05, .02), d(1.12, 1.38, .80, .0), d(1.18, 1.42, .80, .0), d(1.22, 1.42, .80, -.02)), "kapje" to g5(d(.0, .10, .10, .0, .15), d(.12, 1.18, .42, .03), d(.14, 1.26, .44, .0), d(.16, 1.26, .44, .0), d(.18, 1.20, .42, -.03)),
+    "hapur" to g5(d(-.05, .06, .08, .22, .1), d(.08, .12, .09, .07), d(.1, .14, .1, .02), d(.12, .16, .11, -.04), d(.14, .18, .12, -.11)), "pese" to g5(d(-.14, -.04, -.04, .4, -.05), d(.0, .03, .03, .15), d(.0, .03, .03, .04), d(.01, .03, .03, -.09), d(.03, .04, .03, -.23)), "tre" to g5(d(.55, .72, .55, .02, .92), d(.02, .06, .05, .11), d(.01, .05, .04, .0), d(.05, .08, .06, -.1), d(1.12, 1.36, .78, -.02)),
     "kthetra" to g5(d(-.10, .25, .30, .10, .25), d(.18, .62, .40, .05), d(.22, .70, .42, .0), d(.26, .72, .42, -.02), d(.30, .70, .40, -.05)), "qete" to g5(d(.08, .18, .20, .02, .22), d(.20, .32, .20, .01), d(.26, .38, .24, .0), d(.32, .42, .27, .0), d(.38, .44, .28, -.01)))
 fun n1(x: Double, y: Double, z: Double) = V(x, y, z).normalize()
 
@@ -54,7 +55,7 @@ class Dora(@JvmField val p: Actor, @JvmField val i: Int) {
             var e = er(); var sp = .3; while (sp > .004) { repeat(5) { for (j in 0..4) for (z in doubleArrayOf(-sp, sp)) { val v0 = rr[0][j]; rr[0][j] = cl(v0 + z, -.9, .9); val m = er(); if (m < e) e = m else rr[0][j] = v0 } }; sp *= .65 } }
         nyje = mes((1..4).map { fk(FG[it], GI0["kapje"]!![it]).J[1] }); GI["cig"] = cg; GI["marr"] = pv; GI["rrafsh"] = rr
     }
-    private val U = p.B(pre + "UpperArm"); private val F_ = p.B(pre + "Forearm"); private val Hb = p.B(hN); @JvmField val u0 = at(pre + "UpperArm"); private val e0 = at(pre + "Forearm"); private val L1 = u0.distanceTo(e0); private val L2 = e0.distanceTo(h0)
+    private val U = p.B(pre + "UpperArm"); private val F_ = p.B(pre + "Forearm"); @JvmField val Hb = p.B(hN); @JvmField val u0 = at(pre + "UpperArm"); private val e0 = at(pre + "Forearm"); private val L1 = u0.distanceTo(e0); private val L2 = e0.distanceTo(h0)
     private val bU: Quaternion; private val bF: Quaternion; private val relH = rot(pre + "Forearm").invert().multiply(HB); private val Cl = p.b[pre + "Clavicle"]
     init { val ub = e0.clone().sub(u0).normalize(); val fb = h0.clone().sub(e0).normalize(); val hb = Vector3().crossVectors(ub, fb); if (hb.length() < .04) hb.crossVectors(ub, V(.0, .0, 1.0)); hb.normalize(); bU = basis(hb, ub).invert().multiply(rot(pre + "UpperArm")); bF = basis(hb, fb).invert().multiply(rot(pre + "Forearm")) }
     private fun setW(b: Object3D, q: Quaternion, w: Double) { b.parent!!.getWorldQuaternion(q3).invert().multiply(q); b.quaternion.slerp(q3, w); b.updateMatrixWorld(true) }
@@ -120,9 +121,107 @@ class Qortimi(p: Actor) { private val d = duart(p); private val R = d[1]; privat
     fun ngrit() { t = .0; R.shko(G, .26, .03); d[0].shko(QETE, .3) }
     fun ul() { for (h in d.d) h.shko(QETE, .4) } }
 
-/** krahu i djathtë kur dikush tregon diçka gjatë ecjes */
-class Tregimi(p: Actor) { private val d = duart(p); private val R = d[1]; private var t = .0; private var k = .0; private var kT = .0; private var on = false; private val y = R.u0.y; private val G = Poza(null, V(-.20, y - .34, .27), n1(.42, .30, .86), n1(.52, .82, -.10), V(-.75, -.70, -.25), null, "kup")
-    init { d.para.add { dt -> t += dt; k += (kT - k) * (1 - exp(-dt * 7)); if (R.k === G) { val a = sin(t * 5.1) * .6 + sin(t * 8.3 + 1) * .4; G.c!!.set(-.20 - .045 * a * k, y - .36 + .05 * k + .040 * sin(t * 6.4) * k, .26 + .045 * k + .02 * a * k); G.F!!.set(.42 - .22 * a * k, .30 + .22 * sin(t * 6.4 + .6) * k, .86).normalize() } } }
-    fun nis() { t = .0; on = true; R.shko(G, .7); d[0].shko(QETE, .5) }
-    fun fol(x: Boolean) { kT = if (x) 1.0 else .0 }
-    fun ul() { if (!on) return; on = false; kT = .0; for (h in d.d) h.shko(QETE, .6) } }
+/** Sustë: e ndjek pikën e dhënë me inerci, pak e kalon dhe kthehet, si krahu i vërtetë. */
+class Sust(private val n: Int, @JvmField var w: Double, private val z: Double) { @JvmField val x = DoubleArray(n); private val v = DoubleArray(n); @JvmField val T = DoubleArray(n); private val m = DoubleArray(n)
+    fun nis(a: DoubleArray) { for (i in 0 until n) { x[i] = a[i]; T[i] = a[i]; m[i] = a[i]; v[i] = .0 } }
+    fun hap(dt: Double) { val k = max(1, ceil(dt / .012).toInt()); val h = dt / k; val g = 1 - exp(-h * 28); for (j in 0 until k) for (i in 0 until n) { m[i] += (T[i] - m[i]) * g; v[i] += h * (w * w * (m[i] - x[i]) - 2 * z * w * v[i]); x[i] += v[i] * h } } }
+
+/** Trupi i atij që flet ose dëgjon: [kthimi, përpara, anash, supet, koka poshtë, koka anash, koka e pjerrët]. */
+class Trupi(private val p: Actor) { @JvmField val b = Sust(7, 8.5, .86); private val X = V(1.0, .0, .0); private val Y = V(.0, 1.0, .0); private val Z = V(.0, .0, 1.0); private var k = .0; private var kT = .0; private var tn = .0; private var tT = .0; private var t = .0; @JvmField var ba = .0; @JvmField var goditje = .0
+    val kthimi: Double get() = b.x[0] * k
+    fun nis() { kT = 1.0 }
+    fun ul() { kT = .0 }
+    fun vendos(a: DoubleArray? = null) { for (i in 1 until 7) b.T[i] = a?.getOrNull(i) ?: .0; b.T[0] = ba + (a?.getOrNull(0) ?: .0) }
+    fun tund(x: Double) { tT = x }
+    private val SHP = arrayOf("Spine" to .22, "Spine1" to .38, "Spine2" to .40)
+    init { p.tors = { dt -> t += dt; k += (kT - k) * (1 - exp(-dt * 4)); tn += (tT - tn) * (1 - exp(-dt * 6)); b.hap(dt); if (k >= .002) { val x = b.x; for ((n, w) in SHP) { val s = p.B(n); p.rotW(s, Y, x[0] * w * k); p.rotW(s, X, (x[1] + goditje * .25) * w * k); p.rotW(s, Z, x[2] * w * k) }; if (abs(x[3]) > .002) { p.rotW(p.B("L_Clavicle"), Z, x[3] * k); p.rotW(p.B("R_Clavicle"), Z, -x[3] * k) } } }
+        duart(p).mes.add { if (k >= .002) { val x = b.x; val n = (x[4] + goditje) * k; val a = (x[5] + tn * sin(t * 13)) * k; val q = p.B("Neck"); val h = p.B("Head"); p.rotW(q, X, n * .45); p.rotW(h, X, n * .55); p.rotW(q, Y, a * .4); p.rotW(h, Y, a * .6); p.rotW(h, Z, x[6] * k) } } } }
+
+// Cima i tregon Drenit: secila fjali i ka lëvizjet e veta, të lidhura me sekondat e zërit.
+/** Pozat e dorës së djathtë (e majta pasqyrohet), në hapësirën e gjoksit: vendi i kyçit nga supi, kah gishtat, kah pëllëmba, bërryli; pastaj gishtat. */
+private class Pz(val g: String, vararg val a: Double)
+private val PZ = mapOf(
+    "rri" to Pz("qete", -.15, -.36, .255, .5, .14, .85, .64, .62, -.44, -.72, -.72, -.25),
+    "prane" to Pz("hapur", -.13, -.21, .245, .84, .42, .34, -.35, -.1, -.93, -.72, -.68, -.1),
+    "zemer" to Pz("rrafsh", -.108, -.195, .175, .95, .28, .02, -.03, -.12, -.99, -.72, -.68, -.05),
+    "tre" to Pz("tre", -.17, .0, .285, .05, .99, .12, .62, -.06, .78, -.55, -.83, .05),
+    "poshte" to Pz("gisht", -.1, -.21, .36, .28, -.45, .85, .55, -.72, -.42, -.75, -.62, -.2),
+    "supet" to Pz("hapur", -.27, -.3, .25, -.3, .1, .95, .12, .98, -.08, -.7, -.7, -.3),
+    "rruga1" to Pz("hapur", -.28, -.24, .24, -.1, .25, .96, .95, -.1, .12, -.7, -.7, -.3),
+    "rruga2" to Pz("hapur", -.03, -.12, .4, .62, .22, .75, .72, -.25, -.55, -.78, -.6, -.1),
+    "larg" to Pz("gisht", -.4, .06, .37, -.62, .35, .7, .3, -.85, .25, -.55, -.83, -.05),
+    "anije1" to Pz("rrafsh", -.17, -.22, .33, .42, .05, .9, -.06, -.99, .08, -.8, -.58, -.15),
+    "anije2" to Pz("rrafsh", .03, -.19, .39, .52, .08, .85, -.06, -.99, .12, -.82, -.55, -.1),
+    "lart" to Pz("pese", -.27, .37, .23, -.1, .99, .06, .42, -.02, .9, -.75, -.62, .12),
+    "ja" to Pz("gisht", .03, -.23, .37, .42, -.62, .66, .42, -.62, -.66, -.78, -.6, -.12),
+    "kuti" to Pz("hapur", -.17, -.23, .35, .12, .14, .98, .98, -.05, -.12, -.76, -.62, -.18),
+    "treni1" to Pz("rrafsh", -.17, -.17, .2, .25, .2, .95, .95, -.15, -.25, -.7, -.68, -.3),
+    "treni2" to Pz("rrafsh", -.05, -.12, .42, .3, .12, .95, .94, -.18, -.28, -.76, -.62, -.12),
+    "bashke" to Pz("rrafsh", -.07, -.2, .32, .3, .05, .95, -.05, -.98, .1, -.8, -.58, -.15),
+    "krejt" to Pz("pese", -.44, -.13, .25, -.52, .12, .84, .05, -.93, .3, -.62, -.76, -.18),
+    "vagona" to Pz("rrafsh", .03, -.2, .38, .22, .36, .91, .96, -.1, -.2, -.8, -.58, -.1),
+    "phaa0" to Pz("kup", -.12, -.3, .28, .45, -.15, .88, .45, .25, -.85, -.74, -.66, -.2),
+    "phaa1" to Pz("pese", -.38, .22, .3, -.42, .86, .28, .28, .22, .93, -.75, -.62, .05),
+    "hapur" to Pz("hapur", -.3, -.26, .26, -.35, .18, .92, .2, .95, -.15, -.68, -.72, -.25))
+private val FY: Map<String, Map<String, Double>> = mapOf("a" to mapOf("browUp" to .55, "smile" to .35), "b" to mapOf("browUp" to .75, "wide" to .28, "smile" to .15), "c" to mapOf("browUp" to .9, "frown" to .3, "squint" to .1), "d" to mapOf("browUp" to .75, "squint" to .35, "smile" to .25), "e" to mapOf("browUp" to 1.0, "wide" to .6, "smile" to .35), "f" to mapOf("browUp" to .6, "squint" to .25, "smile" to .4), "g" to mapOf("browUp" to 1.0, "wide" to .7, "smile" to .55))
+/** Një çast i tregimit: sekonda e zërit; dora e djathtë dhe e majta (null: si më parë, "": e lëshuar); zhvendosja; trupi [kthimi, përpara, anash, supet, koka poshtë, anash, e pjerrët]; fytyra; w shpejtësia e dorës; sy ku shikon; tund koka; vl vala. */
+private class Cast(val t: Double, val r: String?, val l: String?, val D: DoubleArray?, val b: DoubleArray? = null, val f: String? = null, val w: Double = 15.0, val sy: String? = null, val tund: Double = Double.NaN, val vl: Double = .0)
+private val TR = arrayOf(
+    Cast(-.05, "prane", "", d(.0, .0, .0), d(.0, .04, .02, .0, .0, .0, .04), "a"), Cast(.1, "zemer", null, d(.0, .0, .0), d(.02, .05, .02, .0, .05, .0, .05)),
+    Cast(.33, null, null, d(.0, .005, .035)), Cast(.45, null, null, d(.0, .0, .0)),
+    Cast(.67, null, null, d(-.01, .005, .045)), Cast(.8, null, null, d(.0, .0, .0), d(.04, .08, .03, .02, .12, .0, .05)),
+    Cast(1.28, "rri", null, d(.0, .0, .0), d(.0, .02, .0, .0, .0, .0, .0), "a"), Cast(1.58, "tre", null, d(.0, .0, .0), d(.02, .02, .0, .0, -.04, .0, .0), "b"),
+    Cast(1.78, null, null, d(.02, -.02, .055), d(.04, .05, .0, .0, .09, .0, .0)), Cast(1.93, null, null, d(.0, .0, .0), d(.02, .02, .0, .0, -.02, .0, .0)),
+    Cast(2.02, null, null, d(.02, -.02, .055), d(.04, .05, .0, .0, .09, .0, .0)), Cast(2.14, null, null, d(.0, .0, .0)),
+    Cast(2.22, null, null, d(.01, -.015, .04)), Cast(2.38, "poshte", null, d(.0, .0, .0), d(.0, .04, .0, .0, .0, .0, .03)),
+    Cast(2.52, null, null, d(.0, -.055, .03), d(.02, .07, .0, .0, .12, .0, .03)), Cast(2.68, null, null, d(.0, .0, .0)),
+    Cast(2.84, null, null, d(.0, -.05, .03)), Cast(3.1, "rri", null, d(.0, .0, .0), d(.0, .01, .0, .0, .0, .0, .0)),
+    Cast(3.38, "supet", "supet", d(.0, .0, .0), d(.0, -.01, -.05, .14, -.03, .0, .13), "c"), Cast(3.7, null, null, d(.0, -.035, .02), d(.0, .01, -.05, .1, .06, .0, .13)),
+    Cast(4.0, "rruga1", "", d(.0, .0, .0), d(-.08, .02, -.02, .0, .0, .0, .04), "a"), Cast(4.13, "rruga2", null, d(.0, .0, .0), d(.12, .06, .02, .0, .04, .0, .0), w = 9.0),
+    Cast(4.62, null, null, d(.03, .03, .02), d(.12, .07, .02, .0, .1, .0, .0)), Cast(5.08, "larg", null, d(.0, .0, .0), d(-.1, -.04, -.03, .0, -.1, .0, -.07), "d", 13.0),
+    Cast(5.46, null, null, d(-.02, .035, .05)), Cast(5.66, null, null, d(.0, .0, .0)),
+    Cast(5.96, "anije1", null, d(.0, .0, .0), d(.0, .03, .0, .0, .0, .0, .05), "f"), Cast(6.26, "anije2", null, d(.0, .0, .0), d(.1, .05, .04, .0, .05, .0, .08), w = 7.0, vl = 1.0),
+    Cast(6.86, "lart", null, d(.0, .0, .0), d(.0, -.06, -.03, .05, -.06, .0, -.04), "e", 10.5, "lart"), Cast(7.34, null, null, d(.0, .05, .03), d(.02, -.03, -.03, .05, .02, .0, .0), sy = ""),
+    Cast(7.52, null, null, d(.0, .0, .0)), Cast(7.68, null, null, d(.0, .055, .03), d(.02, .0, -.03, .05, .1, .0, .0)),
+    Cast(7.86, null, null, d(.0, .01, .0)), Cast(8.1, "rri", null, d(.0, .0, .0), d(.0, .02, .0, .0, .0, .0, .0), "a", 7.5),
+    Cast(8.58, "ja", null, d(.0, .03, -.02), d(.06, .08, .02, .0, .03, .0, .05), "f", 14.0, "ja"), Cast(8.74, null, null, d(.0, -.04, .02), d(.04, .1, .02, .0, .12, .0, .05)),
+    Cast(8.85, null, null, d(.0, .01, .0)), Cast(8.94, null, null, d(.0, -.045, .02), sy = ""),
+    Cast(9.16, "kuti", "kuti", d(.03, .03, .0), d(.02, .05, .0, .0, .0, .0, .0), "b"), Cast(9.34, null, null, d(.03, -.035, .02), d(.02, .08, .0, .0, .1, .0, .0)),
+    Cast(9.52, null, null, d(.02, .015, .0)), Cast(9.62, null, null, d(.02, -.03, .02)),
+    Cast(9.84, null, null, d(-.1, .03, .0, 1.0), d(-.06, .05, -.02, .0, .0, .0, -.04)), Cast(9.98, null, null, d(-.11, -.045, .02, 1.0), d(-.06, .08, -.02, .0, .11, .0, -.04)),
+    Cast(10.42, "rri", "", d(.0, .0, .0), d(.0, .02, .0, .0, .0, .0, .0), "a"), Cast(10.92, "treni1", null, d(.0, .0, .0), d(-.06, .02, .0, .0, -.03, .0, .0), "e"),
+    Cast(11.12, "treni2", null, d(.0, .0, .0), d(.08, .1, .02, .0, .08, .0, .04), w = 11.0), Cast(11.5, null, null, d(.01, .02, .01)),
+    Cast(11.86, null, null, d(-.02, -.01, -.05), d(.04, .08, .02, .03, -.02, .0, .09)), Cast(12.18, "bashke", "bashke", d(.0, .0, .0), d(.0, .05, .0, .0, .06, .0, .0), "d"),
+    Cast(12.44, "krejt", "krejt", d(.0, .0, .0), d(.0, -.03, .0, .03, -.05, .0, .0), w = 11.0, tund = .07), Cast(12.86, null, null, d(.0, -.045, .0), d(.0, .01, .0, .0, .06, .0, .0)),
+    Cast(13.12, null, null, d(.0, -.01, .0)), Cast(13.3, "vagona", "", d(.0, .03, .0), d(.08, .03, .02, .0, .0, .0, .03), "b", tund = .0),
+    Cast(13.48, null, null, d(.0, -.045, .0), d(.08, .06, .02, .0, .09, .0, .03)), Cast(13.72, null, null, d(-.1, .045, .0), d(.02, .03, .0, .0, .0, .0, .0)),
+    Cast(13.9, null, null, d(-.1, -.045, .0), d(.02, .06, .0, .0, .09, .0, .0)), Cast(14.1, null, null, d(-.2, .045, -.01), d(-.05, .03, -.02, .0, .0, .0, -.03)),
+    Cast(14.26, null, null, d(-.2, -.045, -.01), d(-.05, .06, -.02, .0, .09, .0, -.03)), Cast(14.44, null, null, d(-.28, .02, -.03)),
+    Cast(14.6, "phaa0", null, d(.0, .0, .0), d(.04, .08, .02, .0, .08, .0, .02), "e"), Cast(14.84, "phaa1", "hapur", d(.0, .0, .0), d(-.08, -.09, -.05, .08, -.17, .0, -.12), "g", 18.0),
+    Cast(15.16, null, null, d(-.02, -.04, .02), w = 12.0, tund = .06), Cast(15.48, null, null, d(-.03, -.1, .02), d(-.04, -.03, -.03, .03, -.05, .0, -.08))
+)
+
+/** Cima i tregon shokut q: duart, trupi, koka e fytyra ndjekin sekondat e zërit. */
+class Tregimi(private val p: Actor, private val q: Actor) { private val d = duart(p); @JvmField val B = Trupi(p); private val y = d[1].u0.y
+    private class Krah(@JvmField val h: Dora) { @JvmField val s = -h.s; @JvmField val c = Sust(3, 15.0, .74); @JvmField val o = Sust(9, 12.5, .84); @JvmField val f = Sust(21, 15.0, .92); @JvmField var z: String? = null; @JvmField var D = d(.0, .0, .0); @JvmField var on = false; @JvmField val tr: Gishta = Array(5) { GI0["qete"]!![it].copyOf() }
+        @JvmField val G = Poza("Spine2", V(.0, .0, .0), V(.0, .0, 1.0), V(h.s, .0, .0), V(h.s, -1.0, .0), null, "tr"); init { h.GI["tr"] = tr } }
+    private val H = arrayOf(Krah(d[0]), Krah(d[1])); private var on = false; private var i = 0; private var k = 1.0; private var e = .0; private var es = .0; private var vl = .0; private var vT = .0; private var t0 = .0; private var sy: String? = null; private var mj = true; private val S = Vector3(); private val _t = Vector3(); @JvmField var fytyra: Map<String, Double>? = null
+    private fun vendos(a: Krah, nis: Boolean = false) { val z = PZ[a.z]!!.a; val s = a.s; val r = PZ["rri"]!!.a; val u = a.D.size > 3; val C = d((r[0] + (z[0] + (if (u) .0 else a.D[0]) - r[0]) * k) * s + (if (u) a.D[0] * k else .0), y + r[1] + (z[1] + a.D[1] - r[1]) * k, r[2] + (z[2] + a.D[2] - r[2]) * k); val O = DoubleArray(9) { j -> if (j % 3 != 0) z[3 + j] else z[3 + j] * s }; val f = a.h.GI[PZ[a.z]!!.g]!!.flatMap { it.asList() }.toDoubleArray()
+        if (nis) { a.c.nis(C); a.o.nis(O); a.f.nis(f) } else { C.copyInto(a.c.T); O.copyInto(a.o.T); f.copyInto(a.f.T) } }
+    private fun hap(K: Cast) { for (j in 0..1) { val a = H[j]; var z = if (j == 0) K.l else K.r; if (j == 0 && !mj && z != null) z = ""
+            if (z == "") { if (a.on) { a.on = false; a.h.shko(QETE, .55) }; a.z = null } else if (z != null) { a.z = z; a.D = d(.0, .0, .0) }; if (a.z == null) continue; if (K.D != null) a.D = K.D; val ri = !a.on; vendos(a, ri); if (ri) { a.on = true; a.h.shko(a.G, if (j == 1) .5 else .42) } }
+        if (K.b != null) B.vendos(K.b); if (K.f != null) fytyra = FY[K.f]; vl = K.vl; for (a in H) a.c.w = K.w; if (K.sy != null) sy = K.sy.ifEmpty { null }; if (!K.tund.isNaN()) B.tund(K.tund) }
+    init { d.para.add { dt -> t0 += dt; vT += (vl - vT) * (1 - exp(-dt * 6)); B.goditje = if (on) .055 * (e - es) else .0
+        for (n in 0..1) { val a = H[n]; a.c.hap(dt); a.o.hap(dt); a.f.hap(dt); val c = a.c.x; val o = a.o.x; val G = a.G; val g = (e - es) * k * (if (a.z == "zemer") .15 else 1.0); G.c!!.set(c[0] + .004 * sin(t0 * 2.3 + n), c[1] - .022 * g + .005 * sin(t0 * 3.1 + n * 2) + .020 * vT * sin(t0 * 13), c[2] + .014 * g)
+            // drejtimet jepen për gjoksin; bërryli për rrënjën, prandaj kthehet bashkë me trupin
+            G.F!!.set(o[0], o[1] + .10 * vT * sin(t0 * 13 - 1), o[2]).normalize(); G.N!!.set(o[3], o[4], o[5]).normalize(); val t = B.kthimi; val cs = cos(t); val sn = sin(t); G.pole!!.set(o[6] * cs + o[8] * sn, o[7], -o[6] * sn + o[8] * cs); var m = 0; for (r in a.tr) for (j in r.indices) r[j] = a.f.x[m++] } } }
+    fun nis() { on = true; i = 0; sy = null; k = 1.0; B.nis() }
+    /** t: sekonda e zërit; a: forca e zërit (0–9, 25 herë në sekondë) */
+    fun fol(t: Double, dt: Double, a: String?) { if (!on) return; val g = (a?.getOrNull(max(0, ((t + .05) * 25).toInt()))?.digitToIntOrNull() ?: 0) / 9.0; e += (g - e) * (1 - exp(-dt * (if (g > e) 26 else 10))); es += (e - es) * (1 - exp(-dt * 3)); while (i < TR.size && t + .06 >= TR[i].t) hap(TR[i++]) }
+    /** ku shikon: null shoku; "lart" mbi kokën e shokut (sa i lartë është), "ja" aty ku tregon gishti */
+    fun syte(): Vector3? { if (!on || sy == null) return null; if (sy == "lart") { q.B("Head").getWorldPosition(S); S.y += .62 } else { H[1].h.Hb.getWorldPosition(S); S.addScaledVector(_t.copy(H[1].G.F!!).applyQuaternion(p.root.quaternion), .3) }; return S }
+    fun majta(x: Boolean) { mj = x; val a = H[0]; if (!x && a.on) { a.on = false; a.z = null; a.h.shko(QETE, .35) } }
+    fun ngusht(x: Double) { k = x; for (a in H) if (a.on && a.z != null) vendos(a) }
+    fun baza(x: Double) { val c = B.b.T[0] - B.ba; B.ba = x; B.b.T[0] = x + c }
+    fun ul() { if (!on) return; on = false; e = .0; es = .0; vl = .0; sy = null; B.tund(.0); B.vendos(); for (a in H) if (a.on) { a.on = false; a.z = null; a.h.shko(QETE, .7) } }
+    fun fund() { ul(); B.ul() } }

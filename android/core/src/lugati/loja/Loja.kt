@@ -14,8 +14,8 @@ fun interface Lev { fun hap(dt: Double) }
 private val TOPIC: Map<String, List<String>> = linkedMapOf("who" to listOf("q1", "q1b"), "what" to listOf("q2", "q2b"), "bite" to listOf("q3", "q3b")).also { for (k in listOf("di", "ma", "ve", "fr", "sh", "ha", "du", "nu", "ps", "zh", "ku", "fy")) it[k] = listOf("q_$k") }
 val GAZ = mapOf("smile" to 1.1, "squint" to .32, "browUp" to .28, "upUp" to .12); val FEAR = mapOf("browUp" to .55, "frown" to .28, "wide" to .18, "stretch" to .12); val CALM = mapOf("browUp" to .2, "frown" to .12); val RAGE = mapOf("jaw" to .85, "browDown" to .9, "sneer" to .8, "upUp" to .7, "lowDown" to .7, "stretch" to .35, "wide" to .4); val DEADF = mapOf("jaw" to .32, "upUp" to .3, "lowDown" to .35, "sneer" to .35, "browDown" to .5)
 /** ngjyrat e veta: lëkura dhe rrobat */
-private val PAMJA = mapOf<String, Pair<String?, String>>("zekri" to ("#e6c4ac" to "#4a5a3c"), "strategi" to (null to "#747474"), "hamiti" to ("#dcbf9f" to "#7d6a4e"), "xhaviti" to ("#e2c6ae" to "#8d9bb0"), "esati" to ("#dcb89a" to "#5a4a44"), "dreni" to ("#d9b596" to "#9a6a4a"))
-private val VESHJA: Map<String, suspend (Actor) -> Unit> = mapOf("zekri" to { p -> sfond { lugati.njeri.zekri(p) }.await() }, "strategi" to { p -> p.larg = .08 }, "hamiti" to { p -> for (k in listOf("helmet", "tools")) p.mesh[k]?.visible = false; kapela(p, "#4a4234", true) }, "xhaviti" to { p -> kapela(p, "#2c3a31") }, "dreni" to { p -> kapela(p, "#5b2d28") })
+private val PAMJA = mapOf<String, Pair<String?, String>>("zekri" to ("#e6c4ac" to "#4a5a3c"), "strategi" to (null to "#747474"), "hamiti" to ("#dcbf9f" to "#7d6a4e"), "xhaviti" to ("#e2c6ae" to "#8d9bb0"), "esati" to ("#dcb89a" to "#5a4a44"), "dreni" to (null to "#747474"))
+private val VESHJA: Map<String, suspend (Actor) -> Unit> = mapOf("zekri" to { p -> sfond { lugati.njeri.zekri(p) }.await() }, "strategi" to { p -> p.larg = .08 }, "hamiti" to { p -> for (k in listOf("helmet", "tools")) p.mesh[k]?.visible = false; kapela(p, "#4a4234", true) }, "xhaviti" to { p -> kapela(p, "#2c3a31") }, "dreni" to { p -> p.larg = .05 })
 private val EM = listOf("hamiti", "xhaviti"); private val EC = listOf("cima", "dreni")
 /** dhoma anësore ku janë shkallët: ana dhe sa larg */
 private val SHT = mapOf("banesa" to doubleArrayOf(-1.0, -6.4), "spital" to doubleArrayOf(-1.0, -4.9), "zyra" to doubleArrayOf(1.0, -5.6), "bodrum" to doubleArrayOf(-1.0, -6.6))
@@ -110,7 +110,7 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
         until { dt -> if (id != p.mv) return@until true; val q = kend(a - p.root.rotation.y); p.root.rotation.y += q * min(1.0, dt * 6); abs(q) < .05 || p.gone } }
     /** hapat e vegjël; te vendi i vet arrin duke u kthyer kah lojtari, jo duke u rrotulluar në vend */
     private fun hapi(p: Actor): Hapat = p.ec as? Hapat ?: Hapat(p) { q -> if (!q.qete) step(q, .2) }.also { p.ec = it }
-    suspend fun zeVendin(p: Actor, s: Double) { val E = hapi(p); p.play("idle", .4); E.shko(s * .60, .62, -s * .75, Hapat.Os(T = 1.2, n = 4, vx = p.vx, vz = p.vz)); until { E.mbaroi || p.gone } }
+    suspend fun zeVendin(p: Actor, s: Double, f: Double = .75) { val E = hapi(p); p.play("idle", .4); E.shko(s * .60, .62, -s * f, Hapat.Os(T = 1.2, n = 4, vx = p.vx, vz = p.vz)); until { E.mbaroi || p.gone } }
     fun step(p: Actor, v: Double) { val z = p.root.position.z; val g = cl(.16 + v * .1, .1, .55) / (1 + abs(z - W.pos.z) * .22); S.vr(if (z > -.1) "sm" else if (W.k == "zyra") "sc" else "st", if (z > -.1) 4 else if (W.k == "zyra") 4 else 6, g, rnd(.9, 1.1), cl(p.root.position.x * .5, -.6, .6), z < -.1) }
     /** zëri i zombit: secili e ka trashësinë e vet, forca sipas largësisë, ana sipas vendit */
     fun zo(p: Actor?, c: List<String>, g: Double = 1.0, d: Double = .0, k: Boolean? = null): Double { val id = p?.e?.id; val q = Z[id]; val P = p?.root?.position; val v = if (p != null) { if (p.zeri.isNaN()) p.zeri = (if (q?.big == true) .88 else if (q?.f ?: H[id]?.f ?: false) 1.12 else 1.0) * rnd(.95, 1.05); p.zeri } else 1.0
@@ -205,7 +205,7 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
         // ku shikon secili: t tjetrin, p përpara, f flakën, l lojtarin
         val drejt = arrayOf(V(.0, .0, .0), V(.0, .0, .0)); val shiko = object : Lev { override fun hap(dt: Double) { if (r != run || p.gone || q.gone) { movers.remove(this); return }; T0 += dt; for (i in 0..1) { val w = A2[i]; val o = A2[1 - i]; val T = drejt[i]; when (sh[i]) { 'l' -> { w.look = null; continue }; 't' -> { o.B("Head").getWorldPosition(T); T.y += .05 }; 'f' -> T.copy(C.maja).setY(C.maja.y - .06); else -> T.set(w.root.position.x * .6, 1.42, w.root.position.z + 4) }; w.look = T } } }; movers.add(shiko)
         S.gatit("xhaviti"); chk(r); S.loop("room", .0); S.loop("buzz", .0); S.loop("boil", .0); doors(.0)
-        act.let = lejo(2) { c = "let" }; act.shut = { c = "shut" }; act.ask = null; U.let.jo = false; btn("let", "shut")
+        act.let = lejo(2) { c = "let" }; act.shut = { c = "shut"; for (w in A2) { w.halt = true; w.mv++ } /* dera mbyllet menjëherë, edhe kur janë ende larg */ }; act.ask = null; U.let.jo = false; btn("let", "shut")
         fun ik() = c == "shut"
         suspend fun pr(f: (Double) -> Boolean) = until { dt -> ik() || f(dt) }
         suspend fun fol(key: String, seg: ((Int, Copez) -> Unit)? = null) { val l = S.say("xhaviti", key, 1.45, true); chk(r); if (l == null || ik()) return; p.say(ndaj(l, 0)); q.say(ndaj(l, 1)); val n = Pjeset(l); pr { dt -> n.hap(dt)?.let { s -> flet = s.kush; sub(emri(EM[s.kush]), s.t, min(4.0, s.b - s.a + .45)); seg?.invoke(n.n, s) }; n.t >= l.d } }
@@ -221,7 +221,7 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
             pr { dt -> if (fund) { w += dt; k += dt; if (k > .1 && k - dt <= .1) sh = "ll"; if (k > 6.5) { k = .2; C.pi() } }; c == "let" || w > 25 } }
         near = false; btn(); W.zoom = .0; fun buze() { S.loop("room", .16); S.loop("buzz", .05) }
         if (c == "let") {
-            if (G.zb != null) { C.pusho(); leshoje { walk(q, SHT[W.k]!![0] * -.98, -1.75, "walk", 1.0, .0); q.play("idle", .4) }; zbresin(r, p) }
+            if (G.zb != null) { C.pusho(); leshoje { walk(q, SHT[W.k]!![0] * -.98, -2.15, "walk", 1.0, .0); q.play("idle", .4) }; zbresin(r, p) }
             for (x in ins) prapa(x); ins = emptyList(); C.pusho(); sh = "pp"; brenda = true; S.brenda("xhaviti"); for (w in A2) { w.halt = false; w.setEnv(W.env0, .9) }
             suspend fun hy(w: Actor, s: Double) { walk(w, s * .20, .05, "walk", 1.0); zeVendin(w, s) }; bashke({ hy(p, -1.0) }, { sleep(.45); hy(q, 1.0) })
             cur = null; shok = emptyList(); ins = ins + p + q; for (w in A2) { w.told = true; w.qete = false }; G.saved = G.saved + EM; G.jashte = G.jashte.filter { it.id !in EM }; G.hp = min(100.0, G.hp + 4); hud(); doors(1.0); S.muffle(1.0)
@@ -234,33 +234,38 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
 
     // ---------- Cima dhe Dreni: vijnë bashkë nga fundi i korridorit; Cima tregon gjithë rrugës, Dreni vetëm dëgjon e tund kokën
     private suspend fun cimaVjen(p: Actor, e: Kat) {
-        val r = run; val q = p.shoku!!; val P = p.root.position; val K = q.root.position; val A2 = listOf(p, q); val zD = -1.05; var c: String? = null; var fund = false; var brenda = false; var ardhur = false; var pj = -1; var T0 = .0; var tj = .0; var po = false; var sy = false
-        P.set(-.34, .0, -10.7); K.set(.34, .0, -10.52); for (w in A2) { w.root.visible = true; w.root.rotation.y = .0; w.known = true; w.qete = true; w.face = CALM; w.play("walk", .0, 1.0, if (w === p) .0 else .5) }; p.face = GAZ; shok = listOf(q); p.root.updateMatrixWorld(); q.root.updateMatrixWorld()
-        val D = Tregimi(p); val kP = V(.0, .0, .0); val kQ = V(.0, .0, .0)
-        // Cima shikon Drenin sa i tregon dhe herë pas here rrugën; Dreni e shikon Cimën dhe tund kokën pas çdo fjalie
+        val r = run; val q = p.shoku!!; val P = p.root.position; val K = q.root.position; val A2 = listOf(p, q); val zD = -1.05; var c: String? = null; var fund = false; var brenda = false; var ardhur = false; var pj = -1; var T0 = .0; var tj = .0; var po = false; var sy = false; var za = -9.0; var kt = false
+        P.set(-.40, .0, -10.7); K.set(.40, .0, -10.52); for (w in A2) { w.root.visible = true; w.root.rotation.y = .0; w.known = true; w.qete = true; w.face = CALM; w.play("walk", .0, 1.0, if (w === p) .0 else .5) }; p.face = GAZ; shok = listOf(q); p.root.updateMatrixWorld(); q.root.updateMatrixWorld()
+        val D = Tregimi(p, q); val Q = Trupi(q); val kP = V(.0, .0, .0); val kQ = V(.0, .0, .0); D.baza(.42); Q.ba = -.24
+        // Cima i flet Drenit, jo neve: gjoksi e koka i rrinë kah ai, vetëm një herë e shikon rrugën para këmbëve.
+        // Dreni e shikon Cimën, tund kokën pas çdo fjalie dhe e shikon lojtarin vetëm kur tregimi ka mbaruar
         val shiko = object : Lev { override fun hap(dt: Double) { if (r != run || p.gone || q.gone) { movers.remove(this); return }; T0 += dt; tj = max(.0, tj - dt)
-            if (fund && !brenda && sy) { p.look = null; q.look = null; return }
-            val para = !fund && pj >= 0 && T0 % 4.6 > 3.5; if (para && !ardhur && !brenda) kP.set(P.x * .6, 1.5, P.z + 4) else { q.B("Head").getWorldPosition(kP); kP.y += .03 }; p.look = kP
-            if (pj < 0 || !ardhur && !brenda && T0 % 6.2 > 4.9) kQ.set(K.x * .6, 1.42, K.z + 4) else { p.B("Head").getWorldPosition(kQ); kQ.y += .02 }; if (tj > 0) kQ.y -= .34 * max(.0, sin((1.1 - tj) * PI * 2 / .55)); q.look = kQ; q.lookS = if (tj > 0) 11.0 else .0 } }; movers.add(shiko)
+            if (!kt && !brenda && P.z > zD - .22) { kt = true; D.baza(.16); Q.ba = -.10; Q.vendos() }
+            val ec = !kt && !brenda; val t = D.syte(); if (t != null) kP.copy(t) else if (ec && za > 1.12 && za < 1.6) kP.set(P.x + .3, .3, P.z + 1.6) else { q.B("Head").getWorldPosition(kP); kP.y += .03 }; p.look = kP
+            if (sy && fund && !brenda && T0 % 5.2 < 3.6) { q.look = null; q.lookS = .0; return }
+            if (ec && (pj < 0 || T0 % 6.2 > 5.1)) kQ.set(K.x, .55, K.z + 2.5) else { p.B("Head").getWorldPosition(kQ); kQ.y += .02 }; if (tj > 0) kQ.y -= .34 * max(.0, sin((1.1 - tj) * PI * 2 / .55)); q.look = kQ; q.lookS = if (tj > 0) 11.0 else .0 } }; movers.add(shiko)
         S.gatit("cima"); chk(r); S.loop("room", .0); S.loop("buzz", .0); S.loop("boil", .0); doors(.0)
-        act.let = lejo(2) { c = "let" }; act.shut = { c = "shut" }; act.ask = null; U.let.jo = false; btn("let", "shut")
+        act.let = lejo(2) { c = "let" }; act.shut = { c = "shut"; for (w in A2) { w.halt = true; w.mv++ } /* dera mbyllet menjëherë, edhe kur janë ende larg */ }; act.ask = null; U.let.jo = false; btn("let", "shut")
         fun ik() = c == "shut"
         suspend fun pr(f: (Double) -> Boolean) = until { dt -> ik() || f(dt) }
         fun kthe() { W.yaw = .48; W.yawK = 3.0; W.tI = 6.0 }
-        suspend fun fol() { val l = S.say("cima", "rruga", 1.45, true); chk(r); if (l == null || ik()) return; p.say(l); D.nis(); val n = Pjeset(l); pr { dt -> n.hap(dt)?.let { s -> po = false; sub("Cima", s.t, s.b - s.a + .45) }; pj = n.n; val s = l.s!!.getOrNull(n.n); if (s != null && !po && n.t > s.b + .05) { po = true; tj = 1.1; q.face = CALM + mapOf("browUp" to (if (pj % 3 == 2) .5 else .25), "smile" to (if (pj > 6) .35 else .1)) }; D.fol(s != null && n.t < s.b + .1); n.t >= l.d } }
+        suspend fun fol() { val l = S.say("cima", "rruga", 1.45, true); chk(r); if (l == null || ik()) return; p.say(l); D.nis(); Q.nis(); Q.vendos(); val n = Pjeset(l); pr { dt -> n.hap(dt)?.let { s -> po = false; sub("Cima", s.t, s.b - s.a + .45) }; pj = n.n; za = n.t; val s = l.s!!.getOrNull(n.n); if (s != null && !po && n.t > s.b + .05) { po = true; tj = 1.1; q.face = CALM + mapOf("browUp" to (if (pj % 3 == 2) .5 else .25), "smile" to (if (pj > 6) .35 else .1)) }; D.fol(n.t, dt, l.a); D.fytyra?.let { p.face = it }; n.t >= l.d } }
         suspend fun ec(w: Actor, x: Double, a: Double) { walk(w, x, zD, "walk", .93, a); if (!w.halt) w.play("idle", .4) }
         val zeri = nis { fol(); fund = true; D.ul(); p.face = GAZ + mapOf("smile" to 1.6, "jaw" to .10); if (ardhur && !brenda) p.play("idle", .5) }.kap()
-        Premtim.krejt(listOf(nis { ec(p, -.36, .5) }, nis { ec(q, .36, -.5) })).await()
+        Premtim.krejt(listOf(nis { ec(p, -.42, 1.02) }, nis { ec(q, .42, -.62) })).await()
         if (!ik()) { ardhur = true; near = true; W.zoom = .22; W.tI = 22.0; var w = .0; pr { dt -> if (fund) { w += dt; sy = w > .5 }; c == "let" || w > 25 } }
         near = false; btn(); W.zoom = .0; fun buze() { S.loop("room", .16); S.loop("buzz", .05) }
         if (c == "let") {
-            if (G.zb != null) { leshoje { walk(q, SHT[W.k]!![0] * -.98, -1.75, "walk", 1.0, .0); q.play("idle", .4) }; zbresin(r, p) }
+            if (G.zb != null) { D.ngusht(.5); leshoje { walk(q, SHT[W.k]!![0] * -.98, -2.15, "walk", 1.0, .0); q.play("idle", .4) }; zbresin(r, p) }
             for (x in ins) prapa(x); ins = emptyList(); brenda = true; S.brenda("cima"); for (w in A2) { w.halt = false; w.setEnv(W.env0, .9) }
-            suspend fun hy(w: Actor, s: Double) { walk(w, s * .20, .05, "walk", 1.0); zeVendin(w, s) }; Premtim.krejt(listOf(nis { hy(p, -1.0) }, nis { sleep(.45); hy(q, 1.0) })).await()
+            // sa i tregon ende, në lift rrinë të kthyer kah njëri-tjetri; pastaj si të gjithë. Dreni hyn i pari, që Cima ta ketë para syve
+            D.ngusht(.42); D.majta(false); if (!fund) { D.baza(.36); Q.ba = -.20; Q.vendos() }
+            suspend fun hy(w: Actor, s: Double) { walk(w, s * .20, .05, "walk", 1.0); if (w === p) { D.baza(.12); if (!fund) kthe() } else { Q.ba = -.08; Q.vendos() }; zeVendin(w, s, if (fund) .75 else 1.2); if (w === p) { D.ngusht(.80); D.majta(true) } }
+            Premtim.krejt(listOf(nis { sleep(.2); hy(q, 1.0) }, nis { sleep(.9); hy(p, -1.0) })).await()
             cur = null; shok = emptyList(); ins = ins + p + q; for (w in A2) { w.told = true; w.qete = false }; G.saved = G.saved + EC; G.jashte = G.jashte.filter { it.id !in EC }; G.hp = min(100.0, G.hp + 4); hud(); doors(1.0); S.muffle(1.0)
-            if (!fund) { S.loop("lift", .16); kthe(); zeri.await(); sleep(.35) }
-            movers.remove(shiko); D.ul(); for (w in A2) { w.lookS = .0; w.look = V(.0, 1.6, 1.3) }; p.face = GAZ + ("smile" to .7); W.yaw = .0; W.yawK = .0; W.tI = 15.0; S.loop("lift", .6); buze(); tip("Cima dhe Dreni hynë bashkë.", 3.0); return }
-        S.cut("cima"); D.ul(); movers.remove(shiko); val was = P.z > -1.6; for (w in A2) { w.look = null; w.lookS = .0; w.sp = null; w.halt = true; w.play("idle", .3); w.face = mapOf("browUp" to 1.0, "frown" to .6, "wide" to .5) }; doors(1.0, 1.0); S.muffle(1.0); buze()
+            if (!fund) { S.loop("lift", .16); zeri.await(); sleep(.35) }
+            movers.remove(shiko); D.fund(); Q.ul(); for (w in A2) if (abs(kend(w.root.rotation.y)) > 1) leshoje { turn(w, if (w === p) .75 else -.75) }; for (w in A2) { w.lookS = .0; w.look = V(.0, 1.6, 1.3) }; p.face = GAZ + ("smile" to .7); W.yaw = .0; W.yawK = .0; W.tI = 15.0; S.loop("lift", .6); buze(); tip("Cima dhe Dreni hynë bashkë.", 3.0); return }
+        S.cut("cima"); D.fund(); Q.ul(); movers.remove(shiko); val was = P.z > -1.6; for (w in A2) { w.look = null; w.lookS = .0; w.sp = null; w.halt = true; w.play("idle", .3); w.face = mapOf("browUp" to 1.0, "frown" to .6, "wide" to .5) }; doors(1.0, 1.0); S.muffle(1.0); buze()
         if (was) for (i in 0 until 3) { S.play(KN, 1.1, k = true); W.shake = .25; W.off[0] = .5; sleep(.42); W.off[0] = .0 }
         G.lost++; humb(e, "Cima dhe Dreni ishin njerëz. I humbe të dy."); sleep(.4); S.vr("hu", 5, k = true); zo(null, "rz", .75); zo(null, "mz", .7, .5); p.root.visible = false; q.root.visible = false; sleep(1.5)
     }

@@ -42,7 +42,7 @@ function smooth(h,L={head:1,body:1,opacity:1,eye:1,helmet:1,tools:0,equipment:1,
     const G=new Map(),key=(P,i)=>Math.round(P[i*3]*5e3)*73856093^Math.round(P[i*3+1]*5e3)*19349663^Math.round(P[i*3+2]*5e3)*83492791;
     for(const p of h.parts){if(p.k=='opacity')continue;const a=p.g.attributes,P=a.position.array,N=a.normal;for(let i=0;i<a.position.count;i++){const k=key(P,i);let n=G.get(k);if(!n)G.set(k,n=[0,0,0]);n[0]+=N.getX(i);n[1]+=N.getY(i);n[2]+=N.getZ(i)}}
     for(const n of G.values()){const l=Math.hypot(...n)||1;n[0]/=l;n[1]/=l;n[2]/=l}
-    for(const p of h.parts){if(lv(p.k)<=pass)continue;sub(p.g,(P,i)=>p.k=='opacity'?null:G.get(key(P,i)))}
+    for(const p of h.parts){if(lv(p.k)<=pass||p.k=='opacity'&&p.g.index.count>9e3)continue;/* flokët e dendur s'kanë nevojë */sub(p.g,(P,i)=>p.k=='opacity'?null:G.get(key(P,i)))}
   }
 }
 function sub(g,nOf){
@@ -187,7 +187,7 @@ export class Actor extends Human{
     if(this.fd<1&&this.ol){this.fd=Math.min(1,this.fd+dt*this.fs);this.ot+=dt*(this.or||1);if(this.os)P.set(this.sn);else sample(this.ol,this.ot,P);const w=1-this.fd*this.fd*(3-2*this.fd);for(let i=0;i<n.length;i++)nl2(O,P,i*4,w);for(let i=n.length*4;i<O.length;i++)O[i]+=(P[i]-O[i])*w}
     this.ua=1;for(let i=0;i<n.length;i++)n[i].quaternion.set(O[i*4],O[i*4+1],O[i*4+2],O[i*4+3]);
     const e=n.length*4,k=this.leg*100/(this.cl.leg||82),r=this.b.Bip01;r.position.set(O[e]*k,O[e+1]*k,O[e+2]*k);this.root.updateMatrixWorld(true);
-    const B=this.b,bs=Math.sin(this.br)*this.breath;this.rotW(B.Spine1,X,-bs*.012*(this.pant?2.4:1));this.rotW(B.Spine2,X,-bs*.014*(this.pant?2.4:1));if(this.lean)this.rotW(B.Spine1,X,this.lean);this.ec?.trup(dt); // ec: hapat dhe pesha e trupit (hapat.js)
+    const B=this.b,bs=Math.sin(this.br)*this.breath;this.rotW(B.Spine1,X,-bs*.012*(this.pant?2.4:1));this.rotW(B.Spine2,X,-bs*.014*(this.pant?2.4:1));if(this.lean)this.rotW(B.Spine1,X,this.lean);this.ec?.trup(dt);this.tors?.(dt); // ec: hapat dhe pesha e trupit (hapat.js); tors: kthimi i gjoksit kur dikush flet (cifti.js)
     // dridhje e të infektuarve
     if(this.twitch){this.twT-=dt;if(this.twT<0){this.twT=rnd(.5,3.4)/this.twitch;this.tw=1;this.ta=rnd(-1,1);this.tb=rnd(-.5,1)}this.tw*=Math.exp(-dt*7);const q=this.tw*Math.sin(this.t*46)*.5+this.tw*.7;this.rotW(B.Neck,Z,q*.26*this.ta);this.rotW(B.Head,Y,q*.2*this.tb);this.rotW(B.R_Clavicle,Z,q*.12)}
     if(this.tilt)this.rotW(B.Head,Z,this.tilt);

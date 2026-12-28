@@ -48,7 +48,7 @@ private fun smooth(h: Model) { // një nëndarje e lëmuar (Phong): normalet mbl
     val G = HashMap<Int, DoubleArray>()
     for (p in h.parts) { if (p.k == "opacity") continue; val a = p.g.position; val nn = p.g.normal!!; for (i in 0 until p.g.n) { val n = G.getOrPut(key(a, i)) { DoubleArray(3) }; for (c in 0..2) n[c] += nn[i * 3 + c].toDouble() } }
     for (n in G.values) { val l = hyp(n[0], n[1], n[2]).let { if (it == 0.0) 1.0 else it }; for (c in 0..2) n[c] /= l }
-    for (p in h.parts) if ((NIV[p.k] ?: 0) > 0) { val op = p.k == "opacity"; sub(p.g) { P, i -> if (op) null else G[key(P, i)] } }
+    for (p in h.parts) if ((NIV[p.k] ?: 0) > 0 && !(p.k == "opacity" && p.g.index.size > 9000) /* flokët e dendur s'kanë nevojë */) { val op = p.k == "opacity"; sub(p.g) { P, i -> if (op) null else G[key(P, i)] } }
 }
 private fun sub(g: Geometry, nOf: (FloatArray, Int) -> DoubleArray?) {
     val n = g.n; val I = g.index; val P = g.position; val E = HashMap<Long, Int>(I.size); val ea = IntArray(I.size); val eb = IntArray(I.size); var ne = 0; val out = IntArray(I.size * 4)

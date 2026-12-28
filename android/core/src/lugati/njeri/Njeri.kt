@@ -153,14 +153,14 @@ open class Actor(h: Model, id: String, o: Op = Op()) : Human(h, id, o) {
     /** lëvizja e një kuadri; duart, telefoni e skenat e mbështjellin me të tyren */
     @JvmField var upd: (Double, Vector3?) -> Unit = { dt, cam -> baza(dt, cam) }
     fun update(dt: Double, cam: Vector3? = null) = upd(dt, cam)
-    @JvmField var duar: Duart? = null; /** të llogaritura në sfond, ende pa u lidhur */ @JvmField var duarG: Duart? = null; @JvmField var shoket: Cifti? = null
+    @JvmField var duar: Duart? = null; /** të llogaritura në sfond, ende pa u lidhur */ @JvmField var duarG: Duart? = null; @JvmField var shoket: Cifti? = null; /** kthimi e përkulja e trupit kur flet (Duart.kt) */ @JvmField var tors: ((Double) -> Unit)? = null
     private fun baza(dt: Double, cam: Vector3?) {
         ec?.para(dt); val n = nb; val O = A; val P = B_; t += dt; at += dt * rate; br += dt * (if (pant) 5.2 else 1.55); if (cl_ == null) play("idle"); if (gt != null) gaitPose(dt, O) else sample(cl_!!, at, O)
         val old = ol; if (fd < 1 && old != null) { fd = min(1.0, fd + dt * fs); ot += dt * (if (or_ == .0) 1.0 else or_); if (os) sn.copyInto(P) else sample(old, ot, P); val w = 1 - fd * fd * (3 - 2 * fd); for (i in n.indices) nl2(O, P, i * 4, w); for (i in n.size * 4 until O.size) O[i] = (O[i] + (P[i] - O[i]) * w).toFloat() }
         ua = true; for (i in n.indices) n[i].quaternion.set(O[i * 4].toDouble(), O[i * 4 + 1].toDouble(), O[i * 4 + 2].toDouble(), O[i * 4 + 3].toDouble())
         val e = n.size * 4; val k = leg * 100 / cl_!!.leg; val r = B("Bip01"); r.position.set(O[e] * k, O[e + 1] * k, O[e + 2] * k); root.updateMatrixWorld(true)
         val sp1 = B("Spine1"); val sp2 = B("Spine2"); val neck = B("Neck"); val head = B("Head")
-        val bs = sin(br) * breath; rotW(sp1, BX, -bs * .012 * (if (pant) 2.4 else 1.0)); rotW(sp2, BX, -bs * .014 * (if (pant) 2.4 else 1.0)); if (lean != .0) rotW(sp1, BX, lean); ec?.trup(dt) // ec: hapat dhe pesha e trupit
+        val bs = sin(br) * breath; rotW(sp1, BX, -bs * .012 * (if (pant) 2.4 else 1.0)); rotW(sp2, BX, -bs * .014 * (if (pant) 2.4 else 1.0)); if (lean != .0) rotW(sp1, BX, lean); ec?.trup(dt); tors?.invoke(dt) // ec: hapat dhe pesha e trupit; tors: lëvizja e trupit gjatë bisedës
         // dridhje e të infektuarve
         if (twitch != .0) { twT -= dt; if (twT < 0) { twT = rnd(.5, 3.4) / twitch; tw = 1.0; ta = rnd(-1.0, 1.0); tb = rnd(-.5, 1.0) }; tw *= exp(-dt * 7); val q = tw * sin(t * 46) * .5 + tw * .7; rotW(neck, BZ, q * .26 * ta); rotW(head, BY, q * .2 * tb); rotW(B("R_Clavicle"), BZ, q * .12) }
         if (tilt != .0) rotW(head, BZ, tilt)
@@ -168,7 +168,7 @@ open class Actor(h: Model, id: String, o: Op = Op()) : Human(h, id, o) {
         val tg = eyeOn ?: look ?: cam; var ty = .0; var tp = .0; if (tg != null && lookW != .0) { head.getWorldPosition(_v2); root.getWorldQuaternion(_q2); _v3.copy(tg).sub(_v2).applyQuaternion(_q2.invert()); ty = atan2(_v3.x, _v3.z); tp = atan2(_v3.y - .09, hyp(_v3.x, _v3.z)); if (abs(ty) > 1.9) ty = .0
             // drejtimi i kokës nga klipi
             head.getWorldQuaternion(_q); _v.set(.0, .0, 1.0).applyQuaternion(_q3.copy(head.w0!!).invert()).applyQuaternion(_q).applyQuaternion(_q2); val y0 = atan2(_v.x, _v.z); val p0 = asin(cl(_v.y, -1.0, 1.0)); hy = y0; hp = p0
-            val dy = cl(ty - y0, -1.05, 1.05) * lookW; val dp = cl(tp - p0, -pm, pm) * lookW; val s = 1 - exp(-dt * lookS); yaw += (dy * .82 - yaw) * s; pit += (dp * .7 - pit) * s }
+            val dy = cl(ty - y0, -1.05, 1.05) * lookW; val dp = cl(tp - p0, -pm, pm) * lookW; val s = 1 - exp(-dt * (if (lookS > 0) lookS else 5.0)); yaw += (dy * .82 - yaw) * s; pit += (dp * .7 - pit) * s }
         else { val s = 1 - exp(-dt * 4); yaw -= yaw * s; pit -= pit * s }
         rotW(neck, BY, yaw * .4); rotW(neck, BX, -pit * .4); rotW(head, BY, yaw * .6); rotW(head, BX, -pit * .6)
         sacT -= dt; if (sacT < 0) { sacT = rnd(.5, 2.2); val a = if (dead) .0 else .05; sx0 = rnd(-a, a); sy0 = rnd(-a * .6, a * .6); if (R.r() < .18 && !dead) { sx0 *= 4; sacT = .45 } }
