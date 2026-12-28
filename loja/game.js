@@ -200,8 +200,8 @@ async function cimaVjen(p,e){
   if(c=='let'){
     if(G.zb){D.ngusht(.5);walk(q,SHT[W.k][0]*-.98,-2.15,'walk',1,0).then(()=>q.play('idle',.4)).catch(()=>{});await zbresin(r,p)}
     ins.forEach(prapa);ins=[];brenda=1;S.brenda('cima');for(const w of A2){w.halt=false;w.setEnv(W.env0,.9)}
-    /* sa i tregon ende, në lift rrinë të kthyer kah njëri-tjetri; pastaj si të gjithë */D.ngusht(.42);D.majta(0);if(!fund){D.baza(.36);Q.ba=-.20;Q.vendos([])}
-    const hy=(w,s)=>walk(w,s*.20,.05,'walk',1).then(()=>{if(w==p){D.baza(.12);if(!fund)kthe()}else{Q.ba=-.08;Q.vendos([])}return zeVendin(w,s,fund?.75:1.2)}).then(()=>{if(w==p){D.ngusht(.80);D.majta(1)}});/* Dreni hyn i pari, që Cima ta ketë para syve */await Promise.all([sleep(.2).then(()=>hy(q,1)),sleep(.9).then(()=>hy(p,-1))]);
+    /* sa i tregon ende, në lift rrinë të kthyer kah njëri-tjetri; pastaj si të gjithë */D.ngusht(.22);D.majta(0);if(!fund){D.baza(.36);Q.ba=-.20;Q.vendos([])}
+    const hy=(w,s)=>walk(w,s*.20,.05,'walk',1).then(()=>{if(w==p){D.baza(.12);if(!fund)kthe()}else{Q.ba=-.08;Q.vendos([])}return zeVendin(w,s,fund?.75:1.2)}).then(()=>{if(w==p){D.ngusht(.80);D.majta(1)}});/* Dreni hyn i pari, që Cima ta ketë para syve */await Promise.all([sleep(.2).then(()=>hy(q,1)),sleep(1.05).then(()=>hy(p,-1))]);
     cur=null;shok=[];ins.push(p,q);for(const w of A2){w.told=1;w.qete=0}G.saved.push(...EM);G.jashte=G.jashte.filter(x=>!EM.includes(x.id));G.hp=Math.min(100,G.hp+4);hud();await doors(1);S.muffle(1);
     if(!fund){S.loop('lift',.16);await zeri;await sleep(.35)}
     movers.delete(shiko);D.fund();Q.ul();for(const w of A2)if(Math.abs(face(w.root.rotation.y))>1)turn(w,w==p?.75:-.75).catch(()=>{});for(const w of A2){w.lookS=0;w.look=V(0,1.6,1.3)}p.face={...GAZ,smile:.7};W.yaw=0;W.yawK=0;W.tI=15;S.loop('lift',.6);buze();tip('Cima dhe Dreni hynë bashkë.',3);return}

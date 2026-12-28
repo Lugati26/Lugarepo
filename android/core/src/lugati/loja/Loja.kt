@@ -259,9 +259,9 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
             if (G.zb != null) { D.ngusht(.5); leshoje { walk(q, SHT[W.k]!![0] * -.98, -2.15, "walk", 1.0, .0); q.play("idle", .4) }; zbresin(r, p) }
             for (x in ins) prapa(x); ins = emptyList(); brenda = true; S.brenda("cima"); for (w in A2) { w.halt = false; w.setEnv(W.env0, .9) }
             // sa i tregon ende, në lift rrinë të kthyer kah njëri-tjetri; pastaj si të gjithë. Dreni hyn i pari, që Cima ta ketë para syve
-            D.ngusht(.42); D.majta(false); if (!fund) { D.baza(.36); Q.ba = -.20; Q.vendos() }
+            D.ngusht(.22); D.majta(false); if (!fund) { D.baza(.36); Q.ba = -.20; Q.vendos() }
             suspend fun hy(w: Actor, s: Double) { walk(w, s * .20, .05, "walk", 1.0); if (w === p) { D.baza(.12); if (!fund) kthe() } else { Q.ba = -.08; Q.vendos() }; zeVendin(w, s, if (fund) .75 else 1.2); if (w === p) { D.ngusht(.80); D.majta(true) } }
-            Premtim.krejt(listOf(nis { sleep(.2); hy(q, 1.0) }, nis { sleep(.9); hy(p, -1.0) })).await()
+            Premtim.krejt(listOf(nis { sleep(.2); hy(q, 1.0) }, nis { sleep(1.05); hy(p, -1.0) })).await()
             cur = null; shok = emptyList(); ins = ins + p + q; for (w in A2) { w.told = true; w.qete = false }; G.saved = G.saved + EC; G.jashte = G.jashte.filter { it.id !in EC }; G.hp = min(100.0, G.hp + 4); hud(); doors(1.0); S.muffle(1.0)
             if (!fund) { S.loop("lift", .16); zeri.await(); sleep(.35) }
             movers.remove(shiko); D.fund(); Q.ul(); for (w in A2) if (abs(kend(w.root.rotation.y)) > 1) leshoje { turn(w, if (w === p) .75 else -.75) }; for (w in A2) { w.lookS = .0; w.look = V(.0, 1.6, 1.3) }; p.face = GAZ + ("smile" to .7); W.yaw = .0; W.yawK = .0; W.tI = 15.0; S.loop("lift", .6); buze(); tip("Cima dhe Dreni hynë bashkë.", 3.0); return }
