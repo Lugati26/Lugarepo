@@ -221,7 +221,6 @@ export class Actor extends Human{
     // p, b, m e mbyllin gojën krejt
     const cz=1-.85*V0[0];for(let i=1;i<14;i++)V0[i]*=cz*(i>8?am:1);
     const s=1-Math.exp(-dt*(L?42:30)),gn=L?.8:this.dead?.55:.64;let j=0;for(let i=0;i<14;i++){V[i]+=(V0[i]-V[i])*s;w[i]=V[i]*gn;j=Math.max(j,V[i]*[0,.12,.2,.2,.3,.2,.12,.2,.25,1,.62,.38,.72,.3][i])}
-    if(this.gju)w[4]=Math.max(w[4],this.gju*w[9]);/* kur bërtet: gjuha mbetet brenda, shihet hapësira nën dhëmbë */
     const F=this.fc,T_=this.face,g=1-Math.exp(-dt*(this.fcS||5));for(const k of FK)F[k]=(F[k]||0)+((T_[k]||0)-(F[k]||0))*g;
     for(const k of FK)w[mo[k]]=F[k];w[mo.blink]=Math.max(F.blink||0,this.bl>0?Math.sin(this.bl*Math.PI)*1.05:0);w[mo.jaw]=Math.min(1,(F.jaw||0)+j*.05);
     const jb=this.b.MJaw;jb.quaternion.copy(jb.userData.q0);const op=(F.jaw||0)*.36+j*.045;if(op>.002||this.jr){this.b.Head.getWorldQuaternion(_q3);_q3.multiply(_q2.copy(this.b.Head.userData.w0).invert());jb.parent.getWorldQuaternion(_q).invert();_v.set(1,0,0).applyQuaternion(_q3).applyQuaternion(_q);jb.quaternion.premultiply(_q2.setFromAxisAngle(_v,op));if(this.jr){_v.set(0,0,1).applyQuaternion(_q3).applyQuaternion(_q);jb.quaternion.premultiply(_q2.setFromAxisAngle(_v,this.jr*op))}}

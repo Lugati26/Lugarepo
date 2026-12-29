@@ -19,7 +19,7 @@ val Z: Map<String, Zo> = mapOf("z1" to Zo(5.0, "Vrapuesi", "z_run", 0.66, 3.7, 2
 private val MDX = mapOf("zekri" to "genci", "hamiti" to "puntori", "xhaviti" to "plaku", "esati" to "blerimi")
 fun MD(id: String): String = Z[id]?.m ?: MDX[id] ?: id
 val DYTI = mapOf("z1" to "z2", "z2" to "z1", "z3" to "z1", "z4" to "z2")
-fun MS(e: Kat): List<String> = if (e.k == 'D') listOf(MD(e.z!!), MD(DYTI[e.z]!!)) else if (e.id == "xhaviti") listOf("plaku", "puntori") else if (e.id == "esati") listOf("blerimi", "z1") else if (e.id == "cima") listOf("cima", "dreni") else if (e.s2 == 2) listOf("strategi", "femija1", "femija2") else listOf(MD(e.id))
+fun MS(e: Kat): List<String> = if (e.k == 'D') listOf(MD(e.z!!), MD(DYTI[e.z]!!)) else if (e.id == "xhaviti") listOf("plaku", "puntori") else if (e.id == "esati") listOf("blerimi", "z1") else if (e.id == "cima") listOf("cima", "dreni") else listOf(MD(e.id))
 /** VEQ: secili ka skenën ose kohën e vet; VET: një skedar zëri, pa pyetje */
 val VEQ = listOf("zekri", "strategi", "puntori", "xhaviti", "esati", "cima"); val ME_TJETRIN = listOf("hamiti", "dreni"); val VET = setOf("strategi", "xhaviti", "esati", "cima"); const val N0 = 24; const val NP = 14
 /** sa kate për çdo lloj: H njeri i shëndoshë (dy herë vijnë dy bashkë), F e fsheh kafshimin, M i infektuar, B zombi, D dalje në korridor, J zë prapa derës; dr: kate pa rrymë */
@@ -27,7 +27,7 @@ class Sasi(val H: Int = 10, val F: Int = 2, val M: Int = 4, val B: Int = 4, val 
 
 /** Një kat: çka pret pas derës. */
 class Kat(@JvmField val k: Char, @JvmField val id: String) {
-    @JvmField var again = false; @JvmField var sg: List<String>? = null; @JvmField var gj = 0; @JvmField var dr = false; @JvmField var kl = 0; @JvmField var vk: String? = null; @JvmField var an = 0; @JvmField var nj: Int? = null; @JvmField var z: String? = null; @JvmField var s: List<String>? = null; @JvmField var t = 0; /** Strategi: 0 dhe 1 dy bisedat në telefon, 2 me dy fëmijët e vet */ @JvmField var s2 = 0
+    @JvmField var again = false; @JvmField var sg: List<String>? = null; @JvmField var gj = 0; @JvmField var dr = false; @JvmField var kl = 0; @JvmField var vk: String? = null; @JvmField var an = 0; @JvmField var nj: Int? = null; @JvmField var z: String? = null; @JvmField var s: List<String>? = null; @JvmField var t = 0; @JvmField var s2 = 0
     /** gjatë lojës: drita e gjeti kafshimin; plaga është pastruar */
     @JvmField var gjet = false; @JvmField var sh = false
     fun kopje(meDr: Boolean = true) = Kat(k, id).also { it.again = again; it.sg = sg; it.gj = gj; it.vk = vk; it.an = an; it.nj = nj; it.z = z; it.s = s; it.t = t; it.s2 = s2; it.gjet = gjet; it.sh = sh; if (meDr) { it.dr = dr; it.kl = kl } }
