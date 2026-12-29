@@ -167,7 +167,8 @@ private val PZ = mapOf(
     "hedh" to Pz("hapur", -.13, -.1, .3, .5, .2, .84, .25, -.95, .08, -.78, -.58, -.15),
     "jashte" to Pz("gisht", -.36, .02, .3, -.7, .16, .7, .22, -.95, .2, -.6, -.79, -.1),
     "fshij" to Pz("hapur", -.1, -.12, .33, .62, .05, .78, -.05, -.99, .05, -.8, -.58, -.12),
-    "fshij2" to Pz("hapur", -.36, -.08, .27, -.3, .1, .95, .05, -.99, .1, -.66, -.74, -.18))
+    "fshij2" to Pz("hapur", -.36, -.08, .27, -.3, .1, .95, .05, -.99, .1, -.66, -.74, -.18),
+    "prek" to Pz("gisht", .005, -.04, .215, .5, .25, .83, .55, -.75, -.1, -.72, -.66, -.15))
 private val FY: Map<String, Map<String, Double>> = mapOf("a" to mapOf("browUp" to .55, "smile" to .35), "b" to mapOf("browUp" to .75, "wide" to .28, "smile" to .15), "c" to mapOf("browUp" to .9, "frown" to .3, "squint" to .1), "d" to mapOf("browUp" to .75, "squint" to .35, "smile" to .25), "e" to mapOf("browUp" to 1.0, "wide" to .6, "smile" to .35), "f" to mapOf("browUp" to .6, "squint" to .25, "smile" to .4), "g" to mapOf("browUp" to 1.0, "wide" to .7, "smile" to .55), "m" to mapOf("smile" to .85, "browUp" to .4, "squint" to .2), "p" to mapOf("smile" to .4, "browUp" to .7), "n" to mapOf("browDown" to .75, "frown" to .35, "sneer" to .3, "squint" to .2), "z" to mapOf("browDown" to .95, "frown" to .3, "sneer" to .55, "upUp" to .25, "wide" to .25), "s" to mapOf("browUp" to .9, "browDown" to .2, "frown" to .45, "wide" to .3, "sneer" to .2))
 /** Një çast i tregimit: sekonda e zërit; dora e djathtë dhe e majta (null: si më parë, "": e lëshuar); zhvendosja; trupi [kthimi, përpara, anash, supet, koka poshtë, anash, e pjerrët]; fytyra; w shpejtësia e dorës; sy ku shikon; tund koka; vl vala. */
 class Cast(val t: Double, val r: String?, val l: String?, val D: DoubleArray?, val b: DoubleArray? = null, val f: String? = null, val w: Double = 15.0, val sy: String? = null, val tund: Double = Double.NaN, val vl: Double = .0)
@@ -234,14 +235,9 @@ val LIVE = arrayOf(
     Cast(27.14, null, "hedh", d(.0, .0, .0), d(-.08, .03, .0, .0, -.04, .0, -.03), "z", 13.0), Cast(27.4, null, "jashte", d(.0, .0, .0), d(.16, .02, .02, .03, .05, .0, .05), w = 19.0), Cast(27.86, null, null, d(.03, .0, -.03)),
     Cast(28.04, null, null, d(-.03, .01, .02), d(.16, .04, .02, .03, .1, .0, .05)), Cast(28.52, null, "kerc", d(.0, .0, .0), d(.02, .08, .0, .0, .06, .0, .0), tund = .05), Cast(28.8, null, null, d(.0, -.05, .04)),
     Cast(29.0, null, null, d(.0, .02, -.02)), Cast(29.24, null, null, d(.0, -.05, .04)), Cast(29.6, null, "rri", d(.0, .0, .0), d(.0, .03, .0, .0, .0, .0, .0), "n", 9.0, tund = .0),
-    Cast(29.86, null, "fshij", d(.0, .0, .0), d(-.04, .05, .0, .0, .02, .0, .0), "z"), Cast(30.14, null, "fshij2", d(.0, .0, .0), d(.08, .05, .0, .02, .09, .0, .03), w = 16.0), Cast(30.6, null, "hapur", d(.0, .0, .0), d(.05, .04, .0, .05, -.02, .0, .05)),
-    Cast(30.9, null, null, d(.0, -.05, .03), d(.05, .07, .0, .03, .08, .0, .05)), Cast(31.24, null, "hedh", d(.0, .0, .0), d(-.08, .03, .0, .0, -.04, .0, -.03), w = 11.0), Cast(31.76, null, "jashte", d(.0, .0, .0), d(.16, .02, .02, .03, .05, .0, .05), w = 19.0),
-    Cast(32.2, null, null, d(.03, .0, -.03)), Cast(32.4, null, null, d(-.03, .01, .02), d(.16, .04, .02, .03, .1, .0, .05)), Cast(32.86, null, "poshte", d(-.1, .0, -.03), d(.05, .09, .0, .0, .05, .0, .03)),
-    Cast(33.1, null, null, d(-.1, -.06, .0), d(.05, .11, .0, .0, .12, .0, .03)), Cast(33.45, null, "fshij", d(.0, .0, .0), d(-.05, .04, .0, .0, .0, .0, .0), "n"), Cast(33.92, null, "fshij2", d(-.06, .04, .0), d(.14, .03, .0, .03, .04, .0, .05), "z", 12.0),
-    Cast(34.6, null, "supet", d(.0, .0, .0), d(.04, .0, .03, .1, .02, .0, .1), "s"), Cast(35.1, null, "rri", d(.0, .0, .0), d(.0, .02, .0, .0, .0, .0, .0), "n", 9.0), Cast(35.6, null, "hedh", d(.0, .0, .0), d(-.08, .03, .0, .0, -.04, .0, -.03), "z", 13.0),
-    Cast(35.94, null, "jashte", d(.0, .0, .0), d(.16, .02, .02, .03, .05, .0, .05), w = 19.0), Cast(36.36, null, null, d(.03, .0, -.03)), Cast(36.56, null, null, d(-.03, .01, .02), d(.16, .04, .02, .03, .1, .0, .05)),
-    Cast(37.0, null, "kerc", d(.0, .0, .0), d(.02, .08, .0, .0, .07, .0, .0), tund = .05), Cast(37.26, null, null, d(.0, -.05, .04)), Cast(37.46, null, null, d(.0, .02, -.02)),
-    Cast(37.7, null, null, d(.0, -.05, .04)), Cast(38.1, null, "rri", d(.0, .0, .0), d(.0, .02, .0, .0, .0, .0, .0), "n", 8.0, tund = .0)
+    Cast(29.82, null, "fshij", d(.0, .0, .0), d(-.04, .05, .0, .0, .02, .0, .0), "z"), Cast(30.12, null, "fshij2", d(.0, .0, .0), d(.08, .05, .0, .02, .09, .0, .03), w = 16.0), Cast(30.58, null, "hapur", d(.0, .0, .0), d(.05, .04, .0, .05, -.03, .0, .05)),
+    Cast(30.86, null, null, d(.0, -.06, .035), d(.05, .08, .0, .02, .11, .0, .05)), Cast(31.2, null, "rri", d(.0, .0, .0), d(.0, -.01, .0, .05, -.04, .0, .0), "n", 9.0, tund = .0), Cast(31.5, null, "prek", d(.0, -.004, -.01), d(.0, .03, .0, .0, .05, .0, .0), w = 13.0),
+    Cast(31.88, null, null, d(.0, .003, .0105)), Cast(32.01, null, null, d(-.03, -.02, -.05), d(.0, .01, .0, .0, .0, .0, .0), "p"), Cast(32.18, null, "", d(.0, .0, .0))
 )
 /** Fëmijët e tij sa flet ai: sekonda, cili (0 djali, 1 vajza), ku shikon (b babai, v njëri-tjetri, l lojtari, r rruga), fytyra, veshët (1 i mbulon, 0 i lëshon), trupi. */
 class Fem(@JvmField val t: Double, @JvmField val i: Int, @JvmField val s: Char? = null, @JvmField val f: String? = null, @JvmField val m: Int = -1, @JvmField val b: DoubleArray? = null)
@@ -255,9 +251,8 @@ val FEM = arrayOf(
     Fem(17.75, 0, f = "m", m = 1, b = Tm), Fem(17.95, 1, 'b', "h", b = Tb), Fem(18.35, 1, f = "m", m = 1, b = Tm), Fem(19.8, 0, 'l'), Fem(20.6, 1, 'v'),
     Fem(21.4, 0, 'v'), Fem(22.75, 0, 'b', "h", 0, Tb), Fem(23.05, 1, 'b', "h", 0, Tb), Fem(24.2, 0, f = "m", m = 1, b = Tm), Fem(24.55, 1, f = "m", m = 1, b = Tm),
     Fem(25.6, 1, 'l'), Fem(26.75, 0, 'v', "k", 0, T0), Fem(27.0, 1, 'v', "k", 0, T0), Fem(28.2, 0, 'b', "t", b = Tb), Fem(28.6, 1, 'l', "q", b = Tr),
-    Fem(29.8, 1, 'b', "m", 1, Tm), Fem(30.6, 0, 'l', "t", b = Tr), Fem(31.8, 0, 'b', "m", 1, Tm), Fem(33.0, 1, 'v'), Fem(34.2, 1, 'b', "t", 0, Tb),
-    Fem(34.6, 0, 'v', "k", 0, T0), Fem(35.2, 1, 'v', "k", b = T0), Fem(36.0, 0, 'b', "m", 1, Tm), Fem(36.25, 1, 'b', "m", 1, Tm), Fem(38.25, 0, 'l', "q", 0, T0),
-    Fem(38.4, 1, 'l', "q", 0, T0)
+    Fem(29.8, 1, 'b', "m", 1, Tm), Fem(30.05, 0, 'b', "m", 1, Tm), Fem(31.65, 0, 'b', "q"), Fem(31.9, 1, 'b', "q"), Fem(32.6, 0, f = "q", m = 0, b = Tb),
+    Fem(32.85, 1, f = "q", m = 0, b = Tb), Fem(33.4, 0, 'v', "k", b = T0), Fem(33.55, 1, 'v', "k", b = T0), Fem(34.45, 0, 'l', "q"), Fem(34.55, 1, 'l', "q")
 )
 /** fytyrat e tyre: q të qetë, b buzëqeshin, h habiten, m shtrëngojnë sytë, t të trishtuar, k qeshin */
 val FF: Map<String, Map<String, Double>> = mapOf("q" to mapOf("smile" to .35, "browUp" to .15), "b" to mapOf("smile" to .95, "browUp" to .35, "squint" to .3), "h" to mapOf("browUp" to 1.0, "wide" to .9, "jaw" to .13, "frown" to .15), "m" to mapOf("squint" to 1.0, "browDown" to .5, "frown" to .85, "stretch" to .35, "blink" to .42), "t" to mapOf("browUp" to .9, "frown" to .8), "k" to mapOf("smile" to 1.35, "squint" to .8, "browUp" to .3))

@@ -279,9 +279,12 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
     private suspend fun merrFemijet(r: Int, v: Boolean = false): List<Actor> { val L = ArrayList<Actor>(); for (id in listOf("femija1", "femija2")) { val k = make(id, Op(f = false, v = v), r); k.e = kat('H', id); k.known = true; k.fe = true; k.face = FF["q"]!!; if (!v) duart(k); L.add(k) }; return L }
     private var FL: List<Actor> = emptyList(); private fun femijetPrapa() { val L = FL; FL = emptyList(); for (k in L) if (!k.gone) prapa(k) }
     /** në lift, sa flet ai, pamja kthehet herë te ai (0), herë te fëmijët (1): sekonda dhe kush */
-    private val PAMJE = arrayOf(17.8 to 1, 20.6 to 0, 24.3 to 1, 27.2 to 0, 29.8 to 1, 31.7 to 0, 34.4 to 1, 35.8 to 0)
+    // pas fjalës së fundit ai e mbyll live-in (deri në sekondën ULET), pastaj e ul telefonin dhe pamja shkon te fëmijët deri në MBYLLET
+    private val PAMJE = arrayOf(17.8 to 1, 20.6 to 0, 24.3 to 1, 27.2 to 0, 32.75 to 1)
+    private val ULET = 32.35
+    private val MBYLLET = 34.7
     private suspend fun femijetVjen(p: Actor, e: Kat) {
-        val r = run; val a = p.thmi[0]; val b = p.thmi[1]; val N3 = listOf(p, a, b); val sp = W.k == "spital"; val zN = -4.6; val v = 1.1; val EC_ = arrayOf("walk", "fast", "fast"); val sy = charArrayOf('r', 'r'); val tg = Array(3) { V(.0, .0, .0) }; val dr = doubleArrayOf(1.0, -1.0); var c: String? = null; var fund = false; var brenda = 0; var kb = 0; var tani = .0; var pk = 0
+        val r = run; val a = p.thmi[0]; val b = p.thmi[1]; val N3 = listOf(p, a, b); val sp = W.k == "spital"; val zN = -4.6; val v = 1.1; val EC_ = arrayOf("walk", "fast", "fast"); val sy = charArrayOf('r', 'r'); val tg = Array(3) { V(.0, .0, .0) }; val dr = doubleArrayOf(1.0, -1.0); var c: String? = null; var fund = false; var mb = false; var kth = false; var brenda = 0; var kb = 0; var tani = .0; var pk = 0
         // në spital majtas është karroca, në zyrë dollapët, në bodrum kutitë: rruga lakohet pak
         val X = if (sp) doubleArrayOf(.31, -.26, .87) else if (W.k == "bodrum") doubleArrayOf(-.03, -.58, .50) else doubleArrayOf(.0, -.57, .56); val XN = if (sp) doubleArrayOf(.33, -.31, .89) else if (W.k == "zyra") doubleArrayOf(.11, -.55, .73) else doubleArrayOf(.0, -.71, .62); val XD = doubleArrayOf(.0, -.68, .65); val ZD = doubleArrayOf(-1.22, -.98, -.97); val Z0 = doubleArrayOf(-10.7, -10.54, -10.63); val sh = N3.mapIndexed { i, w -> val k = w.clip(EC_[i])!!; k.v * w.leg * 100 / k.leg }
         N3.forEachIndexed { i, w -> w.root.position.set(X[i], .0, Z0[i]); w.root.visible = true; w.root.rotation.y = .0; w.known = true; w.qete = true; w.play(EC_[i], .0, v / sh[i], i * .37) }; shok = listOf(a, b)
@@ -290,20 +293,25 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
         val D = Tregimi(p, a, LIVE); val Q = arrayOf(Trupi(a), Trupi(b)); val VS = arrayOf(Veshet(a), Veshet(b)); val dd = PerDore(p, b); dd.mbaj(); for (w in N3) w.root.updateMatrixWorld()
         // në ekran të gjerë shihen krejt; atëherë drita kthehet te ai që shikohet
         fun kthe(k: Int) { val q = 1 - .8 * cl((W.iw / W.ih - .46) / 1.1, .0, 1.0); val g = (1 - q) / .8; val f = k != 0; W.yaw = (if (f) .37 else -.48) * q; W.pitch = -.17 * g - (if (f) .13 * (1 - g) else .0); W.tx = (if (f) -.30 else .41) * g; W.ty = (if (f) -.10 else .14) * g; W.yawK = 3.0; W.tI = (if (f) 9 else 6) + 4 * g }
-        // ai shikon te telefoni; djalin sa i përgjigjet
+        // ai shikon te telefoni; djalin sa i përgjigjet dhe kur e mbaron live-in
         val shiko = object : Lev { override fun hap(dt: Double) { if (r != run || N3.any { it.gone }) { movers.remove(this); return }
             for (i in 0..1) { val k = if (i == 0) a else b; val m = sy[i]; if (m == 'l') { k.look = null; continue }; val T = tg[i]; if (m == 'r') T.set(k.root.position.x * .8, 1.1, k.root.position.z + 4) else { (if (m == 'b') p else if (i == 0) b else a).B("Head").getWorldPosition(T); T.y += if (m == 'b') .04 else .07 }; k.look = T }
-            val dj = tani > 2.5 && tani < 6.05 && !fund; tl.syte = !(dj || fund); if (dj) { a.B("Head").getWorldPosition(tg[2]); tg[2].y += .06 }; p.look = if (dj) tg[2] else if (brenda != 0) V(.0, 1.6, 1.3) else null
-            if (brenda == 2 && !fund) { val k = PAMJE.lastOrNull { tani >= it.first }?.second ?: 0; if (k != pk) { pk = k; kthe(k) } } } }; movers.add(shiko)
+            val dj = if (fund) !mb else tani > 2.5 && tani < 6.05; tl.syte = !(dj || fund); if (dj) { a.B("Head").getWorldPosition(tg[2]); tg[2].y += .06 }; p.look = if (dj) tg[2] else if (brenda != 0) V(.0, 1.6, 1.3) else null
+            if (brenda == 2 && !mb) { val k = PAMJE.lastOrNull { tani >= it.first }?.second ?: 0; if (k != pk) { pk = k; kthe(k) } } } }; movers.add(shiko)
         S.gatit("femijet"); chk(r); S.loop("room", .0); S.loop("buzz", .0); S.loop("boil", .0); doors(.0)
         act.let = lejo(1) { c = "let" }; act.shut = { c = "shut"; for (w in N3) { w.halt = true; w.mv++ } /* dera mbyllet menjëherë, edhe kur janë ende larg */ }; act.ask = null; U.let.jo = false; btn("let", "shut")
         fun ik() = c == "shut"
         suspend fun pr(f: (Double) -> Boolean) = until { dt -> ik() || f(dt) }
         fun bej(x: Fem) { val i = x.i; if (x.s != null) sy[i] = x.s; if (x.f != null) (if (i == 0) a else b).face = FF[x.f]!!; if (x.m == 1) VS[i].mbulo() else if (x.m == 0) VS[i].lesho(); if (x.b != null) Q[i].vendos(x.b.copyOf().also { it[0] *= dr[i] }) }
         suspend fun fol() { val l = S.say("femijet", "live", 1.45, true); chk(r); if (l == null || ik()) return; if (G.test == null) shkruaj("lugatiFe", 1); p.say(ndaj(l, 0)); a.say(ndaj(l, 1)); D.nis(); for (q in Q) q.nis(); val n = Pjeset(l)
-            pr { dt -> val s = n.hap(dt); tani = n.t; if (s != null && s.t.isNotEmpty()) sub(if (s.kush != 0) "Djali" else "Strategi", s.t, s.b - s.a + .45); while (kb < FEM.size && tani >= FEM[kb].t) bej(FEM[kb++]); if (tani > 6) dd.lesho(.35); D.fol(tani, dt, l.a); D.fytyra?.let { p.face = it }; tani >= l.d } }
+            pr { dt -> val s = n.hap(dt); tani = n.t; if (s != null && s.t.isNotEmpty()) sub(if (s.kush != 0) "Djali" else "Strategi", s.t, s.b - s.a + .45); while (kb < FEM.size && tani >= FEM[kb].t) bej(FEM[kb++]); if (tani > 6) dd.lesho(.35); D.fol(tani, dt, l.a); D.fytyra?.let { p.face = it }; tani >= ULET } }
         suspend fun ec(w: Actor, x: Double, z: Double, q: Double? = null) { val i = N3.indexOf(w); val m = w.mv + 1; walk(w, x, z, EC_[i], v / sh[i], q); if (!w.halt && q != null && w.mv == m) w.play("idle", .4) }
-        val zeri = nis { fol(); fund = true; D.ul(); dd.lesho(); kb = FEM.size; for (x in VS) x.lesho(); sy.fill('l'); a.face = FF["q"]!!; b.face = FF["q"]!!; for (q in Q) q.vendos(); if (c != "shut") { tl.vendos(false); p.face = CALM + ("smile" to .25) } }.kap()
+        fun kthehu() { if (kth) return; kth = true; for ((w, q) in listOf(p to -.75, a to .75, b to .6)) if (abs(kend(w.root.rotation.y - q)) > .2) leshoje { turn(w, q) } }
+        // zëri mbaroi: ai e ul telefonin dhe kthehet kah fëmijët me të mirë; ata i lëshojnë veshët dhe shikohen
+        val mbyllja = nis { fol(); fund = true; D.ul(); dd.lesho(); while (kb < FEM.size && FEM[kb].t < ULET) kb++; tani = ULET
+            if (c != "shut") { tl.vendos(false); p.face = CALM + ("smile" to .4); if (brenda == 2) { kthehu(); S.loop("lift", .6) } }
+            pr { dt -> tani += dt; while (kb < FEM.size && tani >= FEM[kb].t) bej(FEM[kb++]); tani >= MBYLLET }
+            mb = true; if (c != "shut") { for (x in VS) x.lesho(); sy.fill('l'); a.face = FF["q"]!!; b.face = FF["q"]!!; for (q in Q) q.vendos(); p.face = CALM + ("smile" to .25) } }.kap()
         // në gjysmë të rrugës ndalet sa e merr zjarrmia; po u shtyp "Lëre brenda", vazhdon drejt
         var nd = false; Premtim.krejt(listOf(nis { ec(p, XN[0], zN, .0) }, nis { ec(a, XN[1], zN + .24, .35) }, nis { ec(b, XN[2], zN + .10, -.35) })).pastaj { nd = true }.kap(); pr { nd || c == "let" }
         if (!ik() && c != "let") { W.zoom = .7; W.pitch = ul * .5; pr { c == "let" || fund || tani > 10.8 } }; W.zoom = .0
@@ -317,8 +325,8 @@ class Loja(@JvmField val W: Bota, @JvmField val S: Zeri, @JvmField val U: Pamja)
             // fëmijët hyjnë të parët
             Premtim.krejt(listOf(nis { hy(a, -.55, .86, if (fund) -.75 else -1.0, -.24) }, nis { sleep(.35); hy(b, -.27, .36, if (fund) -.6 else -.75, -.10) }, nis { sleep(1.15); hy(p, .60, .62, if (fund) .75 else 1.15, .22) })).await()
             cur = null; shok = emptyList(); ins = ins + p; FL = listOf(a, b); brenda = 2; for (k in FL) { dalin.add(k); k.qete = false }; p.told = true; p.qete = false; G.saved = G.saved + "strategi"; G.jashte = G.jashte.filter { it.id != "strategi" }; G.hp = min(100.0, G.hp + 2); hud(); doors(1.0); S.muffle(1.0)
-            if (!fund) { S.loop("lift", .16); zeri.await(); sleep(.35) }
-            movers.remove(shiko); D.fund(); p.pm = .6; p.gju = .0; for (q in Q) q.ul(); for ((w, q) in listOf(p to -.75, a to .75, b to .6)) if (abs(kend(w.root.rotation.y - q)) > .2) leshoje { turn(w, q) }; p.look = V(.0, 1.6, 1.3); a.look = null; b.look = null; W.yaw = .0; W.pitch = .0; W.tx = .0; W.ty = .0; W.yawK = .0; W.tI = 15.0; S.loop("lift", .6); buze(); tip("Strategi hyri me dy fëmijët. Fëmijët nuk zënë vend.", 4.0); return }
+            if (!fund) S.loop("lift", .16); mbyllja.await()
+            movers.remove(shiko); D.fund(); p.pm = .6; p.gju = .0; for (q in Q) q.ul(); kthehu(); p.look = V(.0, 1.6, 1.3); a.look = null; b.look = null; W.yaw = .0; W.pitch = .0; W.tx = .0; W.ty = .0; W.yawK = 2.8; leshoje { sleep(1.5); if (W.yawK == 2.8) W.yawK = .0 } /* kthimi te dera i qetë */; W.tI = 15.0; S.loop("lift", .6); buze(); tip("Strategi hyri me dy fëmijët. Fëmijët nuk zënë vend.", 4.0); return }
         S.cut("femijet"); U.titraPo = false; D.fund(); for (q in Q) q.ul(); for (x in VS) x.lesho(.4); movers.remove(shiko); dd.lesho(); tl.syte = false; for (w in N3) { w.look = null; w.sp = null; w.halt = true; w.play("idle", .3) }; p.face = mapOf("browUp" to .9, "frown" to .4); a.face = FF["t"]!!; b.face = FF["t"]!!; doors(1.0, 1.0); S.muffle(1.0); buze()
         // askush nuk humb: babai i merr fëmijët dhe zbresin nga shkallët
         G.q = false; G.lost++; G.shk = G.shk + Zbritur("strategi", G.i, true); tip("Strategi i mori fëmijët dhe po zbresin nga shkallët.", 4.0); for (i in 0 until 7) { sleep(if (i > 0) .27 else .5); S.vr("st", 6, .34 - .04 * i, rnd(.95, 1.15), -.25, true) }; for (w in N3) w.root.visible = false; sleep(.8)
