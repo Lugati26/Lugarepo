@@ -19,7 +19,7 @@ val Z: Map<String, Zo> = mapOf("z1" to Zo(5.0, "Vrapuesi", "z_run", 0.66, 3.7, 2
 private val MDX = mapOf("zekri" to "genci", "hamiti" to "puntori", "xhaviti" to "plaku", "esati" to "blerimi")
 fun MD(id: String): String = Z[id]?.m ?: MDX[id] ?: id
 val DYTI = mapOf("z1" to "z2", "z2" to "z1", "z3" to "z1", "z4" to "z2")
-fun MS(e: Kat): List<String> = if (e.k == 'D') listOf(MD(e.z!!), MD(DYTI[e.z]!!)) else if (e.id == "xhaviti") listOf("plaku", "puntori") else if (e.id == "esati") listOf("blerimi", "z1") else if (e.id == "cima") listOf("cima", "dreni") else listOf(MD(e.id))
+fun MS(e: Kat): List<String> = if (e.k == 'D') listOf(MD(e.z!!), MD(DYTI[e.z]!!)) else if (e.id == "xhaviti") listOf("plaku", "puntori") else if (e.id == "esati") listOf("blerimi", "z1") else if (e.id == "cima") listOf("cima", "dreni") else if (e.s2 == 2) listOf("strategi", "femija1", "femija2") else listOf(MD(e.id))
 /** VEQ: secili ka skenën ose kohën e vet; VET: një skedar zëri, pa pyetje */
 val VEQ = listOf("zekri", "strategi", "puntori", "xhaviti", "esati", "cima"); val ME_TJETRIN = listOf("hamiti", "dreni"); val VET = setOf("strategi", "xhaviti", "esati", "cima"); const val N0 = 24; const val NP = 14
 /** sa kate për çdo lloj: H njeri i shëndoshë (dy herë vijnë dy bashkë), F e fsheh kafshimin, M i infektuar, B zombi, D dalje në korridor, J zë prapa derës; dr: kate pa rrymë */
@@ -27,13 +27,13 @@ class Sasi(val H: Int = 10, val F: Int = 2, val M: Int = 4, val B: Int = 4, val 
 
 /** Një kat: çka pret pas derës. */
 class Kat(@JvmField val k: Char, @JvmField val id: String) {
-    @JvmField var again = false; @JvmField var sg: List<String>? = null; @JvmField var gj = 0; @JvmField var dr = false; @JvmField var kl = 0; @JvmField var vk: String? = null; @JvmField var an = 0; @JvmField var nj: Int? = null; @JvmField var z: String? = null; @JvmField var s: List<String>? = null; @JvmField var t = 0; @JvmField var s2 = false
+    @JvmField var again = false; @JvmField var sg: List<String>? = null; @JvmField var gj = 0; @JvmField var dr = false; @JvmField var kl = 0; @JvmField var vk: String? = null; @JvmField var an = 0; @JvmField var nj: Int? = null; @JvmField var z: String? = null; @JvmField var s: List<String>? = null; @JvmField var t = 0; /** Strategi: 0 dhe 1 dy bisedat në telefon, 2 me dy fëmijët e vet */ @JvmField var s2 = 0
     /** gjatë lojës: drita e gjeti kafshimin; plaga është pastruar */
     @JvmField var gjet = false; @JvmField var sh = false
     fun kopje(meDr: Boolean = true) = Kat(k, id).also { it.again = again; it.sg = sg; it.gj = gj; it.vk = vk; it.an = an; it.nj = nj; it.z = z; it.s = s; it.t = t; it.s2 = s2; it.gjet = gjet; it.sh = sh; if (meDr) { it.dr = dr; it.kl = kl } }
-    fun mare(): Map<String, Any?> { val m = linkedMapOf<String, Any?>("k" to k.toString(), "id" to id); if (again) m["again"] = 1; sg?.let { m["sg"] = it }; if (gj != 0) m["gj"] = gj; if (dr) m["dr"] = 1; if (kl != 0) m["kl"] = kl; vk?.let { m["vk"] = it }; if (an != 0) m["an"] = an; nj?.let { m["nj"] = it }; z?.let { m["z"] = it }; s?.let { m["s"] = it }; if (t != 0) m["t"] = t; if (s2) m["s2"] = 1; if (gjet) m["gjet"] = 1; if (sh) m["sh"] = 1; return m }
+    fun mare(): Map<String, Any?> { val m = linkedMapOf<String, Any?>("k" to k.toString(), "id" to id); if (again) m["again"] = 1; sg?.let { m["sg"] = it }; if (gj != 0) m["gj"] = gj; if (dr) m["dr"] = 1; if (kl != 0) m["kl"] = kl; vk?.let { m["vk"] = it }; if (an != 0) m["an"] = an; nj?.let { m["nj"] = it }; z?.let { m["z"] = it }; s?.let { m["s"] = it }; if (t != 0) m["t"] = t; if (s2 != 0) m["s2"] = s2; if (gjet) m["gjet"] = 1; if (sh) m["sh"] = 1; return m }
     companion object { fun nga(m: Map<String, Any?>): Kat { fun n(q: String) = (m[q] as? Double)?.toInt() ?: 0
-        return Kat((m["k"] as String)[0], m["id"] as String).also { it.again = n("again") != 0; it.sg = (m["sg"] as? List<*>)?.map { x -> x as String }; it.gj = n("gj"); it.dr = n("dr") != 0; it.kl = n("kl"); it.vk = m["vk"] as? String; it.an = n("an"); it.nj = if (m["nj"] != null) n("nj") else null; it.z = m["z"] as? String; it.s = (m["s"] as? List<*>)?.map { x -> x as String }; it.t = n("t"); it.s2 = n("s2") != 0; it.gjet = n("gjet") != 0; it.sh = n("sh") != 0 } } }
+        return Kat((m["k"] as String)[0], m["id"] as String).also { it.again = n("again") != 0; it.sg = (m["sg"] as? List<*>)?.map { x -> x as String }; it.gj = n("gj"); it.dr = n("dr") != 0; it.kl = n("kl"); it.vk = m["vk"] as? String; it.an = n("an"); it.nj = if (m["nj"] != null) n("nj") else null; it.z = m["z"] as? String; it.s = (m["s"] as? List<*>)?.map { x -> x as String }; it.t = n("t"); it.s2 = n("s2"); it.gjet = n("gjet") != 0; it.sh = n("sh") != 0 } } }
 }
 
 // ---------- rastësia: e zakonshme, ose e njëjtë për krejt lojtarët (loja e ditës)
@@ -75,7 +75,7 @@ fun radha(a: List<Kat> = emptyList(), n: Int = 0, R: Rast = RR, gj: Double = .5,
     if (a.isNotEmpty()) E.addAll(mb('B').filter { !it.again }) else { E.add(Kat('B', "z5")); for (i in 0 until nB) E.add(Kat('B', Z4[i])) }
     if (a.isNotEmpty()) E.addAll(mb('D')) else for (i in 0 until M.D) E.add(Kat('D', "dalja").also { it.z = Z4[(nB + i) % 4]; it.s = perziej(listOf("bat", "kuti", "vegla"), R) })
     if (a.isNotEmpty()) E.addAll(mb('J')) else for (i in 0 until M.J) E.add(Kat('J', "z7").also { it.t = (i + t0) % 2 + 1 })
-    for (e in old) E.add(e.kopje(false)); for (id in sp) E.add(Kat('H', id).also { if (id == "strategi") it.s2 = R() < .5 })
+    for (e in old) E.add(e.kopje(false)); for (id in sp) E.add(Kat('H', id).also { if (id == "strategi") it.s2 = (R() * 3).toInt() })
     // kati i parë një njeri i zakonshëm; Strategi me kohë që lifti të ngecë pas tij; Besimi kur dera ka nevojë; kush e fsheh kafshimin me kohë që të ndryshojë; pa tri të njëjta rresht
     val vD = IntArray(64); val vF = IntArray(64); val vJ = IntArray(64)
     fun prish(c: List<Kat>): Int { var g = 0; var nD = 0; var nF = 0; var nJ = 0

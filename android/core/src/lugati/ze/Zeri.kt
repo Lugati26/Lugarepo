@@ -16,7 +16,7 @@ class Copez(@JvmField val a: Double, @JvmField val b: Double, @JvmField val kush
 class Rreshti(@JvmField val o: Double, d: Double, v: DoubleArray, @JvmField val t: String, @JvmField val s: List<Copez>?, a: String?, @JvmField val w: Int) : Fjali(v, d, a)
 
 /** zërat e incizuar të këtyre luhen si gjithmonë; të tjerët flasin me më pak jehonë dhe me sfond më të ulët, që t'u kuptohen fjalët */
-private val INC = setOf("zekri", "z5", "strategi", "xhaviti", "esati", "cima")
+private val INC = setOf("zekri", "z5", "strategi", "xhaviti", "esati", "cima", "femijet")
 /** m: mikseri, ose null kur s'ka zë (provat) */
 class Zeri(@JvmField val m: Mikser?) {
     @JvmField var on = true; private val tk = HashMap<String, Int>(); private val vo = HashMap<String, Burim>(); private val L = HashMap<String, Cope>(); private val vb = HashMap<String, Premtim<Pcm?>>(); private val want = LinkedHashMap<String, DoubleArray>(); /** zëri i fundit që nisi */ @JvmField var vs: Burim? = null

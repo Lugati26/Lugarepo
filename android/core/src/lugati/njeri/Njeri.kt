@@ -124,13 +124,13 @@ open class Actor(h: Model, id: String, o: Op = Op()) : Human(h, id, o) {
     @JvmField var look: Vector3? = null; @JvmField var eyeOn: Vector3? = null; /** sa i mban telefoni gishtat e secilës dorë: aq hiqen pozat tjera (Duart.kt) */ @JvmField val telW = DoubleArray(2); @JvmField var lookW = 1.0; @JvmField var lookS = 5.0; @JvmField var pm = .6
     @JvmField var face: Map<String, Double> = emptyMap(); @JvmField val fc = DoubleArray(12); @JvmField var fcS = 5.0; @JvmField val vis = DoubleArray(14); @JvmField var sp: Folja? = null
     private var tw = .0; @JvmField var twT = rnd(1.0, 4.0); @JvmField var br = rnd(.0, 6.0); @JvmField var breath = o.breath; @JvmField var blinks = o.blinks; @JvmField var twitch = o.twitch; private var ta = .0; private var tb = .0
-    @JvmField val reach = doubleArrayOf(.0, .0); @JvmField val rt = arrayOf(Vector3(), Vector3()); @JvmField var jr = .0
+    @JvmField val reach = doubleArrayOf(.0, .0); @JvmField val rt = arrayOf(Vector3(), Vector3()); @JvmField var jr = .0; /** gjuha brenda kur bërtet */ @JvmField var gju = .0
     @JvmField var pant = false; /** sa anash i mban krahët, për mënga të trasha (radianë) */ @JvmField var larg = .0; @JvmField var lean = .0; @JvmField var tilt = .0; @JvmField var dead = false; @JvmField var gt: Ecja? = null; @JvmField var ec: Ecës? = null; @JvmField var mv = 0; @JvmField var godit = false
     /** faqja e jashtme e derës: as gishtat as koka s'kalojnë përmes saj */
     @JvmField var muri = Double.NaN
     // ---------- çka i duhet rrjedhës së lojës: kati i vet, ecja, zëri, kush e ka me vete
     @JvmField var e: lugati.loja.Kat? = null; @JvmField var halt = false; @JvmField var sd = .0; @JvmField var u = .0; @JvmField var tv = -9.0; @JvmField var vx = .0; @JvmField var vz = .0; /** ecën pa zhurmë */ @JvmField var qete = false; @JvmField var inft = false; @JvmField var known = false; @JvmField var told = false; /** trashësia e zërit */ @JvmField var zeri = Double.NaN
-    @JvmField var tel: Telefoni? = null; @JvmField var mbaj: Mbajtja? = null; @JvmField var kapja: Kapja? = null; @JvmField var shtyn = false; @JvmField var shoku: Actor? = null; @JvmField var zombi: Actor? = null; @JvmField var nj: lugati.loja.Njolla? = null; @JvmField var kapur = false; @JvmField var ana = 1.0
+    @JvmField var tel: Telefoni? = null; @JvmField var mbaj: Mbajtja? = null; @JvmField var kapja: Kapja? = null; @JvmField var shtyn = false; @JvmField var shoku: Actor? = null; @JvmField var zombi: Actor? = null; /** fëmijët që vijnë me të; [fe] vetë është fëmijë; [th] fëmijët që po ngarkohen për të zbritur me të */ @JvmField var thmi: List<Actor> = emptyList(); @JvmField var fe = false; @JvmField var th: Premtim<List<Actor>>? = null; @JvmField var nj: lugati.loja.Njolla? = null; @JvmField var kapur = false; @JvmField var ana = 1.0
     private val iMo = IntArray(FK.size) { mo[FK[it]] ?: -1 }; private val iBlink = mo["blink"]!!; private val iJaw = mo["jaw"]!!
     fun B(n: String): Object3D = b[n]!!
 
@@ -196,6 +196,7 @@ open class Actor(h: Model, id: String, o: Op = Op()) : Human(h, id, o) {
         // p, b, m e mbyllin gojën krejt
         val cz = 1 - .85 * V0[0]; for (i in 1..13) V0[i] *= cz * (if (i > 8) am else 1.0)
         val s = 1 - exp(-dt * (if (L != null) 42 else 30)); val gn = if (L != null) .8 else if (dead) .55 else .64; var j = .0; for (i in 0..13) { V[i] += (V0[i] - V[i]) * s; w[i] = (V[i] * gn).toFloat(); j = max(j, V[i] * HAP[i]) }
+        if (gju > 0) w[4] = max(w[4], (gju * w[9]).toFloat()) // kur bërtet: gjuha mbetet brenda, shihet hapësira nën dhëmbë
         val g = 1 - exp(-dt * fcS); for (i in FK.indices) { fc[i] += ((face[FK[i]] ?: .0) - fc[i]) * g; w[iMo[i]] = fc[i].toFloat() }
         w[iBlink] = max(fc[11], if (bl > 0) sin(bl * PI) * 1.05 else .0).toFloat(); w[iJaw] = min(1.0, fc[0] + j * .05).toFloat()
         val jb = B("MJaw"); jb.quaternion.copy(jb.q0!!); val op = fc[0] * .36 + j * .045; if (op > .002 || jr != .0) { val hd = B("Head"); hd.getWorldQuaternion(_q3); _q3.multiply(_q2.copy(hd.w0!!).invert()); jb.parent!!.getWorldQuaternion(_q).invert(); _v.set(1.0, .0, .0).applyQuaternion(_q3).applyQuaternion(_q); jb.quaternion.premultiply(_q2.setFromAxisAngle(_v, op)); if (jr != .0) { _v.set(.0, .0, 1.0).applyQuaternion(_q3).applyQuaternion(_q); jb.quaternion.premultiply(_q2.setFromAxisAngle(_v, jr * op)) } }
